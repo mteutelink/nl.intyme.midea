@@ -45,9 +45,15 @@ export function customFanPercentage(
   reported: unknown,
   previous: unknown,
 ): number {
-  if (typeof reported === 'number' && fanModeFromSpeed(reported, true) === 'custom')
+  if (
+    typeof reported === 'number' &&
+    fanModeFromSpeed(reported, true) === 'custom'
+  )
     return reported;
-  if (typeof previous === 'number' && fanModeFromSpeed(previous, true) === 'custom')
+  if (
+    typeof previous === 'number' &&
+    fanModeFromSpeed(previous, true) === 'custom'
+  )
     return previous;
   return 50;
 }
