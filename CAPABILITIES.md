@@ -1,6 +1,6 @@
-# Capability-aware Homey preview
+# Capability-aware Homey 2.0.0
 
-This Homey feature branch pins library version 1.1.11 to the Gitflow merge commit d3decb68d62e0b684c53b5be845331e0e0b7bb1a on develop, including the MSmartHome applianceCodes fix, protocol audit and clean-install TypeScript corrections. The Git dependency must match package-lock.json.
+Homey 2.0.0 pins library version 1.1.11 to the Gitflow merge commit d3decb68d62e0b684c53b5be845331e0e0b7bb1a on develop, including the MSmartHome applianceCodes fix, protocol audit and clean-install TypeScript corrections. The Git dependency must match package-lock.json.
 
 ## Behaviour
 
@@ -12,9 +12,9 @@ This Homey feature branch pins library version 1.1.11 to the Gitflow merge commi
 - NetHome Plus and MSmartHome remain available; startup uses the stored provider when retrieving credentials.
 - Automatic address recovery matches the existing device ID and authenticates with saved LAN credentials before adopting a changed address. Failed authentication or timeout leaves the old address and credentials intact. Polling continues after network outages once initialized.
 
-The library additionally exposes diagnostic, energy and property APIs, not yet exposed as new Homey controls. BB and alternate model protocols are incomplete. Do not claim universal Midea compatibility.
+The app exposes supported diagnostic, energy and property APIs as optional Homey capabilities and Flow cards. BB and alternate model protocols are incomplete. Do not claim universal Midea compatibility. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for version 2.0.0 changes and release gates.
 
-## Test the exact preview
+## Test the exact release build
 
 In the library checkout at the pinned commit:
 
@@ -46,9 +46,9 @@ The test script runs both capability and address recovery tests. Git and npm net
 - Verify DHCP address change, temporary Wi-Fi outage, restart and authentication failure.
 - Keep diagnostic controls and unsupported model/protocol families out of release claims.
 
-The previous audit reported 51 library tests and six Homey tests; four address recovery and two additional Homey regression cases are included in this branch. New results must be recorded before release; test definitions alone do not prove execution.
+The last integrated pre-version-bump CI passed 56 library tests and 50 Homey tests, including simulated widget startup. Re-run checks on the exact 2.0.0 commit; physical hardware and publish-level validation remain release gates.
 
-## Extended Homey controls (experimental feature branch)
+## Extended Homey controls
 
 Nineteen additional capability IDs are supported by this integration (not necessarily by every AC):
 - `thermostat_sleep`
@@ -73,7 +73,7 @@ Nineteen additional capability IDs are supported by this integration (not necess
 
 Controls are added after a valid reported value, with explicit B5 support where available. Sleep requires the compatible C0 setting because no reliable B5 sleep flag exists. Property writes use actual readback; display toggles only when its current reported state differs. Follow Me controls the reported mode bit, not external temperature scheduling. The filter reset Flow requires explicit opt-in after confirming the standard model profile; never run it automatically.
 
-Select the correct energy encoding in device settings (disabled by default). Telemetry groups 0/1/2/3 are opt-in independently and require actual returned readings. The raw status code is not a model-specific fault diagnosis. Optional polling rotates through one task every 30 seconds or longer and never marks the AC unavailable solely due to an optional query error. Previously added capabilities are not removed when settings are disabled; values retain the last reported reading. Existing standard capabilities keep their existing IDs. Custom fan RPM capabilities use separate indoor/outdoor IDs to avoid conflicts with existing fan controls. No model-specific BB commands or unverified diagnostic write functions are exposed. These changes still require Homey manifest validation and physical tests.
+Select the correct energy encoding in device settings (disabled by default). Telemetry groups 0/1/2/3 are opt-in independently and require actual returned readings. The raw status code is not a model-specific fault diagnosis. Optional polling rotates through one task every 30 seconds or longer and never marks the AC unavailable solely due to an optional query error. Previously added capabilities are not removed when settings are disabled; values retain the last reported reading. Existing standard capabilities keep their existing IDs. Custom fan RPM capabilities use separate indoor/outdoor IDs to avoid conflicts with existing fan controls. No model-specific BB commands or unverified diagnostic write functions are exposed. Debug manifest validation has passed on the previous build; physical tests and exact release validation remain required.
 
 ## Automatic feature manager
 
