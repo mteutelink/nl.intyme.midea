@@ -193,18 +193,16 @@ test('failed capability refresh keeps cached support and does not remove control
           : name === '../../lib/widget-energy'
             ? require('../.homeybuild/lib/widget-energy')
             : name === './filter-maintenance'
-
               ? require('../.homeybuild/drivers/airco/filter-maintenance')
-
-            : name === './flow-comparisons'
-              ? require('../.homeybuild/drivers/airco/flow-comparisons')
-              : name === './feature-manager'
-                ? require('../.homeybuild/drivers/airco/feature-manager')
-                : name === './extended'
-                  ? require('../.homeybuild/drivers/airco/extended')
-                  : name === './capabilities'
-                    ? require('../.homeybuild/drivers/airco/capabilities')
-                    : mockedLib,
+              : name === './flow-comparisons'
+                ? require('../.homeybuild/drivers/airco/flow-comparisons')
+                : name === './feature-manager'
+                  ? require('../.homeybuild/drivers/airco/feature-manager')
+                  : name === './extended'
+                    ? require('../.homeybuild/drivers/airco/extended')
+                    : name === './capabilities'
+                      ? require('../.homeybuild/drivers/airco/capabilities')
+                      : mockedLib,
     },
   );
   const device = new mod.exports();
@@ -270,18 +268,16 @@ test('unreported temperature and frost fields never reset Homey readings to zero
           : name === '../../lib/widget-energy'
             ? require('../.homeybuild/lib/widget-energy')
             : name === './filter-maintenance'
-
               ? require('../.homeybuild/drivers/airco/filter-maintenance')
-
-            : name === './flow-comparisons'
-              ? require('../.homeybuild/drivers/airco/flow-comparisons')
-              : name === './feature-manager'
-                ? require('../.homeybuild/drivers/airco/feature-manager')
-                : name === './extended'
-                  ? require('../.homeybuild/drivers/airco/extended')
-                  : name === './capabilities'
-                    ? require('../.homeybuild/drivers/airco/capabilities')
-                    : lib,
+              : name === './flow-comparisons'
+                ? require('../.homeybuild/drivers/airco/flow-comparisons')
+                : name === './feature-manager'
+                  ? require('../.homeybuild/drivers/airco/feature-manager')
+                  : name === './extended'
+                    ? require('../.homeybuild/drivers/airco/extended')
+                    : name === './capabilities'
+                      ? require('../.homeybuild/drivers/airco/capabilities')
+                      : lib,
     },
   );
   const data = Buffer.alloc(17);
@@ -418,18 +414,16 @@ test('optional controls never optimistically write missing Homey capabilities', 
             : name === '../../lib/widget-energy'
               ? require('../.homeybuild/lib/widget-energy')
               : name === './filter-maintenance'
-
                 ? require('../.homeybuild/drivers/airco/filter-maintenance')
-
-              : name === './flow-comparisons'
-                ? require('../.homeybuild/drivers/airco/flow-comparisons')
-                : name === './feature-manager'
-                  ? require('../.homeybuild/drivers/airco/feature-manager')
-                  : name === './extended'
-                    ? require('../.homeybuild/drivers/airco/extended')
-                    : name === './capabilities'
-                      ? require('../.homeybuild/drivers/airco/capabilities')
-                      : mockedLib,
+                : name === './flow-comparisons'
+                  ? require('../.homeybuild/drivers/airco/flow-comparisons')
+                  : name === './feature-manager'
+                    ? require('../.homeybuild/drivers/airco/feature-manager')
+                    : name === './extended'
+                      ? require('../.homeybuild/drivers/airco/extended')
+                      : name === './capabilities'
+                        ? require('../.homeybuild/drivers/airco/capabilities')
+                        : mockedLib,
       },
     );
     const device = new mod.exports();

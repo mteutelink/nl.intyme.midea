@@ -303,12 +303,16 @@ export class MideaDevice extends Homey.Device {
     });
   }
 
-  public getLocalFilterMaintenance(interval = this.getSettings().midea_filter_interval) {
+  public getLocalFilterMaintenance(
+    interval = this.getSettings().midea_filter_interval,
+  ) {
     this._filterTracker.load(this.getStoreValue(FILTER_STORE));
     return this._filterTracker.view(interval);
   }
 
-  private async _publishLocalFilter(interval = this.getSettings().midea_filter_interval) {
+  private async _publishLocalFilter(
+    interval = this.getSettings().midea_filter_interval,
+  ) {
     const view = this.getLocalFilterMaintenance(interval);
     const readings: [string, string | boolean | number][] = [
       [
@@ -358,11 +362,13 @@ export class MideaDevice extends Homey.Device {
       this._filterTracker.replace(record);
       await this._publishLocalFilter();
       try {
-        await this.homey.flow.getDeviceTriggerCard('midea_filter_cleaned').trigger(
-          this,
-          {cleaned_at: new Date(record.cleanedAt).toISOString()},
-          {},
-        );
+        await this.homey.flow
+          .getDeviceTriggerCard('midea_filter_cleaned')
+          .trigger(
+            this,
+            {cleaned_at: new Date(record.cleanedAt).toISOString()},
+            {},
+          );
       } catch (error) {
         this.error('Filter cleaned Flow failed', error);
       }

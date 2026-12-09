@@ -35,7 +35,8 @@ function fixture() {
     refreshMideaFeatures: async () => commands.push(['rescan']),
     getLocalFilterMaintenance: () => ({initialized: false, interval: 240}),
     confirmLocalFilterCleaning: async () => commands.push(['cleaned', id]),
-    setLocalFilterInterval: async hours => commands.push(['interval', id, hours]),
+    setLocalFilterInterval: async hours =>
+      commands.push(['interval', id, hours]),
   });
   const devices = [make('a'), make('b')];
   const homey = {
@@ -193,15 +194,28 @@ test('fan widgets use 0–100 while Homey stores the slider value as 0–1', asy
 
 test('local filter widget actions require explicit confirmation and selected devices', async () => {
   const {homey, commands} = fixture();
-  assert.equal(service.snapshot(homey, 'maintenance', 'filter').devices.length, 2);
+  assert.equal(
+    service.snapshot(homey, 'maintenance', 'filter').devices.length,
+    2,
+  );
   service.setSelection(homey, 'maintenance', 'filter', ['a']);
   const body = {instance: 'filter', id: 'a', confirmed: true};
   await assert.rejects(
-    service.localFilterAction(homey, 'maintenance', {...body, confirmed: false}, 'cleaned'),
+    service.localFilterAction(
+      homey,
+      'maintenance',
+      {...body, confirmed: false},
+      'cleaned',
+    ),
     /confirmation/,
   );
   await assert.rejects(
-    service.localFilterAction(homey, 'maintenance', {...body, id: 'b'}, 'cleaned'),
+    service.localFilterAction(
+      homey,
+      'maintenance',
+      {...body, id: 'b'},
+      'cleaned',
+    ),
     /not selected/,
   );
   await assert.rejects(
@@ -209,6 +223,14 @@ test('local filter widget actions require explicit confirmation and selected dev
     /not available/,
   );
   await service.localFilterAction(homey, 'maintenance', body, 'cleaned');
-  await service.localFilterAction(homey, 'maintenance', {...body, hours: 300}, 'interval');
-  assert.deepEqual(commands, [['cleaned', 'a'], ['interval', 'a', 300]]);
+  await service.localFilterAction(
+    homey,
+    'maintenance',
+    {...body, hours: 300},
+    'interval',
+  );
+  assert.deepEqual(commands, [
+    ['cleaned', 'a'],
+    ['interval', 'a', 300],
+  ]);
 });

@@ -42,7 +42,9 @@ export function assertFilterInterval(value: unknown): number {
     value < 200 ||
     value > 2000
   )
-    throw new Error('Filter interval must be an integer from 200 to 2000 hours');
+    throw new Error(
+      'Filter interval must be an integer from 200 to 2000 hours',
+    );
   return value;
 }
 export function readFilterRecord(raw: unknown): RecordV1 | undefined {

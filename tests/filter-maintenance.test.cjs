@@ -17,7 +17,10 @@ test('existing devices do not assume a clean filter', () => {
   assert.equal(t.view(240).initialized, false);
   assert.equal(t.view(240).percent, null);
   assert.equal(t.checkpoint(true), undefined);
-  assert.equal(filterView({version: 1, cleanedAt: now, usedMs: -1}, 240).initialized, false);
+  assert.equal(
+    filterView({version: 1, cleanedAt: now, usedMs: -1}, 240).initialized,
+    false,
+  );
 });
 
 test('filter usage counts only bounded consecutive successful powered-on samples', () => {

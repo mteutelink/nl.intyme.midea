@@ -655,7 +655,11 @@ function localFilterPanel(d) {
       append(
         el('div', 'row spread'),
         el('small', '', tr('filterLastCleaned')),
-        el('span', '', new Date(view.cleanedAt).toLocaleDateString(data.language)),
+        el(
+          'span',
+          '',
+          new Date(view.cleanedAt).toLocaleDateString(data.language),
+        ),
       ),
     );
   } else {

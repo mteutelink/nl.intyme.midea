@@ -155,8 +155,15 @@ class MideaDriver extends Homey.Driver {
       .getConditionCard('midea_filter_cleaned_ago')
       .registerRunListener(async args => {
         const view = args.device.getLocalFilterMaintenance();
-        if (!view.initialized || typeof args.days !== 'number' || !Number.isFinite(args.days) || args.days < 0)
-          throw new Error('No confirmed cleaning date or invalid number of days');
+        if (
+          !view.initialized ||
+          typeof args.days !== 'number' ||
+          !Number.isFinite(args.days) ||
+          args.days < 0
+        )
+          throw new Error(
+            'No confirmed cleaning date or invalid number of days',
+          );
         return Date.now() - Date.parse(view.cleanedAt) > args.days * 86400000;
       });
 
