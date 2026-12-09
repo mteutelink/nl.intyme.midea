@@ -12,6 +12,7 @@ const {
   fanModeFromSpeed,
   fanPercentageFromSpeed,
   fanSpeedFromPercentage,
+  customFanPercentage,
 } = require('../.homeybuild/drivers/airco/capabilities');
 
 function caps(values) {
@@ -513,4 +514,41 @@ test('exact fan control is only enabled for confirmed continuous-speed models', 
   assert.throws(() => fanSpeedFromPercentage(null, 1, 4), /not confirmed/);
   assert.throws(() => fanSpeedFromPercentage(c, 101, 4), /integer/);
   assert.throws(() => fanSpeedFromPercentage(c, 1.5, 4), /integer/);
+});
+
+test('confirmed custom fan speed uses exact preset matches only', () => {
+  const c = caps({fanCustom: true, fanSpeedControl: true});
+  assert(
+    capabilityOptions(c).thermostat_fan_speed.values.some(
+      v => v.id === 'custom',
+    ),
+  );
+  for (const other of [caps({fanCustom: false}), new DeviceCapabilities()]) {
+    assert(
+      !capabilityOptions(other, true).thermostat_fan_speed.values.some(
+        v => v.id === 'custom',
+      ),
+    );
+    assert.throws(
+      () => assertSupported(other, 'thermostat_fan_speed', 'custom'),
+      /not confirmed/,
+    );
+  }
+  for (const speed of [1, 21, 35, 50, 81, 99])
+    assert.equal(fanModeFromSpeed(speed, true), 'custom');
+  for (const [speed, mode] of [
+    [20, 'silent'],
+    [40, 'low'],
+    [60, 'medium'],
+    [80, 'high'],
+    [100, 'full'],
+    [101, 'auto'],
+    [102, 'auto'],
+  ]) {
+    assert.equal(fanModeFromSpeed(speed, true), mode);
+  }
+  assert.equal(customFanPercentage(35, 75), 35);
+  assert.equal(customFanPercentage(40, 35), 35);
+  assert.equal(customFanPercentage(102, undefined), 50);
+  assert.equal(customFanPercentage(40, 80), 50);
 });

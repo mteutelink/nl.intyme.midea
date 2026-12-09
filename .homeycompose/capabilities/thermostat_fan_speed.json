@@ -50,6 +50,13 @@
         "en": "Auto",
         "nl": "Automatisch"
       }
+    },
+    {
+      "id": "custom",
+      "title": {
+        "en": "Custom",
+        "nl": "Aangepast"
+      }
     }
   ],
   "getable": true,

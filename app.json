@@ -150,6 +150,13 @@
                   "en": "Auto",
                   "nl": "Automatisch"
                 }
+              },
+              {
+                "id": "custom",
+                "title": {
+                  "en": "Custom",
+                  "nl": "Aangepast"
+                }
               }
             ]
           },
@@ -4712,6 +4719,13 @@
                   "en": "Auto",
                   "nl": "Automatisch"
                 }
+              },
+              {
+                "id": "custom",
+                "title": {
+                  "en": "Custom",
+                  "nl": "Aangepast"
+                }
               }
             ]
           },
@@ -7606,6 +7620,13 @@
                   "en": "Auto",
                   "nl": "Automatisch"
                 }
+              },
+              {
+                "id": "custom",
+                "title": {
+                  "en": "Custom",
+                  "nl": "Aangepast"
+                }
               }
             ]
           },
@@ -9043,6 +9064,13 @@
           "title": {
             "en": "Auto",
             "nl": "Automatisch"
+          }
+        },
+        {
+          "id": "custom",
+          "title": {
+            "en": "Custom",
+            "nl": "Aangepast"
           }
         }
       ],

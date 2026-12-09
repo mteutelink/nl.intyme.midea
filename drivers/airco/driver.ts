@@ -206,7 +206,10 @@ class MideaDriver extends Homey.Driver {
       .getConditionCard('thermostat_fan_speed_is')
       .registerRunListener(async (args, state) => {
         let deviceState: DeviceState = await args.device.readMideaState();
-        const mode = fanModeFromSpeed(deviceState.toStateSnapshot().fanSpeed);
+        const mode = fanModeFromSpeed(
+          deviceState.toStateSnapshot().fanSpeed,
+          args.device.supportsCustomFanSpeed(),
+        );
         return mode !== undefined && args.fan_speed === mode;
       });
 

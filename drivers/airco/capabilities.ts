@@ -9,8 +9,11 @@ import {
   SWING_MODE,
 } from 'midea-msmarthome-ac-euosk105/dist/DeviceState';
 
-/** Preserve the preset IDs while accepting the whole manual 1–100 range. */
-export function fanModeFromSpeed(speed: unknown): string | undefined {
+/** Match exact presets; confirmed continuous models expose custom speeds. */
+export function fanModeFromSpeed(
+  speed: unknown,
+  customSupported = false,
+): string | undefined {
   if (speed === FAN_SPEED.AUTO || speed === FAN_SPEED.FIXED) return 'auto';
   if (
     typeof speed !== 'number' ||
@@ -19,11 +22,34 @@ export function fanModeFromSpeed(speed: unknown): string | undefined {
     speed > 100
   )
     return undefined;
+  if (
+    customSupported &&
+    ![
+      FAN_SPEED.SILENT,
+      FAN_SPEED.LOW,
+      FAN_SPEED.MEDIUM,
+      FAN_SPEED.HIGH,
+      FAN_SPEED.FULL,
+    ].includes(speed)
+  )
+    return 'custom';
   if (speed <= FAN_SPEED.SILENT) return 'silent';
   if (speed <= FAN_SPEED.LOW) return 'low';
   if (speed <= FAN_SPEED.MEDIUM) return 'medium';
   if (speed <= FAN_SPEED.HIGH) return 'high';
   return 'full';
+}
+
+/** Restore the last custom setting, or use 50% on first selection. */
+export function customFanPercentage(
+  reported: unknown,
+  previous: unknown,
+): number {
+  if (typeof reported === 'number' && fanModeFromSpeed(reported, true) === 'custom')
+    return reported;
+  if (typeof previous === 'number' && fanModeFromSpeed(previous, true) === 'custom')
+    return previous;
+  return 50;
 }
 
 /** The percentage control uses 0 as an explicit Auto sentinel, not 0 rpm. */
@@ -117,6 +143,7 @@ const FAN_TITLES: Record<string, {en: string; nl: string}> = {
   high: {en: 'High (80%)', nl: 'Hoog (80%)'},
   full: {en: 'Full (100%)', nl: 'Volledig (100%)'},
   auto: {en: 'Auto', nl: 'Automatisch'},
+  custom: {en: 'Custom', nl: 'Aangepast'},
 };
 const MODE_NAMES: Record<number, 'Auto' | 'Cool' | 'Heat'> = {
   1: 'Auto',
@@ -162,6 +189,7 @@ export function capabilityOptions(
     name => caps.getSupport(name) !== 'unknown',
   );
   const fan = Object.keys(FAN_TITLES).filter(id => {
+    if (id === 'custom') return caps.getSupport('fanCustom') === 'supported';
     if (id === 'full')
       return (
         caps.getSupport('fanCustom') === 'supported' || existing || !knownFan
@@ -258,6 +286,8 @@ export function assertSupported(
       throw new Error('Turbo is unsupported in this mode');
   }
   if (id === 'thermostat_fan_speed') {
+    if (value === 'custom' && caps.getSupport('fanCustom') !== 'supported')
+      throw new Error('Continuous fan speed support not confirmed');
     const feature = FAN_FEATURES[String(value)];
     if (feature && caps.getSupport(feature) === 'unsupported')
       throw new Error('Unsupported fan speed: ' + String(value));
