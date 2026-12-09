@@ -9,6 +9,8 @@
   "exclude": [
     "node_modules",
     ".homeybuild",
-    "tests"
+    "tests",
+    "widgets/*/public/**/*",
+    "scripts"
   ]
 }

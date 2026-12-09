@@ -8,7 +8,8 @@ let H,
   stopped = false,
   timer,
   lastHeight = 0,
-  pickerOpen = false;
+  pickerOpen = false,
+  instance;
 const samples = new Map();
 const root = document.getElementById('root'),
   notice = document.getElementById('notice');
@@ -124,7 +125,15 @@ function btn(label, fn, disabled = false, pressed) {
   return b;
 }
 function updateHeight() {
-  const h = Math.ceil(document.body.scrollHeight);
+  // scrollHeight also includes the previous viewport height and cannot shrink.
+  const h = Math.max(
+    120,
+    Math.ceil(
+      root.getBoundingClientRect().height +
+        notice.getBoundingClientRect().height +
+        32,
+    ),
+  );
   if (h !== lastHeight && H?.setHeight) {
     lastHeight = h;
     Promise.resolve(H.setHeight(h)).catch(() => {});
@@ -148,9 +157,11 @@ async function runAction(path, body) {
   notice.textContent = tr('pending');
   render();
   try {
-    await H.api('POST', path, {instance: H.getWidgetInstanceId(), ...body});
+    await H.api('POST', path, {instance, ...body});
+    if (path === '/selection') pickerOpen = false;
     notice.textContent = path === '/selection' ? '' : tr('saved');
-  } catch {
+  } catch (error) {
+    console.error('Midea widget action failed', error);
     notice.textContent = tr('writeFailed');
   } finally {
     busy = false;
@@ -161,7 +172,7 @@ function devicePicker() {
   const box = el('details');
   box.open = pickerOpen || !data.selected.length;
   box.addEventListener('toggle', () => {
-    pickerOpen = box.open;
+    if (box.isConnected) pickerOpen = box.open;
     updateHeight();
   });
   box.append(
@@ -348,6 +359,7 @@ function comfortControls(d, all) {
     'target_temperature',
     'thermostat_mode',
     'thermostat_fan_speed',
+    'thermostat_fan_speed_percentage',
     'thermostat_swing_mode',
   ]);
   const cs = Object.values(d.capabilities).filter(
@@ -640,8 +652,6 @@ function maintenance(d) {
 }
 function render() {
   if (!data) return;
-  const picker = root.querySelector('details');
-  if (picker && picker.open) pickerOpen = true;
   root.replaceChildren(devicePicker());
   if (!data.devices.length) {
     root.append(
@@ -680,34 +690,86 @@ function render() {
   );
   updateHeight();
 }
-let refreshing = false;
-async function refresh(force = false) {
-  if (stopped || refreshing || busy) return;
-  // Do not discard in-progress checkbox selections or native dropdown interaction.
-  if (!force && (pickerOpen || root.contains(document.activeElement))) return;
-  refreshing = true;
+let refreshing = false,
+  refreshAgain = false,
+  snapshotFailed = false;
+function snapshotError(error) {
+  console.error('Midea widget snapshot failed', error);
+  const detail = String(error?.message || error || 'Unknown error').slice(
+    0,
+    160,
+  );
+  notice.textContent = tr('failed') + ' (' + detail + ')';
+  snapshotFailed = true;
+  if (!data) root.replaceChildren(btn(tr('refresh'), () => refresh(true)));
+  updateHeight();
+}
+async function requestSnapshot() {
+  let timeout;
   try {
-    const result = await H.api('POST', '/snapshot', {
-      instance: H.getWidgetInstanceId(),
-    });
-    if (!result || !Array.isArray(result.devices))
-      throw Error('Invalid response');
-    data = result;
-    render();
-  } catch {
-    notice.textContent = tr('failed');
-    if (!data) root.replaceChildren(btn(tr('refresh'), () => refresh(true)));
-    updateHeight();
+    return await Promise.race([
+      H.api('POST', '/snapshot', {instance}),
+      new Promise((resolve, reject) => {
+        timeout = setTimeout(
+          () => reject(new Error('Snapshot timeout')),
+          12000,
+        );
+      }),
+    ]);
   } finally {
-    refreshing = false;
+    clearTimeout(timeout);
   }
 }
-function onHomeyReady(Homey) {
+async function refresh(force = false) {
+  if (stopped || busy) return;
+  if (refreshing) {
+    if (force) refreshAgain = true;
+    return;
+  }
+  // Do not discard an open picker or a native dropdown interaction.
+  if (!force && (pickerOpen || document.activeElement?.tagName === 'SELECT'))
+    return;
+  refreshing = true;
+  try {
+    const result = await requestSnapshot();
+    if (
+      !result ||
+      !Array.isArray(result.devices) ||
+      !Array.isArray(result.selected) ||
+      !Array.isArray(result.choices)
+    )
+      throw Error('Invalid snapshot response');
+    if (!busy) {
+      data = result;
+      if (snapshotFailed) notice.textContent = '';
+      snapshotFailed = false;
+      render();
+    }
+  } catch (error) {
+    snapshotError(error);
+  } finally {
+    refreshing = false;
+    if (refreshAgain && !busy) {
+      refreshAgain = false;
+      void refresh(true);
+    }
+  }
+}
+async function onHomeyReady(Homey) {
+  if (H) return;
   H = Homey;
-  settings = H.getSettings() || {};
-  root.append(el('div', 'status', tr('loading')));
-  H.ready();
-  refresh(true);
+  root.replaceChildren(el('div', 'status', tr('loading')));
+  // Always release the native loading state, even if initialization fails.
+  H.ready({height: 180});
+  try {
+    settings = H.getSettings() || {};
+    instance = H.getWidgetInstanceId();
+    if (typeof instance !== 'string' || !instance.trim())
+      throw new Error('Missing widget instance ID; add the widget first');
+    await refresh(true);
+  } catch (error) {
+    snapshotError(error);
+  }
   const seconds = Math.max(
     5,
     Math.min(60, Number(settings.refresh_seconds) || 15),
@@ -725,3 +787,5 @@ function onHomeyReady(Homey) {
   if (typeof ResizeObserver === 'function')
     new ResizeObserver(updateHeight).observe(document.body);
 }
+// Homey looks up this callback on the window, not a CommonJS module.
+window.onHomeyReady = onHomeyReady;
