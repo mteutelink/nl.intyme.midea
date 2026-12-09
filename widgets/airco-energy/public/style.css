@@ -378,3 +378,12 @@ summary { min-height: 25px; }
   .hero { grid-template-columns: 1fr; }
   .hero .unit { max-width: 130px; }
 }
+
+.energy-compact { align-items:center; gap:5px; }
+.energy-compact > .instrument { width:46%; flex-shrink:0; max-width:155px; }
+.energy-compact .value { font-size:12px; }
+.energy-compact small { overflow-wrap:anywhere; }
+.energy-dot { width:7px;height:7px;border-radius:50%;flex:none; }
+.energy-details > summary { line-height:24px; }
+.energy-details > .device { padding-top:5px; }
+@media(max-width:250px){.energy-compact{flex-wrap:wrap;}.energy-compact > .instrument{width:100%;margin:auto;}.energy-compact > .grow{flex-basis:100%;}}
