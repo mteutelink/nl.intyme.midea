@@ -45,6 +45,12 @@ ${indent(js)}
   // Generate source and packaged versions; preserve old URLs for cached views.
   fs.writeFileSync(path.join(source, 'index.html'), html);
   fs.writeFileSync(path.join(target, 'index.html'), html);
-  fs.copyFileSync(path.join(source, 'widget.js'), path.join(target, 'widget.js'));
-  fs.copyFileSync(path.join(source, 'style.css'), path.join(target, 'style.css'));
+  fs.copyFileSync(
+    path.join(source, 'widget.js'),
+    path.join(target, 'widget.js'),
+  );
+  fs.copyFileSync(
+    path.join(source, 'style.css'),
+    path.join(target, 'style.css'),
+  );
 }

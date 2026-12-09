@@ -119,7 +119,8 @@ for (const kind of [
   });
 }
 test('snapshot failure releases loading state and exposes error', async () => {
-  const {root, notice, calls, window, sdk} = createFixture('airco-control', true);
+  const fixture = createFixture('airco-control', true);
+  const {root, notice, calls, window, sdk} = fixture;
   await window.onHomeyReady(sdk);
   assert.deepEqual(calls[0], ['ready', 180]);
   assert.match(notice.textContent, /test API failure/);
