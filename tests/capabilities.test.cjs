@@ -124,8 +124,11 @@ test('failed capability refresh keeps cached support and does not remove control
     'thermostat_mode',
     'target_temperature',
     'thermostat_eco',
+    'thermostat_fan_speed',
   ]);
   const options = {};
+  let fanOptionsReady = false;
+  const messages = [];
   class HomeyDevice {
     getStoreValue(key) {
       return stored[key];
@@ -143,12 +146,21 @@ test('failed capability refresh keeps cached support and does not remove control
       throw new Error('must not remove existing capabilities');
     }
     getCapabilityOptions(id) {
+      if (id === 'thermostat_fan_speed' && !fanOptionsReady)
+        throw new Error('Invalid Capability: ' + id);
       return options[id] || {};
     }
     async setCapabilityOptions(id, value) {
+      if (id === 'thermostat_fan_speed' && !fanOptionsReady)
+        throw new Error('Invalid Capability: ' + id);
       options[id] = value;
     }
-    log() {}
+    async setCapabilityValue(id, value) {
+      options[id] = {...options[id], lastValue: value};
+    }
+    log(...args) {
+      messages.push(args.join(' '));
+    }
   }
   const mockedLib = {
     ...lib,
@@ -190,6 +202,15 @@ test('failed capability refresh keeps cached support and does not remove control
   assert(ids.has('thermostat_boost'));
   assert(ids.has('thermostat_eco'));
   assert(options.thermostat_mode.values.some(value => value.id === 'heat'));
+  assert.equal(device._pendingCapabilityConfiguration, true);
+  assert(messages.some(message => message.includes('Invalid Capability')));
+  // A synchronous options error must not prevent reading/writing a fan state.
+  device._setStateValue('thermostat_fan_speed', 'auto');
+  assert.equal(options.thermostat_fan_speed.lastValue, 'auto');
+  fanOptionsReady = true;
+  await device._configureCapabilities();
+  assert.equal(device._pendingCapabilityConfiguration, false);
+  assert(options.thermostat_fan_speed.values.some(value => value.id === 'auto'));
   response = caps({updownFan: true, leftrightFan: false});
   await device._loadCapabilities();
   assert(ids.has('thermostat_swing_mode'));

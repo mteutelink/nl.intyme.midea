@@ -151,3 +151,17 @@ test('unchanged daily meter reports zero after two observations', () => {
   const second = sampleEnergy(first, 100, t + 60000, zone, 'bcd');
   assert.equal(dayReading(second, t + 60000, zone).kwh, 0);
 });
+
+test('widget snapshot tolerates capability options not yet available', () => {
+  const {homey, devices} = fixture();
+  service.setSelection(homey, 'control', 'i', ['a']);
+  devices[0].getCapabilityOptions = id => {
+    if (id === 'thermostat_mode')
+      throw new Error('Invalid Capability: ' + id);
+    return {};
+  };
+  const s = service.snapshot(homey, 'control', 'i');
+  assert.equal(s.devices[0].capabilities.thermostat_mode.value, 'heat');
+  assert.equal(s.devices[0].capabilities.thermostat_mode.writable, false);
+  assert.equal(s.devices[0].capabilities.onoff.value, true);
+});

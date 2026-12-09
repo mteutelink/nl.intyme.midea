@@ -54,6 +54,59 @@ export class MideaDevice extends Homey.Device {
   private _featureManager = new FeatureManager();
   private _coreListeners = new Set<string>();
   private _comparisonTracker = new ComparisonTracker();
+  private _capabilityWarnings = new Set<string>();
+  private _pendingCapabilityConfiguration = false;
+
+  private _warnCapabilityOnce(stage: string, id: string, error: unknown) {
+    const key = stage + ':' + id;
+    if (this._capabilityWarnings.has(key)) return;
+    this._capabilityWarnings.add(key);
+    this.log('Capability ' + stage + ' deferred for ' + id, String(error));
+  }
+
+  private _readCapabilityOptions(id: string): Record<string, any> {
+    try {
+      const options = this.getCapabilityOptions(id) || {};
+      this._capabilityWarnings.delete('options:' + id);
+      return options;
+    } catch (error) {
+      // Homey may list a capability before its options are accessible.
+      this._warnCapabilityOnce('options', id, error);
+      return {};
+    }
+  }
+
+  private async _applyCapabilityOptions(id: string, patch: object) {
+    if (!this.hasCapability(id) || !Object.keys(patch).length) return;
+    try {
+      const current = this._readCapabilityOptions(id);
+      if (
+        Object.entries(patch).some(
+          ([key, value]) =>
+            JSON.stringify(current[key]) !== JSON.stringify(value),
+        )
+      ) {
+        await this.setCapabilityOptions(id, {...current, ...patch});
+      }
+      this._capabilityWarnings.delete('configure:' + id);
+    } catch (error) {
+      this._pendingCapabilityConfiguration = true;
+      this._warnCapabilityOnce('configure', id, error);
+    }
+  }
+
+  private _registerListener(id: string, registered: Set<string>) {
+    if (!this.hasCapability(id) || registered.has(id)) return;
+    try {
+      this.registerCapabilityListener(id, (value, opts) =>
+        this.onCapability(id, value, opts),
+      );
+      registered.add(id);
+      this._capabilityWarnings.delete('listener:' + id);
+    } catch (error) {
+      this._warnCapabilityOnce('listener', id, error);
+    }
+  }
 
   private async _observeComparison(id: string, value: unknown): Promise<void> {
     const event = this._comparisonTracker.observe(id, value);
@@ -83,31 +136,15 @@ export class MideaDevice extends Homey.Device {
   }
 
   private _registerExtended(id: string) {
-    if (
-      EXTENDED_WRITABLE.includes(id) &&
-      this.hasCapability(id) &&
-      !this._extendedListeners.has(id)
-    ) {
-      this.registerCapabilityListener(id, (value, opts) =>
-        this.onCapability(id, value, opts),
-      );
-      this._extendedListeners.add(id);
-    }
+    if (EXTENDED_WRITABLE.includes(id))
+      this._registerListener(id, this._extendedListeners);
   }
 
   private async _publishExtended(id: string, value: boolean | number | string) {
     if (!validReading(value)) return;
     if (!this.hasCapability(id)) await this.addCapability(id);
     const options = extendedOptions(id, this._capabilities);
-    if (
-      options &&
-      JSON.stringify(this.getCapabilityOptions(id)?.values) !==
-        JSON.stringify(options.values)
-    )
-      await this.setCapabilityOptions(id, {
-        ...this.getCapabilityOptions(id),
-        ...options,
-      });
+    if (options) await this._applyCapabilityOptions(id, options);
     this._registerExtended(id);
     if (this.getCapabilityValue(id) !== value)
       await this.setCapabilityValue(id, value);
@@ -216,12 +253,7 @@ export class MideaDevice extends Homey.Device {
       'thermostat_eco',
       'thermostat_freeze_protection',
     ]) {
-      if (this.hasCapability(id) && !this._coreListeners.has(id)) {
-        this.registerCapabilityListener(id, (value, opts) =>
-          this.onCapability(id, value, opts),
-        );
-        this._coreListeners.add(id);
-      }
+      this._registerListener(id, this._coreListeners);
     }
   }
 
@@ -381,6 +413,7 @@ export class MideaDevice extends Homey.Device {
           ']: ' +
           (err instanceof Error ? err.message : JSON.stringify(err)),
       );
+      if (err instanceof Error && err.stack) this.error(err.stack);
       await this.setUnavailable(
         'Cannot initialize device[' +
           this.getName() +
@@ -414,9 +447,22 @@ export class MideaDevice extends Homey.Device {
     } catch (error) {
       this.log('Capability query failed; keeping previously reported support');
     }
+    await this._configureCapabilities();
+  }
+
+  private async _configureCapabilities() {
+    this._pendingCapabilityConfiguration = false;
     if (!this._capabilities) return;
     for (const id of supportedHomeyCapabilities(this._capabilities)) {
-      if (!this.hasCapability(id)) await this.addCapability(id);
+      if (!this.hasCapability(id)) {
+        try {
+          await this.addCapability(id);
+          this._capabilityWarnings.delete('add:' + id);
+        } catch (error) {
+          this._pendingCapabilityConfiguration = true;
+          this._warnCapabilityOnce('add', id, error);
+        }
+      }
     }
     // Never remove existing capabilities, which may be referenced by Flows.
     const options = capabilityOptions(
@@ -424,26 +470,28 @@ export class MideaDevice extends Homey.Device {
       this.getStoreValue('mideaCapabilitiesPolicy') !== 'reported',
     );
     for (const [id, value] of Object.entries(options)) {
-      if (this.hasCapability(id)) {
-        await this.setCapabilityOptions(id, {
-          ...this.getCapabilityOptions(id),
-          ...value,
-        });
-      }
+      await this._applyCapabilityOptions(id, value);
     }
   }
 
   private _setStateValue(id: string, value: any) {
     if (!this.hasCapability(id)) return;
-    const values = this.getCapabilityOptions(id)?.values;
+    const values = this._readCapabilityOptions(id).values;
     if (
       Array.isArray(values) &&
       !values.some((option: {id: string}) => option.id === value)
     )
       return;
-    this.setCapabilityValue(id, value)
-      .then(() => this._observeComparison(id, value))
-      .catch(error => this.error(error));
+    try {
+      this.setCapabilityValue(id, value)
+        .then(() => {
+          this._capabilityWarnings.delete('value:' + id);
+          return this._observeComparison(id, value);
+        })
+        .catch(error => this._warnCapabilityOnce('value', id, error));
+    } catch (error) {
+      this._warnCapabilityOnce('value', id, error);
+    }
   }
 
   private _initializePolling(pollingInterval: number) {
@@ -496,6 +544,10 @@ export class MideaDevice extends Homey.Device {
         if (!(await this.recoverAddress())) throw error;
         state = await this.readMideaState();
       }
+      if (!initializing && this._pendingCapabilityConfiguration)
+        await this._configureCapabilities();
+      this._registerCore();
+      for (const id of EXTENDED_WRITABLE) this._registerExtended(id);
       this._updateState(state);
       if (includeOptional) await this._pollExtended(state, initializing);
       if (this._failureCount >= this._maximumFailureCount)
@@ -567,10 +619,7 @@ export class MideaDevice extends Homey.Device {
         state.operationalMode,
       );
       if (Object.keys(options).length) {
-        this.setCapabilityOptions('target_temperature', {
-          ...this.getCapabilityOptions('target_temperature'),
-          ...options,
-        }).catch(error => this.error(error));
+        void this._applyCapabilityOptions('target_temperature', options);
       }
     }
     this._setStateValue('target_temperature', state.targetTemperature);
