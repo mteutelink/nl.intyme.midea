@@ -458,9 +458,7 @@ test('fan presets reflect advertised support and reject explicitly unsupported w
 });
 
 test('only the confirmed swinging axes have automatic louver positions', () => {
-  const {SWING_MODE} = require(
-    'midea-msmarthome-ac-euosk105/dist/DeviceState',
-  );
+  const {SWING_MODE} = require('midea-msmarthome-ac-euosk105/dist/DeviceState');
   assert.deepEqual(swingingLouverCapabilities(SWING_MODE.BOTH), [
     'thermostat_vertical_angle',
     'thermostat_horizontal_angle',
