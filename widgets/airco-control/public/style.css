@@ -387,3 +387,10 @@ summary { min-height: 25px; }
 .mode-buttons { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; }
 .mode-buttons button { min-width:38px; min-height:38px; font-size:18px; padding:4px 7px; background:transparent; }
 .mode-buttons button[aria-pressed='true'] { background:var(--panel); color:var(--mode-color,var(--blue)); border-color:currentColor; }
+/* Place temperature controls beside the dial instead of below it. */
+.gauge-inline { display:grid; grid-template-columns: 42px minmax(0,1fr) 42px; align-items:center; gap:3px; }
+.gauge-inline .instrument { width:100%; min-width:0; max-width:200px; }
+.gauge-inline > button { width:42px; min-height:42px; padding:0; font-size:20px; }
+.outside-reading { font-size:13px; white-space:nowrap; }
+.compact-readings { gap:4px; }
+@media (max-width: 290px) { .compact-readings { flex-wrap:wrap; } .compact-readings > .grow { flex-basis:100%; order:1; } .outside-reading { flex:1; } }

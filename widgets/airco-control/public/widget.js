@@ -435,7 +435,12 @@ function control(d, compact = false) {
   wrap.append(head);
   const readings=el('div','row compact-readings');
   const outside=cap(d,'measure_temperature.outside');
-  if(!compact && known(outside)) readings.append(append(el('div','stack side-reading'),el('small','',outside.label),el('strong','value',fmt(outside))));
+  if(!compact && known(outside)) {
+    const outdoorReading=el('strong','value outside-reading',fmt(outside));
+    outdoorReading.title=outside.label;
+    outdoorReading.setAttribute('aria-label',outside.label+' '+fmt(outside));
+    readings.append(outdoorReading);
+  }
   const middle=el('div','stack grow');
   if(!compact && d.available && Number.isFinite(inside?.value) && Number.isFinite(target?.value) && Number.isFinite(target.min) && Number.isFinite(target.max) && target.max>target.min){
     const gauge=instrument(tr('inside')+' '+fmt(inside)+'; '+tr('target')+' '+fmt(target),180,104);
@@ -449,13 +454,13 @@ function control(d, compact = false) {
     instrumentText(gauge,90,70,tr('inside'),10,'var(--muted)');
     instrumentText(gauge,90,91,fmt(target),15,accent);
     instrumentText(gauge,90,102,tr('target'),9,'var(--muted)');
-    middle.append(gauge);
+    
     const step=Number.isFinite(target.step)&&target.step>0?target.step:1;
     const change=delta=>Math.round((target.value+delta)*1000)/1000;
     const minus=btn('−',()=>command(d,target,change(-step)),!target.writable||change(-step)<target.min);
     const plus=btn('+',()=>command(d,target,change(step)),!target.writable||change(step)>target.max);
     minus.setAttribute('aria-label',tr('target')+' −');plus.setAttribute('aria-label',tr('target')+' +');
-    middle.append(append(el('div','row gauge-controls'),minus,plus));
+    middle.append(append(el('div','gauge-inline'),minus,gauge,plus));
   } else {
     middle.append(el('strong','large',fmt(inside)));
     if(target)middle.append(append(el('div','row spread'),el('small','',tr('target')),adjustment(d,target)));

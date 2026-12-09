@@ -394,6 +394,13 @@
       .mode-buttons { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; }
       .mode-buttons button { min-width:38px; min-height:38px; font-size:18px; padding:4px 7px; background:transparent; }
       .mode-buttons button[aria-pressed='true'] { background:var(--panel); color:var(--mode-color,var(--blue)); border-color:currentColor; }
+      /* Place temperature controls beside the dial instead of below it. */
+      .gauge-inline { display:grid; grid-template-columns: 42px minmax(0,1fr) 42px; align-items:center; gap:3px; }
+      .gauge-inline .instrument { width:100%; min-width:0; max-width:200px; }
+      .gauge-inline > button { width:42px; min-height:42px; padding:0; font-size:20px; }
+      .outside-reading { font-size:13px; white-space:nowrap; }
+      .compact-readings { gap:4px; }
+      @media (max-width: 290px) { .compact-readings { flex-wrap:wrap; } .compact-readings > .grow { flex-basis:100%; order:1; } .outside-reading { flex:1; } }
     </style>
   </head>
   <body class="homey-widget">
@@ -840,7 +847,12 @@
         wrap.append(head);
         const readings=el('div','row compact-readings');
         const outside=cap(d,'measure_temperature.outside');
-        if(!compact && known(outside)) readings.append(append(el('div','stack side-reading'),el('small','',outside.label),el('strong','value',fmt(outside))));
+        if(!compact && known(outside)) {
+          const outdoorReading=el('strong','value outside-reading',fmt(outside));
+          outdoorReading.title=outside.label;
+          outdoorReading.setAttribute('aria-label',outside.label+' '+fmt(outside));
+          readings.append(outdoorReading);
+        }
         const middle=el('div','stack grow');
         if(!compact && d.available && Number.isFinite(inside?.value) && Number.isFinite(target?.value) && Number.isFinite(target.min) && Number.isFinite(target.max) && target.max>target.min){
           const gauge=instrument(tr('inside')+' '+fmt(inside)+'; '+tr('target')+' '+fmt(target),180,104);
@@ -854,13 +866,13 @@
           instrumentText(gauge,90,70,tr('inside'),10,'var(--muted)');
           instrumentText(gauge,90,91,fmt(target),15,accent);
           instrumentText(gauge,90,102,tr('target'),9,'var(--muted)');
-          middle.append(gauge);
+          
           const step=Number.isFinite(target.step)&&target.step>0?target.step:1;
           const change=delta=>Math.round((target.value+delta)*1000)/1000;
           const minus=btn('−',()=>command(d,target,change(-step)),!target.writable||change(-step)<target.min);
           const plus=btn('+',()=>command(d,target,change(step)),!target.writable||change(step)>target.max);
           minus.setAttribute('aria-label',tr('target')+' −');plus.setAttribute('aria-label',tr('target')+' +');
-          middle.append(append(el('div','row gauge-controls'),minus,plus));
+          middle.append(append(el('div','gauge-inline'),minus,gauge,plus));
         } else {
           middle.append(el('strong','large',fmt(inside)));
           if(target)middle.append(append(el('div','row spread'),el('small','',tr('target')),adjustment(d,target)));
