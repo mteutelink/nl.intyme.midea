@@ -420,6 +420,18 @@ function control(d, compact = false) {
     const c = cap(d, id);
     if (c) ctr.append(selector(d, c));
   }
+  if (!compact) {
+    const percentage = cap(d, 'thermostat_fan_speed_percentage');
+    if (percentage) {
+      ctr.append(
+        append(
+          el('label'),
+          el('span', 'sub', percentage.label),
+          adjustment(d, percentage),
+        ),
+      );
+    }
+  }
   if (ctr.children.length) wrap.append(ctr);
   if (!compact) {
     const extras = tiles(d, [

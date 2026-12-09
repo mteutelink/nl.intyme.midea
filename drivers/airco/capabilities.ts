@@ -3,7 +3,60 @@ import {
   BooleanCapability,
 } from 'midea-msmarthome-ac-euosk105';
 
-import {SWING_MODE} from 'midea-msmarthome-ac-euosk105/dist/DeviceState';
+import {
+  FAN_SPEED,
+  OPERATIONAL_MODE,
+  SWING_MODE,
+} from 'midea-msmarthome-ac-euosk105/dist/DeviceState';
+
+/** Preserve the preset IDs while accepting the whole manual 1–100 range. */
+export function fanModeFromSpeed(speed: unknown): string | undefined {
+  if (speed === FAN_SPEED.AUTO || speed === FAN_SPEED.FIXED) return 'auto';
+  if (
+    typeof speed !== 'number' ||
+    !Number.isInteger(speed) ||
+    speed < 1 ||
+    speed > 100
+  )
+    return undefined;
+  if (speed <= FAN_SPEED.SILENT) return 'silent';
+  if (speed <= FAN_SPEED.LOW) return 'low';
+  if (speed <= FAN_SPEED.MEDIUM) return 'medium';
+  if (speed <= FAN_SPEED.HIGH) return 'high';
+  return 'full';
+}
+
+/** The percentage control uses 0 as an explicit Auto sentinel, not 0 rpm. */
+export function fanPercentageFromSpeed(speed: unknown): number | undefined {
+  if (speed === FAN_SPEED.AUTO || speed === FAN_SPEED.FIXED) return 0;
+  if (
+    typeof speed === 'number' &&
+    Number.isInteger(speed) &&
+    speed >= 1 &&
+    speed <= 100
+  )
+    return speed;
+  return undefined;
+}
+
+export function fanSpeedFromPercentage(
+  caps: DeviceCapabilities | null,
+  value: unknown,
+  mode: number,
+): FAN_SPEED {
+  if (caps?.getSupport('fanCustom') !== 'supported')
+    throw new Error('Continuous fan speed support not confirmed');
+  if (
+    typeof value !== 'number' ||
+    !Number.isInteger(value) ||
+    value < 0 ||
+    value > 100
+  )
+    throw new Error('Fan percentage must be an integer from 0 to 100');
+  if (value === 0)
+    return mode === OPERATIONAL_MODE.AUTO ? FAN_SPEED.FIXED : FAN_SPEED.AUTO;
+  return value as FAN_SPEED;
+}
 
 /** A moving louver has no fixed angle, represented by enum value "0". */
 export function swingingLouverCapabilities(mode: unknown): string[] {
@@ -30,6 +83,7 @@ export const BASE_CAPABILITIES = [
 const OPTIONAL: Record<string, BooleanCapability[]> = {
   thermostat_boost: ['turboCool', 'turboHeat'],
   thermostat_fan_speed: ['fanSpeedControl'],
+  thermostat_fan_speed_percentage: ['fanCustom'],
   thermostat_swing_mode: ['updownFan', 'leftrightFan'],
   thermostat_eco: ['ecoMode'],
   thermostat_freeze_protection: ['frostProtectionMode'],

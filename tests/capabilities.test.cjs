@@ -9,6 +9,9 @@ const {
   assertSupported,
   temperatureOptions,
   swingingLouverCapabilities,
+  fanModeFromSpeed,
+  fanPercentageFromSpeed,
+  fanSpeedFromPercentage,
 } = require('../.homeybuild/drivers/airco/capabilities');
 
 function caps(values) {
@@ -471,4 +474,43 @@ test('only the confirmed swinging axes have automatic louver positions', () => {
   ]);
   assert.deepEqual(swingingLouverCapabilities(SWING_MODE.OFF), []);
   assert.deepEqual(swingingLouverCapabilities(undefined), []);
+});
+
+test('all manual fan speeds map to presets without losing the exact percentage', () => {
+  for (const [speed, preset] of [
+    [1, 'silent'],
+    [20, 'silent'],
+    [21, 'low'],
+    [40, 'low'],
+    [60, 'medium'],
+    [80, 'high'],
+    [81, 'full'],
+    [100, 'full'],
+  ]) {
+    assert.equal(fanModeFromSpeed(speed), preset);
+    assert.equal(fanPercentageFromSpeed(speed), speed);
+  }
+  for (const speed of [101, 102]) {
+    assert.equal(fanModeFromSpeed(speed), 'auto');
+    assert.equal(fanPercentageFromSpeed(speed), 0);
+  }
+  for (const speed of [undefined, 0, 127, 1.5, '1']) {
+    assert.equal(fanModeFromSpeed(speed), undefined);
+    assert.equal(fanPercentageFromSpeed(speed), undefined);
+  }
+});
+
+test('exact fan control is only enabled for confirmed continuous-speed models', () => {
+  const id = 'thermostat_fan_speed_percentage';
+  const c = caps({fanCustom: true, fanSpeedControl: true});
+  assert(supportedHomeyCapabilities(c).includes(id));
+  assert(!supportedHomeyCapabilities(caps({fanCustom: false})).includes(id));
+  assert(!supportedHomeyCapabilities(new DeviceCapabilities()).includes(id));
+  assert.equal(fanSpeedFromPercentage(c, 1, 4), 1);
+  assert.equal(fanSpeedFromPercentage(c, 100, 4), 100);
+  assert.equal(fanSpeedFromPercentage(c, 0, 1), 101);
+  assert.equal(fanSpeedFromPercentage(c, 0, 4), 102);
+  assert.throws(() => fanSpeedFromPercentage(null, 1, 4), /not confirmed/);
+  assert.throws(() => fanSpeedFromPercentage(c, 101, 4), /integer/);
+  assert.throws(() => fanSpeedFromPercentage(c, 1.5, 4), /integer/);
 });

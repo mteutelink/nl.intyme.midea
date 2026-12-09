@@ -110,3 +110,7 @@ All 57 app-defined capabilities have a dedicated, original monochrome SVG pictog
 ## Swing and fixed louver positions
 
 The confirmed C0 swing mode overrides the displayed fixed position of each actively swinging axis with enum value `0`. Both axes are cleared for BOTH; single-axis swing clears only that axis. Later B1 property readings cannot restore a stale fixed position while the corresponding axis is swinging. This is a Homey state normalization, not an additional hardware SET. Fixed-angle writes refresh C0 state after successful property readback. The other axis and unsupported capabilities are left unchanged.
+
+## Continuous fan speed
+
+C0 fan speed is a requested setting, not measured motor RPM. All manual integer values 1–100 update the existing preset enum by range (1–20 silent, 21–40 low, 41–60 medium, 61–80 high, 81–100 full). The optional `thermostat_fan_speed_percentage` slider is added only when B5 confirms `fanCustom`. It preserves the exact reported percentage; 0 is an explicit Auto sentinel for protocol codes 101/102. Unrecognized or missing readings are not interpreted as Auto. Percentage writes require confirmed hardware support and matching C0 readback. The existing preset IDs, write values and Flow cards are unchanged. The new slider has its own action, changed and comparison cards. Physical fan RPM remains independent.

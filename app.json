@@ -4513,6 +4513,122 @@
             }
           }
         ]
+      },
+      {
+        "id": "thermostat_fan_speed_percentage_changed",
+        "title": {
+          "en": "Fan speed (0 = Auto) changed",
+          "nl": "Ventilatorsnelheid (0 = auto) gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_fan_speed_percentage"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "thermostat_fan_speed_percentage",
+            "type": "number",
+            "title": {
+              "en": "Fan speed (0 = Auto)",
+              "nl": "Ventilatorsnelheid (0 = auto)"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_thermostat_fan_speed_percentage_above",
+        "title": {
+          "en": "Fan speed (0 = Auto) rises above",
+          "nl": "Ventilatorsnelheid (0 = auto) stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_fan_speed_percentage"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            },
+            "min": 0,
+            "max": 100
+          }
+        ],
+        "titleFormatted": {
+          "en": "Fan speed (0 = Auto) rises above [[threshold]] %",
+          "nl": "Ventilatorsnelheid (0 = auto) stijgt boven [[threshold]] %"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_thermostat_fan_speed_percentage_below",
+        "title": {
+          "en": "Fan speed (0 = Auto) falls below",
+          "nl": "Ventilatorsnelheid (0 = auto) daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_fan_speed_percentage"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            },
+            "min": 0,
+            "max": 100
+          }
+        ],
+        "titleFormatted": {
+          "en": "Fan speed (0 = Auto) falls below [[threshold]] %",
+          "nl": "Ventilatorsnelheid (0 = auto) daalt onder [[threshold]] %"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
       }
     ],
     "conditions": [
@@ -7310,6 +7426,75 @@
             "filter": "driver_id=airco&capabilities=midea_bb_detected"
           }
         ]
+      },
+      {
+        "id": "midea_flow_thermostat_fan_speed_percentage_compare",
+        "title": {
+          "en": "Fan speed (0 = Auto) comparison",
+          "nl": "Ventilatorsnelheid (0 = auto) vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_fan_speed_percentage"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            },
+            "min": 0,
+            "max": 100
+          }
+        ],
+        "titleFormatted": {
+          "en": "Fan speed (0 = Auto) !{{is|is not}} [[operator]] [[threshold]] %",
+          "nl": "Ventilatorsnelheid (0 = auto) !{{is|is niet}} [[operator]] [[threshold]] %"
+        }
       }
     ],
     "actions": [
@@ -8420,6 +8605,30 @@
             "filter": "driver_id=airco&capabilities=thermostat_power_saving"
           }
         ]
+      },
+      {
+        "id": "thermostat_fan_speed_percentage_set",
+        "title": {
+          "en": "Set Fan speed (0 = Auto)",
+          "nl": "Ventilatorsnelheid (0 = auto) instellen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_fan_speed_percentage"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "min": 0,
+            "max": 100
+          }
+        ],
+        "titleFormatted": {
+          "en": "Set Fan speed (0 = Auto) to [[value]]",
+          "nl": "Ventilatorsnelheid (0 = auto) instellen op [[value]]"
+        }
       }
     ]
   },
@@ -9816,6 +10025,25 @@
       },
       "decimals": 1,
       "icon": "/assets/capabilities/measure_bb_compressor_frequency.svg"
+    },
+    "thermostat_fan_speed_percentage": {
+      "type": "number",
+      "title": {
+        "en": "Fan speed (0 = Auto)",
+        "nl": "Ventilatorsnelheid (0 = auto)"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "decimals": 0,
+      "units": {
+        "en": "%",
+        "nl": "%"
+      },
+      "icon": "/assets/capabilities/thermostat_fan_speed_percentage.svg"
     }
   },
   "widgets": {

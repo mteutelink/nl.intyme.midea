@@ -4,7 +4,11 @@ import {
   EXTENDED_VALUE_CONTROLS,
   EXTENDED_ALARMS,
 } from './extended';
-import {supportedHomeyCapabilities, capabilityOptions} from './capabilities';
+import {
+  supportedHomeyCapabilities,
+  capabilityOptions,
+  fanModeFromSpeed,
+} from './capabilities';
 import Homey from 'homey';
 import type {MideaDevice} from './device';
 import {
@@ -20,7 +24,6 @@ import {
   GetStateCommand,
 } from 'midea-msmarthome-ac-euosk105';
 import {
-  FAN_SPEED,
   SWING_MODE,
   OPERATIONAL_MODE,
 } from 'midea-msmarthome-ac-euosk105/dist/DeviceState';
@@ -203,23 +206,8 @@ class MideaDriver extends Homey.Driver {
       .getConditionCard('thermostat_fan_speed_is')
       .registerRunListener(async (args, state) => {
         let deviceState: DeviceState = await args.device.readMideaState();
-        switch (deviceState.fanSpeed) {
-          case FAN_SPEED.AUTO:
-            return args.fan_speed === 'auto';
-          case FAN_SPEED.FIXED:
-            return args.fan_speed === 'auto';
-          case FAN_SPEED.SILENT:
-            return args.fan_speed === 'silent';
-          case FAN_SPEED.LOW:
-            return args.fan_speed === 'low';
-          case FAN_SPEED.MEDIUM:
-            return args.fan_speed === 'medium';
-          case FAN_SPEED.HIGH:
-            return args.fan_speed === 'high';
-          case FAN_SPEED.FULL:
-            return args.fan_speed === 'full';
-        }
-        return false;
+        const mode = fanModeFromSpeed(deviceState.toStateSnapshot().fanSpeed);
+        return mode !== undefined && args.fan_speed === mode;
       });
 
     this.homey.flow
@@ -230,6 +218,17 @@ class MideaDriver extends Homey.Driver {
           args.fan_speed,
           null,
         );
+      });
+
+    this.homey.flow
+      .getActionCard('thermostat_fan_speed_percentage_set')
+      .registerRunListener(async args => {
+        await args.device.onCapability(
+          'thermostat_fan_speed_percentage',
+          args.value,
+          null,
+        );
+        return true;
       });
 
     // THERMOSTAT SWING MODE

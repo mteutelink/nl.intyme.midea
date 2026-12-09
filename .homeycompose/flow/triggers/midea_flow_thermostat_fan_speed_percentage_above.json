@@ -1,0 +1,46 @@
+{
+  "id": "midea_flow_thermostat_fan_speed_percentage_above",
+  "title": {
+    "en": "Fan speed (0 = Auto) rises above",
+    "nl": "Ventilatorsnelheid (0 = auto) stijgt boven"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_fan_speed_percentage"
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value %",
+        "nl": "Waarde %"
+      },
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "titleFormatted": {
+    "en": "Fan speed (0 = Auto) rises above [[threshold]] %",
+    "nl": "Ventilatorsnelheid (0 = auto) stijgt boven [[threshold]] %"
+  },
+  "tokens": [
+    {
+      "name": "value",
+      "type": "number",
+      "title": {
+        "en": "New value",
+        "nl": "Nieuwe waarde"
+      }
+    },
+    {
+      "name": "previous",
+      "type": "number",
+      "title": {
+        "en": "Previous value",
+        "nl": "Vorige waarde"
+      }
+    }
+  ]
+}
