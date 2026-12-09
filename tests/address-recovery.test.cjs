@@ -35,7 +35,8 @@ function fixture(id = 42, failure) {
   const mod = { exports: {} };
   vm.runInNewContext(compiled, {
     module: mod, exports: mod.exports,
-    require: name => name === 'homey' ? { default: { Device: HomeyDevice } } : library,
+    require: name => name === 'homey' ? { default: { Device: HomeyDevice } }
+      : name === './feature-manager' ? require('../.homeybuild/drivers/airco/feature-manager') : library,
   });
   const device = new mod.exports();
   device._device = { close() { oldClosed = true; } };

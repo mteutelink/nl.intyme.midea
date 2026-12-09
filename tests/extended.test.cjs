@@ -64,7 +64,7 @@ test('automatic feature manager probes reads with throttling and backs off failu
   const {FeatureManager}=require('../.homeybuild/drivers/airco/feature-manager');
   const manager=new FeatureManager();
   const first=manager.next({},caps({}),{},1000);
-  assert(first.key.startsWith('telemetry.'));
+  assert(first.key==='sensors' || first.key.startsWith('telemetry.'));
   manager.record(first.key,null,1000);
   assert.equal(manager.next({},caps({}),{},2000),undefined);
   assert.notEqual(manager.next({},caps({}),{},31000).key,first.key);
@@ -80,4 +80,20 @@ test('only advertised properties are queried, raw read-only properties cannot be
   await assert.rejects(ext.writeExtended({},caps({breezeControl:true}),{},'midea_breeze_control_raw',1),/not confirmed/);
   await assert.rejects(ext.writeExtended({},caps({rateSelect2Level:true}),{},'thermostat_power_limit','20'),/Unsupported power limit/);
   assert.deepEqual(ext.extendedOptions('thermostat_power_limit',caps({rateSelect2Level:true})).values.map(v=>v.id),['50','75','100']);
+});
+
+test('automatic energy mode uses only advertised BCD and preserves explicit disable',()=>{
+  assert.equal(ext.energyFormat({midea_energy_format:'auto'},caps({energyBcd:true})),'bcd');
+  assert.equal(ext.energyFormat({midea_energy_format:'auto'},caps({energyBcd:false})),undefined);
+  assert.equal(ext.energyFormat({midea_energy_format:'disabled'},caps({energyBcd:true})),undefined);
+});
+test('positive group-5 readings confirm unknown sensors; false and zero alone do not',async()=>{
+  let result={humidity:48,defrost:false,outdoorFanSpeed:0};
+  const e=mocked({GetSensorStateCommand:class {async execute(){return result}}});
+  const read=(settings)=>e.extendedTasks({},caps({}),{midea_auto_telemetry:true,...settings}).find(t=>t.key==='sensors').read();
+  assert.equal(JSON.stringify(await read({})),JSON.stringify([['measure_humidity',48]]));
+  result={humidity:null,defrost:true,outdoorFanSpeed:800};
+  assert.equal(JSON.stringify(await read({})),JSON.stringify([['alarm_defrost',true],['measure_fan_speed_outdoor',800]]));
+  result={humidity:null,defrost:false,outdoorFanSpeed:0};
+  assert.equal(JSON.stringify(await read({midea_confirmed_readings:['alarm_defrost','measure_fan_speed_outdoor']})),JSON.stringify([['alarm_defrost',false],['measure_fan_speed_outdoor',0]]));
 });

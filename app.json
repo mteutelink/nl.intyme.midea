@@ -2811,8 +2811,15 @@
             "en": "Energy encoding (verify on your model)",
             "nl": "Energieformaat (controleer voor jouw model)"
           },
-          "value": "disabled",
+          "value": "auto",
           "values": [
+            {
+              "id": "auto",
+              "label": {
+                "en": "Automatic (only confirmed BCD)",
+                "nl": "Automatisch (alleen bevestigd BCD)"
+              }
+            },
             {
               "id": "disabled",
               "label": {

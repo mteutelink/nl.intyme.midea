@@ -70,6 +70,7 @@ test('failed capability refresh keeps cached support and does not remove control
   vm.runInNewContext(fs.readFileSync(require.resolve('../.homeybuild/drivers/airco/device'), 'utf8'), {
     Error, module: mod, exports: mod.exports,
     require: name => name === 'homey' ? { Device: HomeyDevice }
+      : name === './feature-manager' ? require('../.homeybuild/drivers/airco/feature-manager')
       : name === './extended' ? require('../.homeybuild/drivers/airco/extended')
       : name === './capabilities' ? require('../.homeybuild/drivers/airco/capabilities')
         : mockedLib,
@@ -100,6 +101,7 @@ test('unreported temperature and frost fields never reset Homey readings to zero
   vm.runInNewContext(fs.readFileSync(require.resolve('../.homeybuild/drivers/airco/device'), 'utf8'), {
     Error, module: mod, exports: mod.exports,
     require: name => name === 'homey' ? { Device: HomeyDevice }
+      : name === './feature-manager' ? require('../.homeybuild/drivers/airco/feature-manager')
       : name === './extended' ? require('../.homeybuild/drivers/airco/extended')
       : name === './capabilities' ? require('../.homeybuild/drivers/airco/capabilities') : lib,
   });
@@ -146,7 +148,8 @@ test('optional controls never optimistically write missing Homey capabilities', 
     vm.runInNewContext(fs.readFileSync(require.resolve('../.homeybuild/drivers/airco/device'), 'utf8'), {
       Error, module: mod, exports: mod.exports,
       require: name => name === 'homey' ? { Device: HomeyDevice }
-        : name === './extended' ? require('../.homeybuild/drivers/airco/extended')
+        : name === './feature-manager' ? require('../.homeybuild/drivers/airco/feature-manager')
+      : name === './extended' ? require('../.homeybuild/drivers/airco/extended')
       : name === './capabilities' ? require('../.homeybuild/drivers/airco/capabilities') : mockedLib,
     });
     const device = new mod.exports();

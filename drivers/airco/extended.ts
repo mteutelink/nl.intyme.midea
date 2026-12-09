@@ -45,8 +45,9 @@ export function validReading(value: unknown): value is boolean | number | string
 function numeric(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0;
 }
-export function energyFormat(settings: Settings): EnergyDecodeMode | undefined {
+export function energyFormat(settings: Settings,caps?: DeviceCapabilities | null): EnergyDecodeMode | undefined {
   const format = settings.midea_energy_format;
+  if ((format === 'auto' || format === undefined) && caps?.getSupport('energyBcd') === 'supported') return 'bcd';
   return ['bcd','binary','binary100','mixed','bcdEnergyBinaryPower'].includes(String(format))
     ? format as EnergyDecodeMode : undefined;
 }
@@ -94,7 +95,7 @@ export function extendedTasks(device: Device, caps: DeviceCapabilities | null, s
       return [[id,def.choices ? String(value) : value]];
     }});
   }
-  const format = energyFormat(settings);
+  const format = energyFormat(settings,caps);
   // Never infer energy scaling from a missing or ambiguous B5 feature.
   if (format && support(caps,'energyStats','powerCal')) tasks.push({key:'energy',read:async()=>{
     const r = await new GetPowerUsageCommand(device,format).execute();
@@ -104,12 +105,17 @@ export function extendedTasks(device: Device, caps: DeviceCapabilities | null, s
     if (numeric(r.currentEnergy)) readings.push(['measure_cycle_energy',r.currentEnergy]);
     return readings;
   }});
-  if (support(caps,'indoorHumidity','defrostSensor','outdoorFanSpeedSensor')) tasks.push({key:'sensors',read:async()=>{
+  const previouslyConfirmed = Array.isArray(settings.midea_confirmed_readings) ? settings.midea_confirmed_readings : [];
+  const mayRead = (feature: BooleanCapability, id: string, positive: boolean) =>
+    caps?.getSupport(feature) !== 'unsupported' &&
+      (support(caps,feature) || previouslyConfirmed.includes(id) || positive);
+  if (support(caps,'indoorHumidity','defrostSensor','outdoorFanSpeedSensor') ||
+      (settings.midea_auto_telemetry === true && ['indoorHumidity','defrostSensor','outdoorFanSpeedSensor'].some(feature=>caps?.getSupport(feature as BooleanCapability) !== 'unsupported'))) tasks.push({key:'sensors',read:async()=>{
     const r = await new GetSensorStateCommand(device).execute();
     const values: Reading[] = [];
-    if (support(caps,'indoorHumidity') && numeric(r.humidity) && r.humidity <= 100) values.push(['measure_humidity',r.humidity]);
-    if (support(caps,'defrostSensor') && typeof r.defrost === 'boolean') values.push(['alarm_defrost',r.defrost]);
-    if (support(caps,'outdoorFanSpeedSensor') && numeric(r.outdoorFanSpeed)) values.push(['measure_fan_speed_outdoor',r.outdoorFanSpeed]);
+    if (numeric(r.humidity) && r.humidity > 0 && r.humidity <= 100 && mayRead('indoorHumidity','measure_humidity',true)) values.push(['measure_humidity',r.humidity]);
+    if (typeof r.defrost === 'boolean' && mayRead('defrostSensor','alarm_defrost',r.defrost)) values.push(['alarm_defrost',r.defrost]);
+    if (numeric(r.outdoorFanSpeed) && mayRead('outdoorFanSpeedSensor','measure_fan_speed_outdoor',r.outdoorFanSpeed > 0)) values.push(['measure_fan_speed_outdoor',r.outdoorFanSpeed]);
     return values;
   }});
   const groups: Array<[string,TelemetryGroup,Record<string,string>]> = [
@@ -125,8 +131,8 @@ export function extendedTasks(device: Device, caps: DeviceCapabilities | null, s
     const values: Reading[] = [];
     for (const [field,id] of Object.entries(mapping)) {
       const value = result.values[field];
-      if (typeof value === 'boolean' && field === 'waterPumpRunning') values.push([id,value]);
-      else if (typeof value === 'number' && Number.isFinite(value) && (value >= 0 || field.endsWith('Temperature'))) values.push([id,value]);
+      if (typeof value === 'boolean' && field === 'waterPumpRunning' && (value || previouslyConfirmed.includes(id))) values.push([id,value]);
+      else if (typeof value === 'number' && Number.isFinite(value) && (value >= 0 || field.endsWith('Temperature')) && !(group === 3 && caps?.getSupport('outdoorFanSpeedSensor') === 'supported')) values.push([id,value]);
     }
     return values;
   }});

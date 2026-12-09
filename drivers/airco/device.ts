@@ -1,5 +1,5 @@
 import { FeatureManager } from './feature-manager';
-import { EXTENDED_WRITABLE, basicExtendedReadings, extendedTasks, validReading, writeExtended, resetFilter, extendedOptions, sendFollowMeTemperature } from './extended';
+import { EXTENDED_WRITABLE, basicExtendedReadings, validReading, writeExtended, resetFilter, extendedOptions, sendFollowMeTemperature } from './extended';
 import { supportedHomeyCapabilities, capabilityOptions, assertSupported, temperatureOptions } from './capabilities';
 import Homey from 'homey';
 import { Driver as MDriver, Device as MDevice, DeviceContext as MDeviceContext, GetStateCommand, GetCapabilitiesCommand, DeviceCapabilities, CapabilitySnapshot, DeviceState, LANSecurityContext, CloudSecurityContext, CONNECTION_TYPE, SetStateCommand, _LOGGER } from 'midea-msmarthome-ac-euosk105';
@@ -36,7 +36,8 @@ export class MideaDevice extends Homey.Device {
     if (!validReading(value)) return;
     if (!this.hasCapability(id)) await this.addCapability(id);
     const options = extendedOptions(id,this._capabilities);
-    if (options) await this.setCapabilityOptions(id,{...this.getCapabilityOptions(id),...options});
+    if (options && JSON.stringify(this.getCapabilityOptions(id)?.values) !== JSON.stringify(options.values))
+      await this.setCapabilityOptions(id,{...this.getCapabilityOptions(id),...options});
     this._registerExtended(id);
     if (this.getCapabilityValue(id) !== value) await this.setCapabilityValue(id,value);
   }
@@ -173,6 +174,7 @@ export class MideaDevice extends Homey.Device {
       }
 
       this._featureManager.reset();
+      this._featureManager.restore(this.getStoreValue('mideaFeatureDiagnostics'));
       await this._loadCapabilities();
 
       this._registerCore();
