@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'feature/capability-release-readiness'
+      - 'feature/smart-filter-management'
       - develop
       - master
       - main

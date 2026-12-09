@@ -1,0 +1,14 @@
+{
+  "id": "alarm_filter_local_true",
+  "title": {
+    "en": "Local filter needs cleaning",
+    "nl": "Lokaal filter moet worden gereinigd"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=alarm_filter_local"
+    }
+  ]
+}

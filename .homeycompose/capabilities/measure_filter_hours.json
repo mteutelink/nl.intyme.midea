@@ -1,0 +1,17 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Estimated filter usage",
+    "nl": "Geschatte filtergebruiksduur"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 1,
+  "units": {
+    "en": "h",
+    "nl": "h"
+  },
+  "icon": "/assets/capabilities/measure_filter_hours.svg"
+}

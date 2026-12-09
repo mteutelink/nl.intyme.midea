@@ -5,6 +5,21 @@ type Direction = 'above' | 'below' | 'equals';
 type Spec = {capability: string; base: string; kind: Kind};
 export const COMPARISON_SPECS: Spec[] = [
   {
+    capability: 'measure_filter_hours',
+    base: 'midea_flow_measure_filter_hours',
+    kind: 'number',
+  },
+  {
+    capability: 'measure_filter_remaining_hours',
+    base: 'midea_flow_measure_filter_remaining_hours',
+    kind: 'number',
+  },
+  {
+    capability: 'measure_filter_life',
+    base: 'midea_flow_measure_filter_life',
+    kind: 'number',
+  },
+  {
     capability: 'thermostat_fan_speed_percentage',
     base: 'midea_flow_thermostat_fan_speed_percentage',
     kind: 'number',

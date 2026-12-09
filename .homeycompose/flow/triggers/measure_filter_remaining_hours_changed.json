@@ -1,0 +1,24 @@
+{
+  "id": "measure_filter_remaining_hours_changed",
+  "title": {
+    "en": "Estimated hours until cleaning changed",
+    "nl": "Geschatte uren tot reiniging gewijzigd"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_filter_remaining_hours"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "measure_filter_remaining_hours",
+      "type": "number",
+      "title": {
+        "en": "Estimated hours until cleaning",
+        "nl": "Geschatte uren tot reiniging"
+      }
+    }
+  ]
+}

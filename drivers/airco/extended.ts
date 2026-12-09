@@ -50,6 +50,7 @@ export const EXTENDED_WRITABLE = [
 ];
 export const EXTENDED_ALARMS = [
   'alarm_filter',
+  'alarm_filter_local',
   'alarm_defrost',
   'midea_water_pump_running',
 ];

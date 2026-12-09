@@ -1,4 +1,11 @@
 import {sampleEnergy} from '../../lib/widget-energy';
+import {
+  FILTER_STORE,
+  FilterTracker,
+  assertFilterInterval,
+  cleanFilterRecord,
+  filterStatusText,
+} from './filter-maintenance';
 import {ComparisonTracker} from './flow-comparisons';
 import {FeatureManager} from './feature-manager';
 import {
@@ -63,6 +70,7 @@ export class MideaDevice extends Homey.Device {
   private _capabilityWarnings = new Set<string>();
   private _pendingCapabilityConfiguration = false;
   private _reportedSwingMode?: SWING_MODE;
+  private _filterTracker = new FilterTracker();
 
   private _warnCapabilityOnce(stage: string, id: string, error: unknown) {
     const key = stage + ':' + id;
@@ -295,6 +303,84 @@ export class MideaDevice extends Homey.Device {
     });
   }
 
+  public getLocalFilterMaintenance(interval = this.getSettings().midea_filter_interval) {
+    this._filterTracker.load(this.getStoreValue(FILTER_STORE));
+    return this._filterTracker.view(interval);
+  }
+
+  private async _publishLocalFilter(interval = this.getSettings().midea_filter_interval) {
+    const view = this.getLocalFilterMaintenance(interval);
+    const readings: [string, string | boolean | number][] = [
+      [
+        'midea_filter_status',
+        filterStatusText(view.status, this.homey.i18n.getLanguage()),
+      ],
+    ];
+    if (view.initialized) {
+      readings.push(
+        ['alarm_filter_local', view.due],
+        ['measure_filter_hours', view.usedHours],
+        ['measure_filter_remaining_hours', view.remainingHours],
+        ['measure_filter_life', view.percent],
+        ['midea_filter_last_cleaned', view.cleanedAt],
+      );
+    }
+    for (const [id, value] of readings) {
+      try {
+        await this._publishExtended(id, value);
+      } catch (error) {
+        this.error('Local filter capability ' + id, error);
+      }
+    }
+  }
+
+  private async _sampleLocalFilter(state: DeviceState) {
+    try {
+      const settings = this.getSettings();
+      this._filterTracker.load(this.getStoreValue(FILTER_STORE));
+      const power = state.toStateSnapshot().powerOn;
+      this._filterTracker.observe(power, Date.now(), settings.polling_interval);
+      const checkpoint = this._filterTracker.checkpoint(power !== true);
+      if (checkpoint) {
+        await this.setStoreValue(FILTER_STORE, checkpoint);
+        this._filterTracker.markSaved(checkpoint);
+      }
+      await this._publishLocalFilter(settings.midea_filter_interval);
+    } catch (error) {
+      this.error('Local filter tracking failed', error);
+    }
+  }
+
+  public confirmLocalFilterCleaning() {
+    return this._serial(async () => {
+      const record = cleanFilterRecord(Date.now());
+      await this.setStoreValue(FILTER_STORE, record);
+      this._filterTracker.replace(record);
+      await this._publishLocalFilter();
+      try {
+        await this.homey.flow.getDeviceTriggerCard('midea_filter_cleaned').trigger(
+          this,
+          {cleaned_at: new Date(record.cleanedAt).toISOString()},
+          {},
+        );
+      } catch (error) {
+        this.error('Filter cleaned Flow failed', error);
+      }
+    });
+  }
+
+  public setLocalFilterInterval(value: unknown) {
+    const interval = assertFilterInterval(value);
+    return this._serial(async () => {
+      await this.setSettings({midea_filter_interval: interval});
+      await this._publishLocalFilter(interval);
+    });
+  }
+
+  public refreshLocalFilter() {
+    return this._serial(() => this._publishLocalFilter());
+  }
+
   public resetMideaFilter() {
     return this._serial(async () => {
       if (!this.hasCapability('alarm_filter'))
@@ -361,6 +447,7 @@ export class MideaDevice extends Homey.Device {
     this.log('Midea AC [' + this.getName() + '] initializing ...');
     this._failureCount = 0;
     this._comparisonTracker.reset();
+    this._filterTracker.breakContinuity();
     this._reportedSwingMode = undefined;
     if (this._intervalId) this.homey.clearInterval(this._intervalId);
     if (!connectedDevice) this._device?.close();
@@ -558,6 +645,7 @@ export class MideaDevice extends Homey.Device {
       try {
         state = await this.readMideaState();
       } catch (error) {
+        this._filterTracker.breakContinuity();
         if (!(await this.recoverAddress())) throw error;
         state = await this.readMideaState();
       }
@@ -566,6 +654,7 @@ export class MideaDevice extends Homey.Device {
       this._registerCore();
       for (const id of EXTENDED_WRITABLE) this._registerExtended(id);
       this._updateState(state);
+      await this._sampleLocalFilter(state);
       if (includeOptional) await this._pollExtended(state, initializing);
       if (this._failureCount >= this._maximumFailureCount)
         await this.setAvailable();
@@ -573,6 +662,7 @@ export class MideaDevice extends Homey.Device {
       // AT THS STAGE REFRESHING HAS BEEN SUCCESFUL, WHICH RESETS THE FAILURE COUNT
       this._failureCount = 0;
     } catch (err) {
+      this._filterTracker.breakContinuity();
       if (initializing) throw err;
       // Keep polling so the device can become available again after a network outage.
       this._failureCount++;
@@ -725,7 +815,10 @@ export class MideaDevice extends Homey.Device {
     newSettings: {[key: string]: boolean | string | number | undefined | null};
     changedKeys: string[];
   }): Promise<string | void> {
+    if (changedKeys.includes('midea_filter_interval'))
+      assertFilterInterval(newSettings.midea_filter_interval);
     if (changedKeys.includes('polling_interval')) {
+      this._filterTracker.breakContinuity();
       this._initializePolling(+newSettings.polling_interval);
     }
     if (changedKeys.includes('debug_level')) {
@@ -776,6 +869,8 @@ export class MideaDevice extends Homey.Device {
     );
     try {
       this._updatingState = true;
+      if (capability === 'onoff' || capability === 'thermostat_mode')
+        this._filterTracker.breakContinuity();
       if (EXTENDED_WRITABLE.includes(capability)) {
         if (!this.hasCapability(capability))
           throw new Error('Capability not available');

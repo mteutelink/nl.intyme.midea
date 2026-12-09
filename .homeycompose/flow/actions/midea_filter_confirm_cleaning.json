@@ -1,0 +1,18 @@
+{
+  "id": "midea_filter_confirm_cleaning",
+  "title": {
+    "en": "Confirm filter cleaned (local counter)",
+    "nl": "Filter gereinigd bevestigen (lokale teller)"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco"
+    }
+  ],
+  "hint": {
+    "en": "Only run after actually cleaning the filter. Does not reset the air conditioner or cloud reminder.",
+    "nl": "Alleen na daadwerkelijke reiniging. Reset niet de airco of de cloudmelding."
+  }
+}
