@@ -527,9 +527,6 @@ test('native fan slider normalizes exact percentages without changing the preset
   assert.equal(fanPercentageFromSlider(0.49), 49);
   assert.throws(() => fanPercentageFromSlider(49), /between 0 and 1/);
   assert.throws(() => fanPercentageFromSlider(NaN), /between 0 and 1/);
-  assert.equal(
-    capabilityOptions(caps({fanCustom: true}))
-      .thermostat_fan_speed_percentage.max,
-    1,
-  );
+  const options = capabilityOptions(caps({fanCustom: true}));
+  assert.equal(options.thermostat_fan_speed_percentage.max, 1);
 });

@@ -199,7 +199,10 @@ export function capabilityOptions(
     ...(caps.getSupport('fanCustom') === 'supported'
       ? {
           thermostat_fan_speed_percentage: {
-            title: {en: 'Fan speed (0 = Auto)', nl: 'Ventilatorsnelheid (0 = auto)'},
+            title: {
+              en: 'Fan speed (0 = Auto)',
+              nl: 'Ventilatorsnelheid (0 = auto)',
+            },
             min: 0,
             max: 1,
             step: 0.01,
