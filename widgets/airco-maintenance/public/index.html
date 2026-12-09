@@ -291,6 +291,46 @@
       button:disabled {
         cursor: default;
       }
+
+      /* Midea 2.1: shared visual language */
+      :root {
+        --accent: #498ff2;
+        --dry: #36a9a2;
+        --fan: #8494a8;
+      }
+      body { padding: 12px; }
+      #root { gap: 12px; }
+      .name { font-size: 15px; font-weight: 700; }
+      .hero {
+        border: 1px solid var(--line);
+        background: linear-gradient(145deg, var(--panel), transparent);
+        padding: 12px;
+        min-height: 100px;
+      }
+      .large { font-variant-numeric: tabular-nums; line-height: 1.12; }
+      .tile { border: 1px solid var(--line); }
+      .device { gap: 9px; }
+      button, select { transition: background-color .15s, border-color .15s; }
+      button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); }
+      .mode-dry { color: var(--dry); }
+      .mode-fan, .mode-fan_only { color: var(--fan); }
+      .unit { overflow: visible; }
+      .unit[data-active='true'] { filter: drop-shadow(0 5px 9px var(--unit-glow)); }
+      .mode-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
+      .mode-buttons button { padding: 7px 4px; font-size: 12px; overflow-wrap: anywhere; }
+      .mode-buttons button[aria-pressed='true'] { background: var(--mode-color, var(--accent)); border-color: transparent; color: #17212b; }
+      .overview-reading { display: grid; grid-template-columns: minmax(65px, 35%) 1fr; align-items: center; gap: 10px; }
+      .overview-reading .unit { max-width: 120px; }
+      .status.warn { border: 1px solid currentColor; }
+      @media (max-width: 260px) {
+        .hero { grid-template-columns: 1fr; }
+        .hero .unit { max-width: 150px; }
+        .tiles { grid-template-columns: 1fr; }
+        .temp { flex-wrap: wrap; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        button, select { transition: none; }
+      }
     </style>
   </head>
   <body class="homey-widget">
@@ -598,8 +638,10 @@
             : '—',
         );
         if (cap(d, 'onoff')?.value === true && d.available) {
-          const color =
-            cap(d, 'thermostat_mode')?.value === 'heat' ? '#f3a14c' : '#498ff2';
+          const mode = cap(d, 'thermostat_mode')?.value;
+          const color = ({heat: '#f3a14c', cool: '#498ff2', dry: '#36a9a2', fan: '#8494a8', fan_only: '#8494a8'})[mode] || '#8494a8';
+          svg.setAttribute('data-active', 'true');
+          svg.style.setProperty('--unit-glow', color + '66');
           for (const x of [55, 110, 165])
             add('path', {
               d: 'M' + x + ' 68 q-8 13 0 26',

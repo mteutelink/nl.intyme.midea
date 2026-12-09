@@ -272,8 +272,10 @@ function unitImage(d) {
       : '—',
   );
   if (cap(d, 'onoff')?.value === true && d.available) {
-    const color =
-      cap(d, 'thermostat_mode')?.value === 'heat' ? '#f3a14c' : '#498ff2';
+    const mode = cap(d, 'thermostat_mode')?.value;
+    const color = ({heat: '#f3a14c', cool: '#498ff2', dry: '#36a9a2', fan: '#8494a8', fan_only: '#8494a8'})[mode] || '#8494a8';
+    svg.setAttribute('data-active', 'true');
+    svg.style.setProperty('--unit-glow', color + '66');
     for (const x of [55, 110, 165])
       add('path', {
         d: 'M' + x + ' 68 q-8 13 0 26',
@@ -431,7 +433,15 @@ function control(d, compact = false) {
     ? ['thermostat_mode']
     : ['thermostat_mode', 'thermostat_fan_speed', 'thermostat_swing_mode']) {
     const c = cap(d, id);
-    if (c) ctr.append(selector(d, c));
+    if (c && id === 'thermostat_mode' && c.choices?.length && d.available) {
+      const modes = el('div', 'mode-buttons');
+      for (const choice of c.choices) {
+        const b = btn(choice.label, () => command(d, c, choice.id), !c.writable, c.value === choice.id);
+        b.style.setProperty('--mode-color', ({heat: '#f3a14c', cool: '#83baff', dry: '#70d4cb', fan: '#aab6c6', fan_only: '#aab6c6'})[choice.id] || '#a5bfe5');
+        modes.append(b);
+      }
+      ctr.append(el('small', '', c.label), modes);
+    } else if (c) ctr.append(selector(d, c));
   }
   if (!compact) {
     const percentage = cap(d, 'thermostat_fan_speed_percentage');

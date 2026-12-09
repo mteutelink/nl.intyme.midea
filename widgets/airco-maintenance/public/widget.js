@@ -296,8 +296,10 @@ function unitImage(d) {
       : '—',
   );
   if (cap(d, 'onoff')?.value === true && d.available) {
-    const color =
-      cap(d, 'thermostat_mode')?.value === 'heat' ? '#f3a14c' : '#498ff2';
+    const mode = cap(d, 'thermostat_mode')?.value;
+    const color = ({heat: '#f3a14c', cool: '#498ff2', dry: '#36a9a2', fan: '#8494a8', fan_only: '#8494a8'})[mode] || '#8494a8';
+    svg.setAttribute('data-active', 'true');
+    svg.style.setProperty('--unit-glow', color + '66');
     for (const x of [55, 110, 165])
       add('path', {
         d: 'M' + x + ' 68 q-8 13 0 26',
