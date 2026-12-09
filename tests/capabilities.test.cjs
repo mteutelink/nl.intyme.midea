@@ -534,8 +534,6 @@ test('native fan slider normalizes exact percentages without changing the preset
     nl: '%',
   });
   const manifest = require('../app.json');
-  assert.deepEqual(manifest.capabilities.thermostat_fan_speed_percentage.units, {
-    en: '%',
-    nl: '%',
-  });
+  const definition = manifest.capabilities.thermostat_fan_speed_percentage;
+  assert.deepEqual(definition.units, {en: '%', nl: '%'});
 });
