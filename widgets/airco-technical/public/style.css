@@ -388,3 +388,6 @@ summary { min-height: 25px; }
 @keyframes fan-spin { to { transform: rotate(360deg); } }
 @keyframes flow-shift { to { stroke-dashoffset: -22; } }
 @media (prefers-reduced-motion: reduce) { .fan-motion,.flow-motion,.pipe-motion { animation: none; } }
+.technical-details { padding: 3px 6px; }
+.technical-details > summary { min-height: 24px; line-height: 24px; cursor:pointer; }
+.technical-details-body { padding-top: 4px; gap: 5px; }

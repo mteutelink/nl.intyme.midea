@@ -581,6 +581,7 @@ function energy() {
   return box;
 }
 const technicalExpanded = new Set();
+const technicalDetailsExpanded = new Set();
 function technical(d) {
   const nl = data.language === 'nl', box = el('div','stack'), head=heading(d);
   const read=id=>cap(d,id), val=id=>read(id)?.value;
@@ -619,6 +620,7 @@ function technical(d) {
     }
     box.append(svg);
   }
+  const detailsBody=el('div','stack technical-details-body');
   const freq=read('measure_compressor_frequency'), goal=read('measure_compressor_target_frequency');
   if(known(freq)||known(goal)){
     const row=el('div','row compressor-row');
@@ -629,15 +631,26 @@ function technical(d) {
     instrumentText(gauge,70,77,'Compressor',10,'var(--muted)');
     row.append(gauge); const readings=el('div','stack grow');
     for(const id of ['measure_compressor_target_frequency','measure_discharge_temperature','measure_voltage','measure_current']){const c=read(id);if(known(c)){readings.append(append(el('div','row spread'),el('small','grow',c.label),el('span','value',fmt(c))));shown.add(id);}}
-    row.append(readings);box.append(row);shown.add('measure_compressor_frequency');
+    row.append(readings);detailsBody.append(row);shown.add('measure_compressor_frequency');
   }
   const groups=[[nl?'Elektriciteit':'Electricity',['measure_current','measure_voltage','measure_outdoor_unit_power']],[nl?'Ventilatoren':'Fans',['measure_fan_speed_indoor','measure_fan_target_speed','measure_fan_speed_outdoor']],[nl?'Temperaturen':'Temperatures',['measure_coil_temperature_indoor','measure_coil_temperature_outdoor','measure_discharge_temperature']],[nl?'Compressor':'Compressor',['measure_compressor_frequency','measure_compressor_target_frequency']],['BB',['measure_bb_compressor_frequency','measure_bb_indoor_temperature','measure_bb_outdoor_temperature','measure_bb_humidity']],[nl?'Overige diagnose':'Other diagnostics',['measure_diagnostic_vertical_angle','measure_diagnostic_horizontal_angle','midea_water_pump_running','midea_breeze_control_raw','midea_airflow_direction_raw','midea_cascade_raw']]];
-  for(const [label,ids] of groups){const grid=tiles(d,ids.filter(id=>!shown.has(id)));if(grid)box.append(el('div','section',label),grid);}
+  for(const [label,ids] of groups){const grid=tiles(d,ids.filter(id=>!shown.has(id)));if(grid)detailsBody.append(el('div','section',label),grid);}
   if(d.available){
     const history=el('details');history.open=technicalExpanded.has(d.id);
     history.append(el('summary','sub',nl?'Trends deze dashboardsessie':'Current dashboard session trends'));
     for(const id of ['measure_compressor_frequency','measure_temperature','measure_power']){const c=read(id);if(!known(c))continue;const graph=trend(d.id+':'+id,c.value);if(graph)history.append(el('small','',c.label+' · '+fmt(c)),graph);}
-    if(history.children.length>1){history.addEventListener('toggle',()=>{if(!history.isConnected)return;if(history.open)technicalExpanded.add(d.id);else technicalExpanded.delete(d.id);updateHeight();});box.append(history);}
+    if(history.children.length>1){history.addEventListener('toggle',()=>{if(!history.isConnected)return;if(history.open)technicalExpanded.add(d.id);else technicalExpanded.delete(d.id);updateHeight();});detailsBody.append(history);}
+  }
+  if(detailsBody.children.length){
+    const details=el('details','technical-details');
+    details.open=technicalDetailsExpanded.has(d.id);
+    details.append(el('summary','sub',nl?'Technische details':'Technical details'),detailsBody);
+    details.addEventListener('toggle',()=>{
+      if(!details.isConnected)return;
+      if(details.open)technicalDetailsExpanded.add(d.id);else technicalDetailsExpanded.delete(d.id);
+      updateHeight();
+    });
+    box.append(details);
   }
   return box;
 }
