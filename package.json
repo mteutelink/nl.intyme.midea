@@ -21,6 +21,6 @@
   "dependencies": {
     "crypto-js": "^4.2.0",
     "dateformat": "^4.6.3",
-    "midea-msmarthome-ac-euosk105": "git+https://github.com/mteutelink/midea-msmarthome-ac-euosk105.git#ffbf154dcd27cb20026b9e708bef5d3f483114a4"
+    "midea-msmarthome-ac-euosk105": "git+https://github.com/mteutelink/midea-msmarthome-ac-euosk105.git#d3decb68d62e0b684c53b5be845331e0e0b7bb1a"
   }
 }

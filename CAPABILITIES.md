@@ -1,6 +1,6 @@
 # Capability-aware Homey preview
 
-This draft pins the library to commit 51b442381f473f1dadf935c86b679366e8d4da7b, including the MSmartHome applianceCodes fix, protocol audit and clean-install TypeScript corrections. The Git dependency must match package-lock.json.
+This Homey feature branch pins library version 1.1.11 to the Gitflow merge commit d3decb68d62e0b684c53b5be845331e0e0b7bb1a on develop, including the MSmartHome applianceCodes fix, protocol audit and clean-install TypeScript corrections. The Git dependency must match package-lock.json.
 
 ## Behaviour
 
@@ -87,7 +87,7 @@ Fan preset choices follow the reported B5 speed flags when available. Legacy dev
 
 ## Model profiles and experimental protocol extension
 
-The pinned library is now ffbf154dcd27cb20026b9e708bef5d3f483114a4, from feature/model-protocol-profiles. C0 advanced state bits (Smart Eye, auxiliary heating, natural wind, comfort, internal dry and power-saving) are behind a confirmed C0 profile and positive hardware evidence. Explicit B5 support is required for Smart Eye/aux heat; generic C0 flags without B5 require a previously observed true state, retained on restart. The independent auxiliary heat layout is never inferred from generic B5; it requires explicit profile selection. Standard filter reset is refused under the alternate layout. BB group 10/11/30 read-only diagnostics can be opted into on an already-working C0 device. BB writes and A0/A1/7E adapters are isolated library APIs, not automatically selected by Homey. No claim is made that BB-only devices can pair or that BB service reset is verified. Timers, scheduling, PMV writes and unresolved model-specific layouts remain blocked pending protocol evidence and captures. The MSmartHome login path is unchanged.
+The pinned library is version 1.1.11, commit d3decb68d62e0b684c53b5be845331e0e0b7bb1a, merged into develop from feature/model-protocol-profiles. C0 advanced state bits (Smart Eye, auxiliary heating, natural wind, comfort, internal dry and power-saving) are behind a confirmed C0 profile and positive hardware evidence. Explicit B5 support is required for Smart Eye/aux heat; generic C0 flags without B5 require a previously observed true state, retained on restart. The independent auxiliary heat layout is never inferred from generic B5; it requires explicit profile selection. Standard filter reset is refused under the alternate layout. BB group 10/11/30 read-only diagnostics can be opted into on an already-working C0 device. BB writes and A0/A1/7E adapters are isolated library APIs, not automatically selected by Homey. No claim is made that BB-only devices can pair or that BB service reset is verified. Timers, scheduling, PMV writes and unresolved model-specific layouts remain blocked pending protocol evidence and captures. The MSmartHome login path is unchanged.
 
 ## Comparison Flow cards
 
