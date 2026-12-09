@@ -1,0 +1,44 @@
+{
+  "id": "midea_flow_measure_bb_indoor_temperature_below",
+  "title": {
+    "en": "BB indoor temperature falls below",
+    "nl": "BB binnentemperatuur daalt onder"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_bb_indoor_temperature"
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value °C",
+        "nl": "Waarde °C"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "BB indoor temperature falls below [[threshold]] °C",
+    "nl": "BB binnentemperatuur daalt onder [[threshold]] °C"
+  },
+  "tokens": [
+    {
+      "name": "value",
+      "type": "number",
+      "title": {
+        "en": "New value",
+        "nl": "Nieuwe waarde"
+      }
+    },
+    {
+      "name": "previous",
+      "type": "number",
+      "title": {
+        "en": "Previous value",
+        "nl": "Vorige waarde"
+      }
+    }
+  ]
+}

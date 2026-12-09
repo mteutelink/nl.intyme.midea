@@ -1,0 +1,44 @@
+{
+  "id": "midea_flow_measure_bb_outdoor_temperature_above",
+  "title": {
+    "en": "BB outdoor temperature rises above",
+    "nl": "BB buitentemperatuur stijgt boven"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_bb_outdoor_temperature"
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value °C",
+        "nl": "Waarde °C"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "BB outdoor temperature rises above [[threshold]] °C",
+    "nl": "BB buitentemperatuur stijgt boven [[threshold]] °C"
+  },
+  "tokens": [
+    {
+      "name": "value",
+      "type": "number",
+      "title": {
+        "en": "New value",
+        "nl": "Nieuwe waarde"
+      }
+    },
+    {
+      "name": "previous",
+      "type": "number",
+      "title": {
+        "en": "Previous value",
+        "nl": "Vorige waarde"
+      }
+    }
+  ]
+}

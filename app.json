@@ -1599,6 +1599,2920 @@
             "filter": "driver_id=airco&capabilities=midea_bb_detected"
           }
         ]
+      },
+      {
+        "id": "midea_flow_measure_operating_hours_above",
+        "title": {
+          "en": "Operating hours rises above",
+          "nl": "Bedrijfsuren stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_operating_hours"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value h",
+              "nl": "Waarde h"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Operating hours rises above [[threshold]] h",
+          "nl": "Bedrijfsuren stijgt boven [[threshold]] h"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_operating_hours_below",
+        "title": {
+          "en": "Operating hours falls below",
+          "nl": "Bedrijfsuren daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_operating_hours"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value h",
+              "nl": "Waarde h"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Operating hours falls below [[threshold]] h",
+          "nl": "Bedrijfsuren daalt onder [[threshold]] h"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_compressor_frequency_above",
+        "title": {
+          "en": "Compressor frequency rises above",
+          "nl": "Compressorfrequentie stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_compressor_frequency"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value Hz",
+              "nl": "Waarde Hz"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Compressor frequency rises above [[threshold]] Hz",
+          "nl": "Compressorfrequentie stijgt boven [[threshold]] Hz"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_compressor_frequency_below",
+        "title": {
+          "en": "Compressor frequency falls below",
+          "nl": "Compressorfrequentie daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_compressor_frequency"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value Hz",
+              "nl": "Waarde Hz"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Compressor frequency falls below [[threshold]] Hz",
+          "nl": "Compressorfrequentie daalt onder [[threshold]] Hz"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_fan_speed_indoor_above",
+        "title": {
+          "en": "Indoor fan speed rises above",
+          "nl": "Toerental binnenunit stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_fan_speed_indoor"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value rpm",
+              "nl": "Waarde rpm"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Indoor fan speed rises above [[threshold]] rpm",
+          "nl": "Toerental binnenunit stijgt boven [[threshold]] rpm"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_fan_speed_indoor_below",
+        "title": {
+          "en": "Indoor fan speed falls below",
+          "nl": "Toerental binnenunit daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_fan_speed_indoor"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value rpm",
+              "nl": "Waarde rpm"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Indoor fan speed falls below [[threshold]] rpm",
+          "nl": "Toerental binnenunit daalt onder [[threshold]] rpm"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_fan_speed_outdoor_above",
+        "title": {
+          "en": "Outdoor fan speed rises above",
+          "nl": "Toerental buitenunit stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_fan_speed_outdoor"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value rpm",
+              "nl": "Waarde rpm"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Outdoor fan speed rises above [[threshold]] rpm",
+          "nl": "Toerental buitenunit stijgt boven [[threshold]] rpm"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_fan_speed_outdoor_below",
+        "title": {
+          "en": "Outdoor fan speed falls below",
+          "nl": "Toerental buitenunit daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_fan_speed_outdoor"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value rpm",
+              "nl": "Waarde rpm"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Outdoor fan speed falls below [[threshold]] rpm",
+          "nl": "Toerental buitenunit daalt onder [[threshold]] rpm"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_midea_error_code_equals",
+        "title": {
+          "en": "Raw status / error code changes to",
+          "nl": "Ruwe status- / storingscode verandert naar"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_error_code"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value",
+              "nl": "Waarde"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Raw status / error code changes to [[threshold]]",
+          "nl": "Ruwe status- / storingscode verandert naar [[threshold]]"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_thermostat_fresh_air_speed_above",
+        "title": {
+          "en": "Fresh air fan speed rises above",
+          "nl": "Verse luchttoevoer stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_fresh_air_speed"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            },
+            "min": 0,
+            "max": 100
+          }
+        ],
+        "titleFormatted": {
+          "en": "Fresh air fan speed rises above [[threshold]] %",
+          "nl": "Verse luchttoevoer stijgt boven [[threshold]] %"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_thermostat_fresh_air_speed_below",
+        "title": {
+          "en": "Fresh air fan speed falls below",
+          "nl": "Verse luchttoevoer daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_fresh_air_speed"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            },
+            "min": 0,
+            "max": 100
+          }
+        ],
+        "titleFormatted": {
+          "en": "Fresh air fan speed falls below [[threshold]] %",
+          "nl": "Verse luchttoevoer daalt onder [[threshold]] %"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_midea_target_humidity_above",
+        "title": {
+          "en": "Target humidity rises above",
+          "nl": "Gewenste luchtvochtigheid stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_target_humidity"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            },
+            "min": 1,
+            "max": 100
+          }
+        ],
+        "titleFormatted": {
+          "en": "Target humidity rises above [[threshold]] %",
+          "nl": "Gewenste luchtvochtigheid stijgt boven [[threshold]] %"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_midea_target_humidity_below",
+        "title": {
+          "en": "Target humidity falls below",
+          "nl": "Gewenste luchtvochtigheid daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_target_humidity"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            },
+            "min": 1,
+            "max": 100
+          }
+        ],
+        "titleFormatted": {
+          "en": "Target humidity falls below [[threshold]] %",
+          "nl": "Gewenste luchtvochtigheid daalt onder [[threshold]] %"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_midea_breeze_control_raw_equals",
+        "title": {
+          "en": "Breeze control (raw) changes to",
+          "nl": "Breeze Control (ruw) verandert naar"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_breeze_control_raw"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value",
+              "nl": "Waarde"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Breeze control (raw) changes to [[threshold]]",
+          "nl": "Breeze Control (ruw) verandert naar [[threshold]]"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_midea_airflow_direction_raw_equals",
+        "title": {
+          "en": "Airflow direction (raw) changes to",
+          "nl": "Luchtstroomrichting (ruw) verandert naar"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_airflow_direction_raw"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value",
+              "nl": "Waarde"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Airflow direction (raw) changes to [[threshold]]",
+          "nl": "Luchtstroomrichting (ruw) verandert naar [[threshold]]"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_midea_cascade_raw_equals",
+        "title": {
+          "en": "Cascade setting (raw) changes to",
+          "nl": "Cascade-instelling (ruw) verandert naar"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_cascade_raw"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value",
+              "nl": "Waarde"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Cascade setting (raw) changes to [[threshold]]",
+          "nl": "Cascade-instelling (ruw) verandert naar [[threshold]]"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_powered_hours_above",
+        "title": {
+          "en": "Powered hours rises above",
+          "nl": "Ingeschakelde uren stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_powered_hours"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value h",
+              "nl": "Waarde h"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Powered hours rises above [[threshold]] h",
+          "nl": "Ingeschakelde uren stijgt boven [[threshold]] h"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_powered_hours_below",
+        "title": {
+          "en": "Powered hours falls below",
+          "nl": "Ingeschakelde uren daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_powered_hours"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value h",
+              "nl": "Waarde h"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Powered hours falls below [[threshold]] h",
+          "nl": "Ingeschakelde uren daalt onder [[threshold]] h"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_cycle_hours_above",
+        "title": {
+          "en": "Current operating hours rises above",
+          "nl": "Bedrijfsuren huidige cyclus stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_cycle_hours"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value h",
+              "nl": "Waarde h"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Current operating hours rises above [[threshold]] h",
+          "nl": "Bedrijfsuren huidige cyclus stijgt boven [[threshold]] h"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_cycle_hours_below",
+        "title": {
+          "en": "Current operating hours falls below",
+          "nl": "Bedrijfsuren huidige cyclus daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_cycle_hours"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value h",
+              "nl": "Waarde h"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Current operating hours falls below [[threshold]] h",
+          "nl": "Bedrijfsuren huidige cyclus daalt onder [[threshold]] h"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_cycle_energy_above",
+        "title": {
+          "en": "Current cycle energy rises above",
+          "nl": "Energie huidige cyclus stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_cycle_energy"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value kWh",
+              "nl": "Waarde kWh"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Current cycle energy rises above [[threshold]] kWh",
+          "nl": "Energie huidige cyclus stijgt boven [[threshold]] kWh"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_cycle_energy_below",
+        "title": {
+          "en": "Current cycle energy falls below",
+          "nl": "Energie huidige cyclus daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_cycle_energy"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value kWh",
+              "nl": "Waarde kWh"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Current cycle energy falls below [[threshold]] kWh",
+          "nl": "Energie huidige cyclus daalt onder [[threshold]] kWh"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_compressor_target_frequency_above",
+        "title": {
+          "en": "Target compressor frequency rises above",
+          "nl": "Gewenste compressorfrequentie stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_compressor_target_frequency"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value Hz",
+              "nl": "Waarde Hz"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Target compressor frequency rises above [[threshold]] Hz",
+          "nl": "Gewenste compressorfrequentie stijgt boven [[threshold]] Hz"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_compressor_target_frequency_below",
+        "title": {
+          "en": "Target compressor frequency falls below",
+          "nl": "Gewenste compressorfrequentie daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_compressor_target_frequency"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value Hz",
+              "nl": "Waarde Hz"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Target compressor frequency falls below [[threshold]] Hz",
+          "nl": "Gewenste compressorfrequentie daalt onder [[threshold]] Hz"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_fan_target_speed_above",
+        "title": {
+          "en": "Target indoor fan speed rises above",
+          "nl": "Gewenst toerental binnenventilator stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_fan_target_speed"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value rpm",
+              "nl": "Waarde rpm"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Target indoor fan speed rises above [[threshold]] rpm",
+          "nl": "Gewenst toerental binnenventilator stijgt boven [[threshold]] rpm"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_fan_target_speed_below",
+        "title": {
+          "en": "Target indoor fan speed falls below",
+          "nl": "Gewenst toerental binnenventilator daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_fan_target_speed"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value rpm",
+              "nl": "Waarde rpm"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Target indoor fan speed falls below [[threshold]] rpm",
+          "nl": "Gewenst toerental binnenventilator daalt onder [[threshold]] rpm"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_outdoor_unit_power_above",
+        "title": {
+          "en": "Outdoor unit power rises above",
+          "nl": "Vermogen buitenunit stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_outdoor_unit_power"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value W",
+              "nl": "Waarde W"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Outdoor unit power rises above [[threshold]] W",
+          "nl": "Vermogen buitenunit stijgt boven [[threshold]] W"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_outdoor_unit_power_below",
+        "title": {
+          "en": "Outdoor unit power falls below",
+          "nl": "Vermogen buitenunit daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_outdoor_unit_power"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value W",
+              "nl": "Waarde W"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Outdoor unit power falls below [[threshold]] W",
+          "nl": "Vermogen buitenunit daalt onder [[threshold]] W"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_coil_temperature_indoor_above",
+        "title": {
+          "en": "Indoor coil temperature rises above",
+          "nl": "Temperatuur binnenwarmtewisselaar stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_coil_temperature_indoor"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Indoor coil temperature rises above [[threshold]] °C",
+          "nl": "Temperatuur binnenwarmtewisselaar stijgt boven [[threshold]] °C"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_coil_temperature_indoor_below",
+        "title": {
+          "en": "Indoor coil temperature falls below",
+          "nl": "Temperatuur binnenwarmtewisselaar daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_coil_temperature_indoor"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Indoor coil temperature falls below [[threshold]] °C",
+          "nl": "Temperatuur binnenwarmtewisselaar daalt onder [[threshold]] °C"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_coil_temperature_outdoor_above",
+        "title": {
+          "en": "Outdoor coil temperature rises above",
+          "nl": "Temperatuur buitenwarmtewisselaar stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_coil_temperature_outdoor"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Outdoor coil temperature rises above [[threshold]] °C",
+          "nl": "Temperatuur buitenwarmtewisselaar stijgt boven [[threshold]] °C"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_coil_temperature_outdoor_below",
+        "title": {
+          "en": "Outdoor coil temperature falls below",
+          "nl": "Temperatuur buitenwarmtewisselaar daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_coil_temperature_outdoor"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Outdoor coil temperature falls below [[threshold]] °C",
+          "nl": "Temperatuur buitenwarmtewisselaar daalt onder [[threshold]] °C"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_discharge_temperature_above",
+        "title": {
+          "en": "Discharge pipe temperature rises above",
+          "nl": "Temperatuur persleiding stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_discharge_temperature"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Discharge pipe temperature rises above [[threshold]] °C",
+          "nl": "Temperatuur persleiding stijgt boven [[threshold]] °C"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_discharge_temperature_below",
+        "title": {
+          "en": "Discharge pipe temperature falls below",
+          "nl": "Temperatuur persleiding daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_discharge_temperature"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Discharge pipe temperature falls below [[threshold]] °C",
+          "nl": "Temperatuur persleiding daalt onder [[threshold]] °C"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_diagnostic_vertical_angle_equals",
+        "title": {
+          "en": "Diagnostic vertical angle (raw) changes to",
+          "nl": "Diagnostische verticale positie (ruw) verandert naar"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_diagnostic_vertical_angle"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value",
+              "nl": "Waarde"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Diagnostic vertical angle (raw) changes to [[threshold]]",
+          "nl": "Diagnostische verticale positie (ruw) verandert naar [[threshold]]"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_diagnostic_horizontal_angle_equals",
+        "title": {
+          "en": "Diagnostic horizontal angle (raw) changes to",
+          "nl": "Diagnostische horizontale positie (ruw) verandert naar"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_diagnostic_horizontal_angle"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value",
+              "nl": "Waarde"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Diagnostic horizontal angle (raw) changes to [[threshold]]",
+          "nl": "Diagnostische horizontale positie (ruw) verandert naar [[threshold]]"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_bb_indoor_temperature_above",
+        "title": {
+          "en": "BB indoor temperature rises above",
+          "nl": "BB binnentemperatuur stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_bb_indoor_temperature"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "BB indoor temperature rises above [[threshold]] °C",
+          "nl": "BB binnentemperatuur stijgt boven [[threshold]] °C"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_bb_indoor_temperature_below",
+        "title": {
+          "en": "BB indoor temperature falls below",
+          "nl": "BB binnentemperatuur daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_bb_indoor_temperature"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "BB indoor temperature falls below [[threshold]] °C",
+          "nl": "BB binnentemperatuur daalt onder [[threshold]] °C"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_bb_outdoor_temperature_above",
+        "title": {
+          "en": "BB outdoor temperature rises above",
+          "nl": "BB buitentemperatuur stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_bb_outdoor_temperature"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "BB outdoor temperature rises above [[threshold]] °C",
+          "nl": "BB buitentemperatuur stijgt boven [[threshold]] °C"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_bb_outdoor_temperature_below",
+        "title": {
+          "en": "BB outdoor temperature falls below",
+          "nl": "BB buitentemperatuur daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_bb_outdoor_temperature"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "BB outdoor temperature falls below [[threshold]] °C",
+          "nl": "BB buitentemperatuur daalt onder [[threshold]] °C"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_bb_humidity_above",
+        "title": {
+          "en": "BB indoor humidity rises above",
+          "nl": "BB luchtvochtigheid stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_bb_humidity"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "BB indoor humidity rises above [[threshold]] %",
+          "nl": "BB luchtvochtigheid stijgt boven [[threshold]] %"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_bb_humidity_below",
+        "title": {
+          "en": "BB indoor humidity falls below",
+          "nl": "BB luchtvochtigheid daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_bb_humidity"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "BB indoor humidity falls below [[threshold]] %",
+          "nl": "BB luchtvochtigheid daalt onder [[threshold]] %"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_bb_compressor_frequency_above",
+        "title": {
+          "en": "BB compressor frequency rises above",
+          "nl": "BB compressorfrequentie stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_bb_compressor_frequency"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value Hz",
+              "nl": "Waarde Hz"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "BB compressor frequency rises above [[threshold]] Hz",
+          "nl": "BB compressorfrequentie stijgt boven [[threshold]] Hz"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_bb_compressor_frequency_below",
+        "title": {
+          "en": "BB compressor frequency falls below",
+          "nl": "BB compressorfrequentie daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_bb_compressor_frequency"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value Hz",
+              "nl": "Waarde Hz"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "BB compressor frequency falls below [[threshold]] Hz",
+          "nl": "BB compressorfrequentie daalt onder [[threshold]] Hz"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_target_temperature_above",
+        "title": {
+          "en": "Target temperature rises above",
+          "nl": "Gewenste temperatuur stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=target_temperature"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Target temperature rises above [[threshold]] °C",
+          "nl": "Gewenste temperatuur stijgt boven [[threshold]] °C"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_target_temperature_below",
+        "title": {
+          "en": "Target temperature falls below",
+          "nl": "Gewenste temperatuur daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=target_temperature"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Target temperature falls below [[threshold]] °C",
+          "nl": "Gewenste temperatuur daalt onder [[threshold]] °C"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_temperature_above",
+        "title": {
+          "en": "Indoor temperature rises above",
+          "nl": "Binnentemperatuur stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_temperature"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Indoor temperature rises above [[threshold]] °C",
+          "nl": "Binnentemperatuur stijgt boven [[threshold]] °C"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_temperature_below",
+        "title": {
+          "en": "Indoor temperature falls below",
+          "nl": "Binnentemperatuur daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_temperature"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Indoor temperature falls below [[threshold]] °C",
+          "nl": "Binnentemperatuur daalt onder [[threshold]] °C"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_temperature_outside_above",
+        "title": {
+          "en": "Outdoor temperature rises above",
+          "nl": "Buitentemperatuur stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_temperature.outside"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Outdoor temperature rises above [[threshold]] °C",
+          "nl": "Buitentemperatuur stijgt boven [[threshold]] °C"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_temperature_outside_below",
+        "title": {
+          "en": "Outdoor temperature falls below",
+          "nl": "Buitentemperatuur daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_temperature.outside"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Outdoor temperature falls below [[threshold]] °C",
+          "nl": "Buitentemperatuur daalt onder [[threshold]] °C"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_power_above",
+        "title": {
+          "en": "Power rises above",
+          "nl": "Vermogen stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_power"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value W",
+              "nl": "Waarde W"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Power rises above [[threshold]] W",
+          "nl": "Vermogen stijgt boven [[threshold]] W"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_power_below",
+        "title": {
+          "en": "Power falls below",
+          "nl": "Vermogen daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_power"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value W",
+              "nl": "Waarde W"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Power falls below [[threshold]] W",
+          "nl": "Vermogen daalt onder [[threshold]] W"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_meter_power_above",
+        "title": {
+          "en": "Energy rises above",
+          "nl": "Energieverbruik stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=meter_power"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value kWh",
+              "nl": "Waarde kWh"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Energy rises above [[threshold]] kWh",
+          "nl": "Energieverbruik stijgt boven [[threshold]] kWh"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_meter_power_below",
+        "title": {
+          "en": "Energy falls below",
+          "nl": "Energieverbruik daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=meter_power"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value kWh",
+              "nl": "Waarde kWh"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Energy falls below [[threshold]] kWh",
+          "nl": "Energieverbruik daalt onder [[threshold]] kWh"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_humidity_above",
+        "title": {
+          "en": "Humidity rises above",
+          "nl": "Luchtvochtigheid stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_humidity"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Humidity rises above [[threshold]] %",
+          "nl": "Luchtvochtigheid stijgt boven [[threshold]] %"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_humidity_below",
+        "title": {
+          "en": "Humidity falls below",
+          "nl": "Luchtvochtigheid daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_humidity"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Humidity falls below [[threshold]] %",
+          "nl": "Luchtvochtigheid daalt onder [[threshold]] %"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_current_above",
+        "title": {
+          "en": "Current rises above",
+          "nl": "Stroomsterkte stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_current"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value A",
+              "nl": "Waarde A"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Current rises above [[threshold]] A",
+          "nl": "Stroomsterkte stijgt boven [[threshold]] A"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_current_below",
+        "title": {
+          "en": "Current falls below",
+          "nl": "Stroomsterkte daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_current"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value A",
+              "nl": "Waarde A"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Current falls below [[threshold]] A",
+          "nl": "Stroomsterkte daalt onder [[threshold]] A"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_voltage_above",
+        "title": {
+          "en": "Voltage rises above",
+          "nl": "Spanning stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_voltage"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value V",
+              "nl": "Waarde V"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Voltage rises above [[threshold]] V",
+          "nl": "Spanning stijgt boven [[threshold]] V"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_voltage_below",
+        "title": {
+          "en": "Voltage falls below",
+          "nl": "Spanning daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_voltage"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value V",
+              "nl": "Waarde V"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Voltage falls below [[threshold]] V",
+          "nl": "Spanning daalt onder [[threshold]] V"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_thermostat_vertical_angle_equals",
+        "title": {
+          "en": "Vertical louver position changes to",
+          "nl": "Verticale lamellenpositie verandert naar"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_vertical_angle"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "0",
+                  "nl": "0"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "1",
+                  "nl": "1"
+                }
+              },
+              {
+                "id": "25",
+                "label": {
+                  "en": "25",
+                  "nl": "25"
+                }
+              },
+              {
+                "id": "50",
+                "label": {
+                  "en": "50",
+                  "nl": "50"
+                }
+              },
+              {
+                "id": "75",
+                "label": {
+                  "en": "75",
+                  "nl": "75"
+                }
+              },
+              {
+                "id": "100",
+                "label": {
+                  "en": "100",
+                  "nl": "100"
+                }
+              }
+            ]
+          }
+        ],
+        "titleFormatted": {
+          "en": "Vertical louver position changes to [[value]]",
+          "nl": "Verticale lamellenpositie verandert naar [[value]]"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "string",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "string",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_thermostat_horizontal_angle_equals",
+        "title": {
+          "en": "Horizontal louver position changes to",
+          "nl": "Horizontale lamellenpositie verandert naar"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_horizontal_angle"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "0",
+                  "nl": "0"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "1",
+                  "nl": "1"
+                }
+              },
+              {
+                "id": "25",
+                "label": {
+                  "en": "25",
+                  "nl": "25"
+                }
+              },
+              {
+                "id": "50",
+                "label": {
+                  "en": "50",
+                  "nl": "50"
+                }
+              },
+              {
+                "id": "75",
+                "label": {
+                  "en": "75",
+                  "nl": "75"
+                }
+              },
+              {
+                "id": "100",
+                "label": {
+                  "en": "100",
+                  "nl": "100"
+                }
+              }
+            ]
+          }
+        ],
+        "titleFormatted": {
+          "en": "Horizontal louver position changes to [[value]]",
+          "nl": "Horizontale lamellenpositie verandert naar [[value]]"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "string",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "string",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_thermostat_power_limit_equals",
+        "title": {
+          "en": "Power limit changes to",
+          "nl": "Vermogensbegrenzing verandert naar"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_power_limit"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "1",
+                  "nl": "1"
+                }
+              },
+              {
+                "id": "20",
+                "label": {
+                  "en": "20",
+                  "nl": "20"
+                }
+              },
+              {
+                "id": "40",
+                "label": {
+                  "en": "40",
+                  "nl": "40"
+                }
+              },
+              {
+                "id": "50",
+                "label": {
+                  "en": "50",
+                  "nl": "50"
+                }
+              },
+              {
+                "id": "60",
+                "label": {
+                  "en": "60",
+                  "nl": "60"
+                }
+              },
+              {
+                "id": "75",
+                "label": {
+                  "en": "75",
+                  "nl": "75"
+                }
+              },
+              {
+                "id": "80",
+                "label": {
+                  "en": "80",
+                  "nl": "80"
+                }
+              },
+              {
+                "id": "100",
+                "label": {
+                  "en": "100",
+                  "nl": "100"
+                }
+              }
+            ]
+          }
+        ],
+        "titleFormatted": {
+          "en": "Power limit changes to [[value]]",
+          "nl": "Vermogensbegrenzing verandert naar [[value]]"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "string",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "string",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
       }
     ],
     "conditions": [
@@ -2121,6 +5035,2279 @@
             "name": "device",
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_power_saving"
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_operating_hours_compare",
+        "title": {
+          "en": "Operating hours comparison",
+          "nl": "Bedrijfsuren vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_operating_hours"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value h",
+              "nl": "Waarde h"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Operating hours !{{is|is not}} [[operator]] [[threshold]] h",
+          "nl": "Bedrijfsuren !{{is|is niet}} [[operator]] [[threshold]] h"
+        }
+      },
+      {
+        "id": "midea_flow_measure_compressor_frequency_compare",
+        "title": {
+          "en": "Compressor frequency comparison",
+          "nl": "Compressorfrequentie vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_compressor_frequency"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value Hz",
+              "nl": "Waarde Hz"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Compressor frequency !{{is|is not}} [[operator]] [[threshold]] Hz",
+          "nl": "Compressorfrequentie !{{is|is niet}} [[operator]] [[threshold]] Hz"
+        }
+      },
+      {
+        "id": "midea_flow_measure_fan_speed_indoor_compare",
+        "title": {
+          "en": "Indoor fan speed comparison",
+          "nl": "Toerental binnenunit vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_fan_speed_indoor"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value rpm",
+              "nl": "Waarde rpm"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Indoor fan speed !{{is|is not}} [[operator]] [[threshold]] rpm",
+          "nl": "Toerental binnenunit !{{is|is niet}} [[operator]] [[threshold]] rpm"
+        }
+      },
+      {
+        "id": "midea_flow_measure_fan_speed_outdoor_compare",
+        "title": {
+          "en": "Outdoor fan speed comparison",
+          "nl": "Toerental buitenunit vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_fan_speed_outdoor"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value rpm",
+              "nl": "Waarde rpm"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Outdoor fan speed !{{is|is not}} [[operator]] [[threshold]] rpm",
+          "nl": "Toerental buitenunit !{{is|is niet}} [[operator]] [[threshold]] rpm"
+        }
+      },
+      {
+        "id": "midea_flow_midea_error_code_compare",
+        "title": {
+          "en": "Raw status / error code comparison",
+          "nl": "Ruwe status- / storingscode vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_error_code"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value",
+              "nl": "Waarde"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Raw status / error code !{{is|is not}} [[operator]] [[threshold]]",
+          "nl": "Ruwe status- / storingscode !{{is|is niet}} [[operator]] [[threshold]]"
+        }
+      },
+      {
+        "id": "midea_flow_thermostat_fresh_air_speed_compare",
+        "title": {
+          "en": "Fresh air fan speed comparison",
+          "nl": "Verse luchttoevoer vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_fresh_air_speed"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            },
+            "min": 0,
+            "max": 100
+          }
+        ],
+        "titleFormatted": {
+          "en": "Fresh air fan speed !{{is|is not}} [[operator]] [[threshold]] %",
+          "nl": "Verse luchttoevoer !{{is|is niet}} [[operator]] [[threshold]] %"
+        }
+      },
+      {
+        "id": "midea_flow_midea_target_humidity_compare",
+        "title": {
+          "en": "Target humidity comparison",
+          "nl": "Gewenste luchtvochtigheid vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_target_humidity"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            },
+            "min": 1,
+            "max": 100
+          }
+        ],
+        "titleFormatted": {
+          "en": "Target humidity !{{is|is not}} [[operator]] [[threshold]] %",
+          "nl": "Gewenste luchtvochtigheid !{{is|is niet}} [[operator]] [[threshold]] %"
+        }
+      },
+      {
+        "id": "midea_flow_midea_breeze_control_raw_compare",
+        "title": {
+          "en": "Breeze control (raw) comparison",
+          "nl": "Breeze Control (ruw) vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_breeze_control_raw"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value",
+              "nl": "Waarde"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Breeze control (raw) !{{is|is not}} [[operator]] [[threshold]]",
+          "nl": "Breeze Control (ruw) !{{is|is niet}} [[operator]] [[threshold]]"
+        }
+      },
+      {
+        "id": "midea_flow_midea_airflow_direction_raw_compare",
+        "title": {
+          "en": "Airflow direction (raw) comparison",
+          "nl": "Luchtstroomrichting (ruw) vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_airflow_direction_raw"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value",
+              "nl": "Waarde"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Airflow direction (raw) !{{is|is not}} [[operator]] [[threshold]]",
+          "nl": "Luchtstroomrichting (ruw) !{{is|is niet}} [[operator]] [[threshold]]"
+        }
+      },
+      {
+        "id": "midea_flow_midea_cascade_raw_compare",
+        "title": {
+          "en": "Cascade setting (raw) comparison",
+          "nl": "Cascade-instelling (ruw) vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_cascade_raw"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value",
+              "nl": "Waarde"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Cascade setting (raw) !{{is|is not}} [[operator]] [[threshold]]",
+          "nl": "Cascade-instelling (ruw) !{{is|is niet}} [[operator]] [[threshold]]"
+        }
+      },
+      {
+        "id": "midea_flow_measure_powered_hours_compare",
+        "title": {
+          "en": "Powered hours comparison",
+          "nl": "Ingeschakelde uren vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_powered_hours"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value h",
+              "nl": "Waarde h"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Powered hours !{{is|is not}} [[operator]] [[threshold]] h",
+          "nl": "Ingeschakelde uren !{{is|is niet}} [[operator]] [[threshold]] h"
+        }
+      },
+      {
+        "id": "midea_flow_measure_cycle_hours_compare",
+        "title": {
+          "en": "Current operating hours comparison",
+          "nl": "Bedrijfsuren huidige cyclus vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_cycle_hours"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value h",
+              "nl": "Waarde h"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Current operating hours !{{is|is not}} [[operator]] [[threshold]] h",
+          "nl": "Bedrijfsuren huidige cyclus !{{is|is niet}} [[operator]] [[threshold]] h"
+        }
+      },
+      {
+        "id": "midea_flow_measure_cycle_energy_compare",
+        "title": {
+          "en": "Current cycle energy comparison",
+          "nl": "Energie huidige cyclus vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_cycle_energy"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value kWh",
+              "nl": "Waarde kWh"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Current cycle energy !{{is|is not}} [[operator]] [[threshold]] kWh",
+          "nl": "Energie huidige cyclus !{{is|is niet}} [[operator]] [[threshold]] kWh"
+        }
+      },
+      {
+        "id": "midea_flow_measure_compressor_target_frequency_compare",
+        "title": {
+          "en": "Target compressor frequency comparison",
+          "nl": "Gewenste compressorfrequentie vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_compressor_target_frequency"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value Hz",
+              "nl": "Waarde Hz"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Target compressor frequency !{{is|is not}} [[operator]] [[threshold]] Hz",
+          "nl": "Gewenste compressorfrequentie !{{is|is niet}} [[operator]] [[threshold]] Hz"
+        }
+      },
+      {
+        "id": "midea_flow_measure_fan_target_speed_compare",
+        "title": {
+          "en": "Target indoor fan speed comparison",
+          "nl": "Gewenst toerental binnenventilator vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_fan_target_speed"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value rpm",
+              "nl": "Waarde rpm"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Target indoor fan speed !{{is|is not}} [[operator]] [[threshold]] rpm",
+          "nl": "Gewenst toerental binnenventilator !{{is|is niet}} [[operator]] [[threshold]] rpm"
+        }
+      },
+      {
+        "id": "midea_flow_measure_outdoor_unit_power_compare",
+        "title": {
+          "en": "Outdoor unit power comparison",
+          "nl": "Vermogen buitenunit vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_outdoor_unit_power"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value W",
+              "nl": "Waarde W"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Outdoor unit power !{{is|is not}} [[operator]] [[threshold]] W",
+          "nl": "Vermogen buitenunit !{{is|is niet}} [[operator]] [[threshold]] W"
+        }
+      },
+      {
+        "id": "midea_flow_measure_coil_temperature_indoor_compare",
+        "title": {
+          "en": "Indoor coil temperature comparison",
+          "nl": "Temperatuur binnenwarmtewisselaar vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_coil_temperature_indoor"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Indoor coil temperature !{{is|is not}} [[operator]] [[threshold]] °C",
+          "nl": "Temperatuur binnenwarmtewisselaar !{{is|is niet}} [[operator]] [[threshold]] °C"
+        }
+      },
+      {
+        "id": "midea_flow_measure_coil_temperature_outdoor_compare",
+        "title": {
+          "en": "Outdoor coil temperature comparison",
+          "nl": "Temperatuur buitenwarmtewisselaar vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_coil_temperature_outdoor"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Outdoor coil temperature !{{is|is not}} [[operator]] [[threshold]] °C",
+          "nl": "Temperatuur buitenwarmtewisselaar !{{is|is niet}} [[operator]] [[threshold]] °C"
+        }
+      },
+      {
+        "id": "midea_flow_measure_discharge_temperature_compare",
+        "title": {
+          "en": "Discharge pipe temperature comparison",
+          "nl": "Temperatuur persleiding vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_discharge_temperature"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Discharge pipe temperature !{{is|is not}} [[operator]] [[threshold]] °C",
+          "nl": "Temperatuur persleiding !{{is|is niet}} [[operator]] [[threshold]] °C"
+        }
+      },
+      {
+        "id": "midea_flow_measure_diagnostic_vertical_angle_compare",
+        "title": {
+          "en": "Diagnostic vertical angle (raw) comparison",
+          "nl": "Diagnostische verticale positie (ruw) vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_diagnostic_vertical_angle"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value",
+              "nl": "Waarde"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Diagnostic vertical angle (raw) !{{is|is not}} [[operator]] [[threshold]]",
+          "nl": "Diagnostische verticale positie (ruw) !{{is|is niet}} [[operator]] [[threshold]]"
+        }
+      },
+      {
+        "id": "midea_flow_measure_diagnostic_horizontal_angle_compare",
+        "title": {
+          "en": "Diagnostic horizontal angle (raw) comparison",
+          "nl": "Diagnostische horizontale positie (ruw) vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_diagnostic_horizontal_angle"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value",
+              "nl": "Waarde"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Diagnostic horizontal angle (raw) !{{is|is not}} [[operator]] [[threshold]]",
+          "nl": "Diagnostische horizontale positie (ruw) !{{is|is niet}} [[operator]] [[threshold]]"
+        }
+      },
+      {
+        "id": "midea_flow_measure_bb_indoor_temperature_compare",
+        "title": {
+          "en": "BB indoor temperature comparison",
+          "nl": "BB binnentemperatuur vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_bb_indoor_temperature"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "BB indoor temperature !{{is|is not}} [[operator]] [[threshold]] °C",
+          "nl": "BB binnentemperatuur !{{is|is niet}} [[operator]] [[threshold]] °C"
+        }
+      },
+      {
+        "id": "midea_flow_measure_bb_outdoor_temperature_compare",
+        "title": {
+          "en": "BB outdoor temperature comparison",
+          "nl": "BB buitentemperatuur vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_bb_outdoor_temperature"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "BB outdoor temperature !{{is|is not}} [[operator]] [[threshold]] °C",
+          "nl": "BB buitentemperatuur !{{is|is niet}} [[operator]] [[threshold]] °C"
+        }
+      },
+      {
+        "id": "midea_flow_measure_bb_humidity_compare",
+        "title": {
+          "en": "BB indoor humidity comparison",
+          "nl": "BB luchtvochtigheid vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_bb_humidity"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "BB indoor humidity !{{is|is not}} [[operator]] [[threshold]] %",
+          "nl": "BB luchtvochtigheid !{{is|is niet}} [[operator]] [[threshold]] %"
+        }
+      },
+      {
+        "id": "midea_flow_measure_bb_compressor_frequency_compare",
+        "title": {
+          "en": "BB compressor frequency comparison",
+          "nl": "BB compressorfrequentie vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_bb_compressor_frequency"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value Hz",
+              "nl": "Waarde Hz"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "BB compressor frequency !{{is|is not}} [[operator]] [[threshold]] Hz",
+          "nl": "BB compressorfrequentie !{{is|is niet}} [[operator]] [[threshold]] Hz"
+        }
+      },
+      {
+        "id": "midea_flow_target_temperature_compare",
+        "title": {
+          "en": "Target temperature comparison",
+          "nl": "Gewenste temperatuur vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=target_temperature"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Target temperature !{{is|is not}} [[operator]] [[threshold]] °C",
+          "nl": "Gewenste temperatuur !{{is|is niet}} [[operator]] [[threshold]] °C"
+        }
+      },
+      {
+        "id": "midea_flow_measure_temperature_compare",
+        "title": {
+          "en": "Indoor temperature comparison",
+          "nl": "Binnentemperatuur vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_temperature"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Indoor temperature !{{is|is not}} [[operator]] [[threshold]] °C",
+          "nl": "Binnentemperatuur !{{is|is niet}} [[operator]] [[threshold]] °C"
+        }
+      },
+      {
+        "id": "midea_flow_measure_temperature_outside_compare",
+        "title": {
+          "en": "Outdoor temperature comparison",
+          "nl": "Buitentemperatuur vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_temperature.outside"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value °C",
+              "nl": "Waarde °C"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Outdoor temperature !{{is|is not}} [[operator]] [[threshold]] °C",
+          "nl": "Buitentemperatuur !{{is|is niet}} [[operator]] [[threshold]] °C"
+        }
+      },
+      {
+        "id": "midea_flow_measure_power_compare",
+        "title": {
+          "en": "Power comparison",
+          "nl": "Vermogen vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_power"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value W",
+              "nl": "Waarde W"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Power !{{is|is not}} [[operator]] [[threshold]] W",
+          "nl": "Vermogen !{{is|is niet}} [[operator]] [[threshold]] W"
+        }
+      },
+      {
+        "id": "midea_flow_meter_power_compare",
+        "title": {
+          "en": "Energy comparison",
+          "nl": "Energieverbruik vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=meter_power"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value kWh",
+              "nl": "Waarde kWh"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Energy !{{is|is not}} [[operator]] [[threshold]] kWh",
+          "nl": "Energieverbruik !{{is|is niet}} [[operator]] [[threshold]] kWh"
+        }
+      },
+      {
+        "id": "midea_flow_measure_humidity_compare",
+        "title": {
+          "en": "Humidity comparison",
+          "nl": "Luchtvochtigheid vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_humidity"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Humidity !{{is|is not}} [[operator]] [[threshold]] %",
+          "nl": "Luchtvochtigheid !{{is|is niet}} [[operator]] [[threshold]] %"
+        }
+      },
+      {
+        "id": "midea_flow_measure_current_compare",
+        "title": {
+          "en": "Current comparison",
+          "nl": "Stroomsterkte vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_current"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value A",
+              "nl": "Waarde A"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Current !{{is|is not}} [[operator]] [[threshold]] A",
+          "nl": "Stroomsterkte !{{is|is niet}} [[operator]] [[threshold]] A"
+        }
+      },
+      {
+        "id": "midea_flow_measure_voltage_compare",
+        "title": {
+          "en": "Voltage comparison",
+          "nl": "Spanning vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_voltage"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value V",
+              "nl": "Waarde V"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Voltage !{{is|is not}} [[operator]] [[threshold]] V",
+          "nl": "Spanning !{{is|is niet}} [[operator]] [[threshold]] V"
+        }
+      },
+      {
+        "id": "midea_flow_thermostat_vertical_angle_is",
+        "title": {
+          "en": "Vertical louver position is",
+          "nl": "Verticale lamellenpositie is"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_vertical_angle"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "0",
+                  "nl": "0"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "1",
+                  "nl": "1"
+                }
+              },
+              {
+                "id": "25",
+                "label": {
+                  "en": "25",
+                  "nl": "25"
+                }
+              },
+              {
+                "id": "50",
+                "label": {
+                  "en": "50",
+                  "nl": "50"
+                }
+              },
+              {
+                "id": "75",
+                "label": {
+                  "en": "75",
+                  "nl": "75"
+                }
+              },
+              {
+                "id": "100",
+                "label": {
+                  "en": "100",
+                  "nl": "100"
+                }
+              }
+            ]
+          }
+        ],
+        "titleFormatted": {
+          "en": "Vertical louver position !{{is|is not}} [[value]]",
+          "nl": "Verticale lamellenpositie !{{is|is niet}} [[value]]"
+        }
+      },
+      {
+        "id": "midea_flow_thermostat_horizontal_angle_is",
+        "title": {
+          "en": "Horizontal louver position is",
+          "nl": "Horizontale lamellenpositie is"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_horizontal_angle"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "0",
+                "label": {
+                  "en": "0",
+                  "nl": "0"
+                }
+              },
+              {
+                "id": "1",
+                "label": {
+                  "en": "1",
+                  "nl": "1"
+                }
+              },
+              {
+                "id": "25",
+                "label": {
+                  "en": "25",
+                  "nl": "25"
+                }
+              },
+              {
+                "id": "50",
+                "label": {
+                  "en": "50",
+                  "nl": "50"
+                }
+              },
+              {
+                "id": "75",
+                "label": {
+                  "en": "75",
+                  "nl": "75"
+                }
+              },
+              {
+                "id": "100",
+                "label": {
+                  "en": "100",
+                  "nl": "100"
+                }
+              }
+            ]
+          }
+        ],
+        "titleFormatted": {
+          "en": "Horizontal louver position !{{is|is not}} [[value]]",
+          "nl": "Horizontale lamellenpositie !{{is|is niet}} [[value]]"
+        }
+      },
+      {
+        "id": "midea_flow_thermostat_power_limit_is",
+        "title": {
+          "en": "Power limit is",
+          "nl": "Vermogensbegrenzing is"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_power_limit"
+          },
+          {
+            "name": "value",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "1",
+                "label": {
+                  "en": "1",
+                  "nl": "1"
+                }
+              },
+              {
+                "id": "20",
+                "label": {
+                  "en": "20",
+                  "nl": "20"
+                }
+              },
+              {
+                "id": "40",
+                "label": {
+                  "en": "40",
+                  "nl": "40"
+                }
+              },
+              {
+                "id": "50",
+                "label": {
+                  "en": "50",
+                  "nl": "50"
+                }
+              },
+              {
+                "id": "60",
+                "label": {
+                  "en": "60",
+                  "nl": "60"
+                }
+              },
+              {
+                "id": "75",
+                "label": {
+                  "en": "75",
+                  "nl": "75"
+                }
+              },
+              {
+                "id": "80",
+                "label": {
+                  "en": "80",
+                  "nl": "80"
+                }
+              },
+              {
+                "id": "100",
+                "label": {
+                  "en": "100",
+                  "nl": "100"
+                }
+              }
+            ]
+          }
+        ],
+        "titleFormatted": {
+          "en": "Power limit !{{is|is not}} [[value]]",
+          "nl": "Vermogensbegrenzing !{{is|is niet}} [[value]]"
+        }
+      },
+      {
+        "id": "midea_flow_bb_detected_is_true",
+        "title": {
+          "en": "BB protocol !{{is|is not}} detected",
+          "nl": "BB-protocol !{{is|is niet}} gedetecteerd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_bb_detected"
           }
         ]
       }

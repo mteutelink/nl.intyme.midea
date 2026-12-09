@@ -1,0 +1,44 @@
+{
+  "id": "midea_flow_midea_airflow_direction_raw_equals",
+  "title": {
+    "en": "Airflow direction (raw) changes to",
+    "nl": "Luchtstroomrichting (ruw) verandert naar"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=midea_airflow_direction_raw"
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value",
+        "nl": "Waarde"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "Airflow direction (raw) changes to [[threshold]]",
+    "nl": "Luchtstroomrichting (ruw) verandert naar [[threshold]]"
+  },
+  "tokens": [
+    {
+      "name": "value",
+      "type": "number",
+      "title": {
+        "en": "New value",
+        "nl": "Nieuwe waarde"
+      }
+    },
+    {
+      "name": "previous",
+      "type": "number",
+      "title": {
+        "en": "Previous value",
+        "nl": "Vorige waarde"
+      }
+    }
+  ]
+}

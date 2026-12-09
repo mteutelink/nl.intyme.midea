@@ -1,3 +1,4 @@
+import { ComparisonTracker } from './flow-comparisons';
 import { FeatureManager } from './feature-manager';
 import { EXTENDED_WRITABLE, basicExtendedReadings, validReading, writeExtended, resetFilter, extendedOptions, sendFollowMeTemperature, stateProfile, PROFILE_OBSERVED_CONTROLS } from './extended';
 import { supportedHomeyCapabilities, capabilityOptions, assertSupported, temperatureOptions } from './capabilities';
@@ -18,6 +19,18 @@ export class MideaDevice extends Homey.Device {
   private _extendedListeners = new Set<string>();
   private _featureManager = new FeatureManager();
   private _coreListeners = new Set<string>();
+  private _comparisonTracker = new ComparisonTracker();
+
+  private async _observeComparison(id:string,value:unknown):Promise<void> {
+    const event=this._comparisonTracker.observe(id,value);
+    if(!event)return;
+    for(const direction of event.directions) {
+      try {
+        await this.homey.flow.getDeviceTriggerCard(event.spec.base+'_'+direction).trigger(this,
+          {value:event.value,previous:event.previous},{value:event.value,previous:event.previous});
+      } catch(error) { this.error('Comparison Flow trigger failed',error); }
+    }
+  }
 
   private _serial<T>(operation: () => Promise<T>): Promise<T> {
     const run = this._operationTail.then(operation, operation);
@@ -40,6 +53,7 @@ export class MideaDevice extends Homey.Device {
       await this.setCapabilityOptions(id,{...this.getCapabilityOptions(id),...options});
     this._registerExtended(id);
     if (this.getCapabilityValue(id) !== value) await this.setCapabilityValue(id,value);
+    await this._observeComparison(id,value);
   }
 
   private _featureSettings() {
@@ -155,6 +169,7 @@ export class MideaDevice extends Homey.Device {
   async onInit(connectedDevice?: MDevice) {
     this.log('Midea AC [' + this.getName() + '] initializing ...');
     this._failureCount = 0;
+    this._comparisonTracker.reset();
     if (this._intervalId) this.homey.clearInterval(this._intervalId);
     if (!connectedDevice) this._device?.close();
 
@@ -239,7 +254,7 @@ export class MideaDevice extends Homey.Device {
     if (!this.hasCapability(id)) return;
     const values = this.getCapabilityOptions(id)?.values;
     if (Array.isArray(values) && !values.some((option: { id: string }) => option.id === value)) return;
-    this.setCapabilityValue(id, value).catch(error => this.error(error));
+    this.setCapabilityValue(id, value).then(() => this._observeComparison(id,value)).catch(error => this.error(error));
   }
 
   private _initializePolling(pollingInterval: number) {

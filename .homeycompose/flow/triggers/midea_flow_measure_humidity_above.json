@@ -1,0 +1,44 @@
+{
+  "id": "midea_flow_measure_humidity_above",
+  "title": {
+    "en": "Humidity rises above",
+    "nl": "Luchtvochtigheid stijgt boven"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_humidity"
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value %",
+        "nl": "Waarde %"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "Humidity rises above [[threshold]] %",
+    "nl": "Luchtvochtigheid stijgt boven [[threshold]] %"
+  },
+  "tokens": [
+    {
+      "name": "value",
+      "type": "number",
+      "title": {
+        "en": "New value",
+        "nl": "Nieuwe waarde"
+      }
+    },
+    {
+      "name": "previous",
+      "type": "number",
+      "title": {
+        "en": "Previous value",
+        "nl": "Vorige waarde"
+      }
+    }
+  ]
+}

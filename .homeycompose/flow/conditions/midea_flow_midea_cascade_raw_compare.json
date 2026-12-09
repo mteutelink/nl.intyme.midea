@@ -1,0 +1,39 @@
+{
+  "id": "midea_flow_midea_cascade_raw_compare",
+  "title": {
+    "en": "Cascade setting (raw) comparison",
+    "nl": "Cascade-instelling (ruw) vergelijken"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=midea_cascade_raw"
+    },
+    {
+      "name": "operator",
+      "type": "dropdown",
+      "values": [
+        {
+          "id": "eq",
+          "label": {
+            "en": "equal to",
+            "nl": "gelijk aan"
+          }
+        }
+      ]
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value",
+        "nl": "Waarde"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "Cascade setting (raw) !{{is|is not}} [[operator]] [[threshold]]",
+    "nl": "Cascade-instelling (ruw) !{{is|is niet}} [[operator]] [[threshold]]"
+  }
+}

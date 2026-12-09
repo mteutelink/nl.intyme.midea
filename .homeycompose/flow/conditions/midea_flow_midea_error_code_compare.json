@@ -1,0 +1,39 @@
+{
+  "id": "midea_flow_midea_error_code_compare",
+  "title": {
+    "en": "Raw status / error code comparison",
+    "nl": "Ruwe status- / storingscode vergelijken"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=midea_error_code"
+    },
+    {
+      "name": "operator",
+      "type": "dropdown",
+      "values": [
+        {
+          "id": "eq",
+          "label": {
+            "en": "equal to",
+            "nl": "gelijk aan"
+          }
+        }
+      ]
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value",
+        "nl": "Waarde"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "Raw status / error code !{{is|is not}} [[operator]] [[threshold]]",
+    "nl": "Ruwe status- / storingscode !{{is|is niet}} [[operator]] [[threshold]]"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "midea_flow_measure_powered_hours_compare",
+  "title": {
+    "en": "Powered hours comparison",
+    "nl": "Ingeschakelde uren vergelijken"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_powered_hours"
+    },
+    {
+      "name": "operator",
+      "type": "dropdown",
+      "values": [
+        {
+          "id": "gt",
+          "label": {
+            "en": "higher than",
+            "nl": "hoger dan"
+          }
+        },
+        {
+          "id": "lt",
+          "label": {
+            "en": "lower than",
+            "nl": "lager dan"
+          }
+        },
+        {
+          "id": "eq",
+          "label": {
+            "en": "equal to",
+            "nl": "gelijk aan"
+          }
+        },
+        {
+          "id": "gte",
+          "label": {
+            "en": "at least",
+            "nl": "minimaal"
+          }
+        },
+        {
+          "id": "lte",
+          "label": {
+            "en": "at most",
+            "nl": "maximaal"
+          }
+        }
+      ]
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value h",
+        "nl": "Waarde h"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "Powered hours !{{is|is not}} [[operator]] [[threshold]] h",
+    "nl": "Ingeschakelde uren !{{is|is niet}} [[operator]] [[threshold]] h"
+  }
+}

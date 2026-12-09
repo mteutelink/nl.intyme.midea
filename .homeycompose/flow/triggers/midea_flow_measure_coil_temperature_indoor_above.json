@@ -1,0 +1,44 @@
+{
+  "id": "midea_flow_measure_coil_temperature_indoor_above",
+  "title": {
+    "en": "Indoor coil temperature rises above",
+    "nl": "Temperatuur binnenwarmtewisselaar stijgt boven"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_coil_temperature_indoor"
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value °C",
+        "nl": "Waarde °C"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "Indoor coil temperature rises above [[threshold]] °C",
+    "nl": "Temperatuur binnenwarmtewisselaar stijgt boven [[threshold]] °C"
+  },
+  "tokens": [
+    {
+      "name": "value",
+      "type": "number",
+      "title": {
+        "en": "New value",
+        "nl": "Nieuwe waarde"
+      }
+    },
+    {
+      "name": "previous",
+      "type": "number",
+      "title": {
+        "en": "Previous value",
+        "nl": "Vorige waarde"
+      }
+    }
+  ]
+}

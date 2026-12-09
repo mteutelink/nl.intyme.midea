@@ -1,0 +1,39 @@
+{
+  "id": "midea_flow_measure_diagnostic_vertical_angle_compare",
+  "title": {
+    "en": "Diagnostic vertical angle (raw) comparison",
+    "nl": "Diagnostische verticale positie (ruw) vergelijken"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_diagnostic_vertical_angle"
+    },
+    {
+      "name": "operator",
+      "type": "dropdown",
+      "values": [
+        {
+          "id": "eq",
+          "label": {
+            "en": "equal to",
+            "nl": "gelijk aan"
+          }
+        }
+      ]
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value",
+        "nl": "Waarde"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "Diagnostic vertical angle (raw) !{{is|is not}} [[operator]] [[threshold]]",
+    "nl": "Diagnostische verticale positie (ruw) !{{is|is niet}} [[operator]] [[threshold]]"
+  }
+}

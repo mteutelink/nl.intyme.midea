@@ -1,0 +1,44 @@
+{
+  "id": "midea_flow_meter_power_below",
+  "title": {
+    "en": "Energy falls below",
+    "nl": "Energieverbruik daalt onder"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=meter_power"
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value kWh",
+        "nl": "Waarde kWh"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "Energy falls below [[threshold]] kWh",
+    "nl": "Energieverbruik daalt onder [[threshold]] kWh"
+  },
+  "tokens": [
+    {
+      "name": "value",
+      "type": "number",
+      "title": {
+        "en": "New value",
+        "nl": "Nieuwe waarde"
+      }
+    },
+    {
+      "name": "previous",
+      "type": "number",
+      "title": {
+        "en": "Previous value",
+        "nl": "Vorige waarde"
+      }
+    }
+  ]
+}

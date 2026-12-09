@@ -1,3 +1,4 @@
+import { COMPARISON_SPECS, compareReading, crossed } from './flow-comparisons';
 import { EXTENDED_BOOLEAN_CONTROLS, EXTENDED_VALUE_CONTROLS, EXTENDED_ALARMS } from './extended';
 import { supportedHomeyCapabilities, capabilityOptions } from './capabilities';
 import Homey from 'homey';
@@ -11,6 +12,33 @@ class MideaDriver extends Homey.Driver {
    */
   async onInit() {
     this.log('MideaDriver has been initialized');
+
+    for(const spec of COMPARISON_SPECS){
+      const condition=spec.base+(spec.kind==='enum'?'_is':'_compare');
+      this.homey.flow.getConditionCard(condition).registerRunListener(async args=>{
+        if(!args.device.hasCapability(spec.capability))throw new Error('Capability not available');
+        const value=args.device.getCapabilityValue(spec.capability);
+        if(spec.kind==='enum'){
+          if(typeof value!=='string'||typeof args.value!=='string')throw new Error('No reported enum value');
+          return value===args.value;
+        }
+        if(spec.kind==='discrete'&&args.operator!=='eq')throw new Error('Only equality supported');
+        return compareReading(value,args.operator,args.threshold);
+      });
+      const directions:('above'|'below'|'equals')[]=spec.kind==='number'?['above','below']:['equals'];
+      for(const direction of directions){
+        this.homey.flow.getDeviceTriggerCard(spec.base+'_'+direction).registerRunListener(async(args,state)=>{
+          if(!args.device.hasCapability(spec.capability))return false;
+          return crossed(state.previous,state.value,spec.kind==='enum'?args.value:args.threshold,direction);
+        });
+      }
+    }
+    this.homey.flow.getConditionCard('midea_flow_bb_detected_is_true').registerRunListener(async args=>{
+      if(!args.device.hasCapability('midea_bb_detected'))throw new Error('Capability not available');
+      const value=args.device.getCapabilityValue('midea_bb_detected');
+      if(typeof value!=='boolean')throw new Error('No reported protocol status');
+      return value;
+    });
 
     for (const id of [...EXTENDED_BOOLEAN_CONTROLS,...EXTENDED_ALARMS]) {
       this.homey.flow.getConditionCard(id+'_is_true').registerRunListener(async args => {

@@ -1,0 +1,67 @@
+{
+  "id": "midea_flow_measure_bb_outdoor_temperature_compare",
+  "title": {
+    "en": "BB outdoor temperature comparison",
+    "nl": "BB buitentemperatuur vergelijken"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_bb_outdoor_temperature"
+    },
+    {
+      "name": "operator",
+      "type": "dropdown",
+      "values": [
+        {
+          "id": "gt",
+          "label": {
+            "en": "higher than",
+            "nl": "hoger dan"
+          }
+        },
+        {
+          "id": "lt",
+          "label": {
+            "en": "lower than",
+            "nl": "lager dan"
+          }
+        },
+        {
+          "id": "eq",
+          "label": {
+            "en": "equal to",
+            "nl": "gelijk aan"
+          }
+        },
+        {
+          "id": "gte",
+          "label": {
+            "en": "at least",
+            "nl": "minimaal"
+          }
+        },
+        {
+          "id": "lte",
+          "label": {
+            "en": "at most",
+            "nl": "maximaal"
+          }
+        }
+      ]
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value °C",
+        "nl": "Waarde °C"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "BB outdoor temperature !{{is|is not}} [[operator]] [[threshold]] °C",
+    "nl": "BB buitentemperatuur !{{is|is niet}} [[operator]] [[threshold]] °C"
+  }
+}
