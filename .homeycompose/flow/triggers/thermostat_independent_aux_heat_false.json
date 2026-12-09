@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_independent_aux_heat_false",
+  "title": {
+    "en": "Independent auxiliary heat is inactive",
+    "nl": "Onafhankelijke bijverwarming is niet actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_independent_aux_heat"
+    }
+  ]
+}

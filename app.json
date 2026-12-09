@@ -1293,6 +1293,312 @@
             }
           }
         ]
+      },
+      {
+        "id": "thermostat_smart_eye_true",
+        "title": {
+          "en": "Smart Eye is active",
+          "nl": "Smart Eye is actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_smart_eye"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_smart_eye_false",
+        "title": {
+          "en": "Smart Eye is inactive",
+          "nl": "Smart Eye is niet actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_smart_eye"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_aux_heat_true",
+        "title": {
+          "en": "Auxiliary heat is active",
+          "nl": "Elektrische bijverwarming is actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_aux_heat"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_aux_heat_false",
+        "title": {
+          "en": "Auxiliary heat is inactive",
+          "nl": "Elektrische bijverwarming is niet actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_aux_heat"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_independent_aux_heat_true",
+        "title": {
+          "en": "Independent auxiliary heat is active",
+          "nl": "Onafhankelijke bijverwarming is actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_independent_aux_heat"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_independent_aux_heat_false",
+        "title": {
+          "en": "Independent auxiliary heat is inactive",
+          "nl": "Onafhankelijke bijverwarming is niet actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_independent_aux_heat"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_natural_wind_true",
+        "title": {
+          "en": "Natural wind is active",
+          "nl": "Natuurlijke wind is actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_natural_wind"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_natural_wind_false",
+        "title": {
+          "en": "Natural wind is inactive",
+          "nl": "Natuurlijke wind is niet actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_natural_wind"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_comfort_true",
+        "title": {
+          "en": "Comfort mode is active",
+          "nl": "Comfortmodus is actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_comfort"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_comfort_false",
+        "title": {
+          "en": "Comfort mode is inactive",
+          "nl": "Comfortmodus is niet actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_comfort"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_internal_dry_true",
+        "title": {
+          "en": "Internal drying is active",
+          "nl": "Interne droogfunctie is actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_internal_dry"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_internal_dry_false",
+        "title": {
+          "en": "Internal drying is inactive",
+          "nl": "Interne droogfunctie is niet actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_internal_dry"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_power_saving_true",
+        "title": {
+          "en": "Power saving is active",
+          "nl": "Energiebesparing is actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_power_saving"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_power_saving_false",
+        "title": {
+          "en": "Power saving is inactive",
+          "nl": "Energiebesparing is niet actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_power_saving"
+          }
+        ]
+      },
+      {
+        "id": "measure_bb_indoor_temperature_changed",
+        "title": {
+          "en": "BB indoor temperature changed",
+          "nl": "BB binnentemperatuur gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_bb_indoor_temperature"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "measure_bb_indoor_temperature",
+            "type": "number",
+            "title": {
+              "en": "BB indoor temperature",
+              "nl": "BB binnentemperatuur"
+            }
+          }
+        ]
+      },
+      {
+        "id": "measure_bb_outdoor_temperature_changed",
+        "title": {
+          "en": "BB outdoor temperature changed",
+          "nl": "BB buitentemperatuur gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_bb_outdoor_temperature"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "measure_bb_outdoor_temperature",
+            "type": "number",
+            "title": {
+              "en": "BB outdoor temperature",
+              "nl": "BB buitentemperatuur"
+            }
+          }
+        ]
+      },
+      {
+        "id": "measure_bb_humidity_changed",
+        "title": {
+          "en": "BB indoor humidity changed",
+          "nl": "BB luchtvochtigheid gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_bb_humidity"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "measure_bb_humidity",
+            "type": "number",
+            "title": {
+              "en": "BB indoor humidity",
+              "nl": "BB luchtvochtigheid"
+            }
+          }
+        ]
+      },
+      {
+        "id": "measure_bb_compressor_frequency_changed",
+        "title": {
+          "en": "BB compressor frequency changed",
+          "nl": "BB compressorfrequentie gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_bb_compressor_frequency"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "measure_bb_compressor_frequency",
+            "type": "number",
+            "title": {
+              "en": "BB compressor frequency",
+              "nl": "BB compressorfrequentie"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_bb_detected_true",
+        "title": {
+          "en": "BB protocol detected",
+          "nl": "BB-protocol gedetecteerd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_bb_detected"
+          }
+        ]
       }
     ],
     "conditions": [
@@ -1717,6 +2023,104 @@
             "name": "device",
             "type": "device",
             "filter": "driver_id=airco&capabilities=midea_water_pump_running"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_smart_eye_is_true",
+        "title": {
+          "en": "Smart Eye !{{is|is not}} active",
+          "nl": "Smart Eye !{{is|is niet}} actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_smart_eye"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_aux_heat_is_true",
+        "title": {
+          "en": "Auxiliary heat !{{is|is not}} active",
+          "nl": "Elektrische bijverwarming !{{is|is niet}} actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_aux_heat"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_independent_aux_heat_is_true",
+        "title": {
+          "en": "Independent auxiliary heat !{{is|is not}} active",
+          "nl": "Onafhankelijke bijverwarming !{{is|is niet}} actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_independent_aux_heat"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_natural_wind_is_true",
+        "title": {
+          "en": "Natural wind !{{is|is not}} active",
+          "nl": "Natuurlijke wind !{{is|is niet}} actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_natural_wind"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_comfort_is_true",
+        "title": {
+          "en": "Comfort mode !{{is|is not}} active",
+          "nl": "Comfortmodus !{{is|is niet}} actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_comfort"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_internal_dry_is_true",
+        "title": {
+          "en": "Internal drying !{{is|is not}} active",
+          "nl": "Interne droogfunctie !{{is|is niet}} actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_internal_dry"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_power_saving_is_true",
+        "title": {
+          "en": "Power saving !{{is|is not}} active",
+          "nl": "Energiebesparing !{{is|is niet}} actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_power_saving"
           }
         ]
       }
@@ -2633,6 +3037,202 @@
             "filter": "driver_id=airco&capabilities=onoff"
           }
         ]
+      },
+      {
+        "id": "thermostat_smart_eye_set_true",
+        "title": {
+          "en": "Enable Smart Eye",
+          "nl": "Smart Eye inschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_smart_eye"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_smart_eye_set_false",
+        "title": {
+          "en": "Disable Smart Eye",
+          "nl": "Smart Eye uitschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_smart_eye"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_aux_heat_set_true",
+        "title": {
+          "en": "Enable Auxiliary heat",
+          "nl": "Elektrische bijverwarming inschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_aux_heat"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_aux_heat_set_false",
+        "title": {
+          "en": "Disable Auxiliary heat",
+          "nl": "Elektrische bijverwarming uitschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_aux_heat"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_independent_aux_heat_set_true",
+        "title": {
+          "en": "Enable Independent auxiliary heat",
+          "nl": "Onafhankelijke bijverwarming inschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_independent_aux_heat"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_independent_aux_heat_set_false",
+        "title": {
+          "en": "Disable Independent auxiliary heat",
+          "nl": "Onafhankelijke bijverwarming uitschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_independent_aux_heat"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_natural_wind_set_true",
+        "title": {
+          "en": "Enable Natural wind",
+          "nl": "Natuurlijke wind inschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_natural_wind"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_natural_wind_set_false",
+        "title": {
+          "en": "Disable Natural wind",
+          "nl": "Natuurlijke wind uitschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_natural_wind"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_comfort_set_true",
+        "title": {
+          "en": "Enable Comfort mode",
+          "nl": "Comfortmodus inschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_comfort"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_comfort_set_false",
+        "title": {
+          "en": "Disable Comfort mode",
+          "nl": "Comfortmodus uitschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_comfort"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_internal_dry_set_true",
+        "title": {
+          "en": "Enable Internal drying",
+          "nl": "Interne droogfunctie inschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_internal_dry"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_internal_dry_set_false",
+        "title": {
+          "en": "Disable Internal drying",
+          "nl": "Interne droogfunctie uitschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_internal_dry"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_power_saving_set_true",
+        "title": {
+          "en": "Enable Power saving",
+          "nl": "Energiebesparing inschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_power_saving"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_power_saving_set_false",
+        "title": {
+          "en": "Disable Power saving",
+          "nl": "Energiebesparing uitschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_power_saving"
+          }
+        ]
       }
     ]
   },
@@ -2926,6 +3526,49 @@
             "nl": "Automatisch alleen-lezen diagnostiek detecteren"
           },
           "value": true
+        },
+        {
+          "id": "midea_state_profile",
+          "type": "dropdown",
+          "label": {
+            "en": "State bit layout (confirmed model only)",
+            "nl": "Statusbitindeling (alleen bevestigd model)"
+          },
+          "value": "standard",
+          "values": [
+            {
+              "id": "standard",
+              "label": {
+                "en": "Standard C0",
+                "nl": "Standaard C0"
+              }
+            },
+            {
+              "id": "msmartAuxHeat",
+              "label": {
+                "en": "Independent auxiliary heat profile",
+                "nl": "Profiel onafhankelijke bijverwarming"
+              }
+            }
+          ]
+        },
+        {
+          "id": "midea_confirm_c0_profile",
+          "type": "checkbox",
+          "label": {
+            "en": "Confirm C0 profile for advanced controls",
+            "nl": "C0-profiel bevestigen voor geavanceerde bediening"
+          },
+          "value": false
+        },
+        {
+          "id": "midea_probe_bb",
+          "type": "checkbox",
+          "label": {
+            "en": "Read-only BB protocol diagnostics",
+            "nl": "BB-protocoldiagnostiek (alleen uitlezen)"
+          },
+          "value": false
         }
       ]
     }
@@ -3780,6 +4423,158 @@
       "uiComponent": "sensor",
       "insights": true,
       "decimals": 0
+    },
+    "thermostat_smart_eye": {
+      "type": "boolean",
+      "title": {
+        "en": "Smart Eye",
+        "nl": "Smart Eye"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true
+    },
+    "thermostat_aux_heat": {
+      "type": "boolean",
+      "title": {
+        "en": "Auxiliary heat",
+        "nl": "Elektrische bijverwarming"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true
+    },
+    "thermostat_independent_aux_heat": {
+      "type": "boolean",
+      "title": {
+        "en": "Independent auxiliary heat",
+        "nl": "Onafhankelijke bijverwarming"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true
+    },
+    "thermostat_natural_wind": {
+      "type": "boolean",
+      "title": {
+        "en": "Natural wind",
+        "nl": "Natuurlijke wind"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true
+    },
+    "thermostat_comfort": {
+      "type": "boolean",
+      "title": {
+        "en": "Comfort mode",
+        "nl": "Comfortmodus"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true
+    },
+    "thermostat_internal_dry": {
+      "type": "boolean",
+      "title": {
+        "en": "Internal drying",
+        "nl": "Interne droogfunctie"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true
+    },
+    "thermostat_power_saving": {
+      "type": "boolean",
+      "title": {
+        "en": "Power saving",
+        "nl": "Energiebesparing"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true
+    },
+    "midea_bb_detected": {
+      "type": "boolean",
+      "title": {
+        "en": "BB protocol detected",
+        "nl": "BB-protocol gedetecteerd"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "measure_bb_indoor_temperature": {
+      "type": "number",
+      "title": {
+        "en": "BB indoor temperature",
+        "nl": "BB binnentemperatuur"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "°C",
+        "nl": "°C"
+      },
+      "decimals": 1
+    },
+    "measure_bb_outdoor_temperature": {
+      "type": "number",
+      "title": {
+        "en": "BB outdoor temperature",
+        "nl": "BB buitentemperatuur"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "°C",
+        "nl": "°C"
+      },
+      "decimals": 1
+    },
+    "measure_bb_humidity": {
+      "type": "number",
+      "title": {
+        "en": "BB indoor humidity",
+        "nl": "BB luchtvochtigheid"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "%",
+        "nl": "%"
+      },
+      "decimals": 1
+    },
+    "measure_bb_compressor_frequency": {
+      "type": "number",
+      "title": {
+        "en": "BB compressor frequency",
+        "nl": "BB compressorfrequentie"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "Hz",
+        "nl": "Hz"
+      },
+      "decimals": 1
     }
   }
 }

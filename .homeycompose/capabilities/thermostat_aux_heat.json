@@ -1,0 +1,11 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Auxiliary heat",
+    "nl": "Elektrische bijverwarming"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "insights": true
+}

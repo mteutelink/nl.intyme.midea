@@ -1,5 +1,5 @@
 import { FeatureManager } from './feature-manager';
-import { EXTENDED_WRITABLE, basicExtendedReadings, validReading, writeExtended, resetFilter, extendedOptions, sendFollowMeTemperature } from './extended';
+import { EXTENDED_WRITABLE, basicExtendedReadings, validReading, writeExtended, resetFilter, extendedOptions, sendFollowMeTemperature, stateProfile, PROFILE_OBSERVED_CONTROLS } from './extended';
 import { supportedHomeyCapabilities, capabilityOptions, assertSupported, temperatureOptions } from './capabilities';
 import Homey from 'homey';
 import { Driver as MDriver, Device as MDevice, DeviceContext as MDeviceContext, GetStateCommand, GetCapabilitiesCommand, DeviceCapabilities, CapabilitySnapshot, DeviceState, LANSecurityContext, CloudSecurityContext, CONNECTION_TYPE, SetStateCommand, _LOGGER } from 'midea-msmarthome-ac-euosk105';
@@ -42,9 +42,21 @@ export class MideaDevice extends Homey.Device {
     if (this.getCapabilityValue(id) !== value) await this.setCapabilityValue(id,value);
   }
 
+  private _featureSettings() {
+    const prior=this.getStoreValue('mideaConfirmedBasic');
+    const confirmed:string[]=Array.isArray(prior)?prior.filter((id:unknown)=>typeof id==='string'):[];
+    return {...this.getSettings(),midea_confirmed_basic:confirmed};
+  }
+  public readMideaState() {
+    return new GetStateCommand(this._device,stateProfile(this.getSettings())).execute();
+  }
   private async _pollExtended(state: DeviceState, initializing: boolean) {
-    const settings = this.getSettings();
+    const settings = this._featureSettings();
     for (const [id,value] of basicExtendedReadings(state,this._capabilities,settings)) {
+      if (value===true && PROFILE_OBSERVED_CONTROLS.includes(id) && !settings.midea_confirmed_basic.includes(id)) {
+        settings.midea_confirmed_basic.push(id);
+        await this.setStoreValue('mideaConfirmedBasic',settings.midea_confirmed_basic);
+      }
       try { await this._publishExtended(id,value); }
       catch (error) { this.error('Optional state '+id, error); }
     }
@@ -89,7 +101,7 @@ export class MideaDevice extends Homey.Device {
   public sendMideaFollowMeTemperature(value: number) {
     return this._serial(async () => {
       if (!this.hasCapability('thermostat_follow_me')) throw new Error('Follow Me unavailable');
-      await sendFollowMeTemperature(this._device,this._capabilities,value);
+      await sendFollowMeTemperature(this._device,this._capabilities,value,this.getSettings());
     });
   }
 
@@ -264,10 +276,10 @@ export class MideaDevice extends Homey.Device {
       // EXECUTE THE GETSTATECOMMAND TO RETREIVE THE STATE AND REFRESH HOMEY'S DEVICE STATE
       let state: DeviceState;
       try {
-        state = await new GetStateCommand(this._device).execute();
+        state = await this.readMideaState();
       } catch (error) {
         if (!await this.recoverAddress()) throw error;
-        state = await new GetStateCommand(this._device).execute();
+        state = await this.readMideaState();
       }
       this._updateState(state);
       if (includeOptional) await this._pollExtended(state,initializing);
@@ -415,11 +427,11 @@ export class MideaDevice extends Homey.Device {
       this._updatingState = true;
       if (EXTENDED_WRITABLE.includes(capability)) {
         if (!this.hasCapability(capability)) throw new Error('Capability not available');
-        const [id,actual] = await writeExtended(this._device,this._capabilities,this.getSettings(),capability,value);
+        const [id,actual] = await writeExtended(this._device,this._capabilities,this._featureSettings(),capability,value);
         await this._publishExtended(id,actual);
         return;
       }
-      let state: DeviceState = await new GetStateCommand(this._device).execute();
+      let state: DeviceState = await this.readMideaState();
 
       if (this._capabilities) {
         assertSupported(this._capabilities, capability, value, state.operationalMode);

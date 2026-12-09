@@ -97,3 +97,23 @@ test('positive group-5 readings confirm unknown sensors; false and zero alone do
   result={humidity:null,defrost:false,outdoorFanSpeed:0};
   assert.equal(JSON.stringify(await read({midea_confirmed_readings:['alarm_defrost','measure_fan_speed_outdoor']})),JSON.stringify([['alarm_defrost',false],['measure_fan_speed_outdoor',0]]));
 });
+
+test('advanced conflicting state bits require explicit profile and B5 support',()=>{
+  const state={toStateSnapshot:()=>({smartEye:true,independentAuxHeat:true,naturalWind:true,auxHeat:true,statusCode:0})};
+  const c=caps({smartEye:true,auxHeatMode:true,electricAuxHeating:true});
+  assert.equal(ext.basicExtendedReadings(state,c,{}).some(r=>r[0]==='thermostat_smart_eye'),false);
+  const standard=ext.basicExtendedReadings(state,c,{midea_confirm_c0_profile:true});
+  assert(standard.some(r=>r[0]==='thermostat_smart_eye'));
+  assert(standard.some(r=>r[0]==='thermostat_natural_wind'));
+  assert(!standard.some(r=>r[0]==='thermostat_independent_aux_heat'));
+  const aux=ext.basicExtendedReadings(state,c,{midea_confirm_c0_profile:true,midea_state_profile:'msmartAuxHeat'});
+  assert(aux.some(r=>r[0]==='thermostat_independent_aux_heat'));
+  assert(!aux.some(r=>r[0]==='thermostat_smart_eye'));
+});
+test('unknown advanced bits need positive observation, BB probes remain opt-in',()=>{
+ const state={toStateSnapshot:()=>({naturalWind:false})};
+ assert.equal(ext.basicExtendedReadings(state,caps({}),{midea_confirm_c0_profile:true}).length,0);
+ assert.deepEqual(ext.basicExtendedReadings(state,caps({}),{midea_confirm_c0_profile:true,midea_confirmed_basic:['thermostat_natural_wind']}),[['thermostat_natural_wind',false]]);
+ assert.equal(ext.extendedTasks({},caps({}),{}).filter(t=>t.key.startsWith('bb.')).length,0);
+ assert.equal(ext.extendedTasks({},caps({}),{midea_probe_bb:true}).filter(t=>t.key.startsWith('bb.')).length,3);
+});

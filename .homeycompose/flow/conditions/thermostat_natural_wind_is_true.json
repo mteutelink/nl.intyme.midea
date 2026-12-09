@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_natural_wind_is_true",
+  "title": {
+    "en": "Natural wind !{{is|is not}} active",
+    "nl": "Natuurlijke wind !{{is|is niet}} actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_natural_wind"
+    }
+  ]
+}

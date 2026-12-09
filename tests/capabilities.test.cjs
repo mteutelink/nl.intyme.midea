@@ -153,6 +153,7 @@ test('optional controls never optimistically write missing Homey capabilities', 
       : name === './capabilities' ? require('../.homeybuild/drivers/airco/capabilities') : mockedLib,
     });
     const device = new mod.exports();
+    device.getSettings = () => ({});
     device._capabilities = caps({ [feature]: true, coolMode: mode === 2, heatMode: mode === 4 });
     device._updateState = next => { reported = next; };
     await device.onCapability(id, true, {});

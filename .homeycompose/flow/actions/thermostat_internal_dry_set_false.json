@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_internal_dry_set_false",
+  "title": {
+    "en": "Disable Internal drying",
+    "nl": "Interne droogfunctie uitschakelen"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_internal_dry"
+    }
+  ]
+}

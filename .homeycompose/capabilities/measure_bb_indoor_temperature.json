@@ -1,0 +1,16 @@
+{
+  "type": "number",
+  "title": {
+    "en": "BB indoor temperature",
+    "nl": "BB binnentemperatuur"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "units": {
+    "en": "°C",
+    "nl": "°C"
+  },
+  "decimals": 1
+}

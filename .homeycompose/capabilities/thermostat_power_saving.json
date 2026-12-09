@@ -1,0 +1,11 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Power saving",
+    "nl": "Energiebesparing"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "insights": true
+}

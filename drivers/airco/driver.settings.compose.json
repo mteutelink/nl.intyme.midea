@@ -199,5 +199,48 @@
       "nl": "Automatisch alleen-lezen diagnostiek detecteren"
     },
     "value": true
+  },
+  {
+    "id": "midea_state_profile",
+    "type": "dropdown",
+    "label": {
+      "en": "State bit layout (confirmed model only)",
+      "nl": "Statusbitindeling (alleen bevestigd model)"
+    },
+    "value": "standard",
+    "values": [
+      {
+        "id": "standard",
+        "label": {
+          "en": "Standard C0",
+          "nl": "Standaard C0"
+        }
+      },
+      {
+        "id": "msmartAuxHeat",
+        "label": {
+          "en": "Independent auxiliary heat profile",
+          "nl": "Profiel onafhankelijke bijverwarming"
+        }
+      }
+    ]
+  },
+  {
+    "id": "midea_confirm_c0_profile",
+    "type": "checkbox",
+    "label": {
+      "en": "Confirm C0 profile for advanced controls",
+      "nl": "C0-profiel bevestigen voor geavanceerde bediening"
+    },
+    "value": false
+  },
+  {
+    "id": "midea_probe_bb",
+    "type": "checkbox",
+    "label": {
+      "en": "Read-only BB protocol diagnostics",
+      "nl": "BB-protocoldiagnostiek (alleen uitlezen)"
+    },
+    "value": false
   }
 ]

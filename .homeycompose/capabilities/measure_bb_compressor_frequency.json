@@ -1,0 +1,16 @@
+{
+  "type": "number",
+  "title": {
+    "en": "BB compressor frequency",
+    "nl": "BB compressorfrequentie"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "units": {
+    "en": "Hz",
+    "nl": "Hz"
+  },
+  "decimals": 1
+}

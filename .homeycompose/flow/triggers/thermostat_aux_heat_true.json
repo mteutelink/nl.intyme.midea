@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_aux_heat_true",
+  "title": {
+    "en": "Auxiliary heat is active",
+    "nl": "Elektrische bijverwarming is actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_aux_heat"
+    }
+  ]
+}

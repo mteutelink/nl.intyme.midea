@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: mteutelink/midea-msmarthome-ac-euosk105
-          ref: 51b442381f473f1dadf935c86b679366e8d4da7b
+          ref: 88c3e749839b1f7c090b995a6b3cbb305e002f2f
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:

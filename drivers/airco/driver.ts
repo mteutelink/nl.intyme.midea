@@ -49,7 +49,7 @@ class MideaDriver extends Homey.Driver {
 
     // THERMOSTAT BOOST
     this.homey.flow.getConditionCard('thermostat_boost_is_true').registerRunListener(async (args, state) => {
-      let deviceState: DeviceState = await new GetStateCommand(args.device._device).execute();
+      let deviceState: DeviceState = await args.device.readMideaState();
       return (deviceState.turboMode);
     });
 
@@ -63,7 +63,7 @@ class MideaDriver extends Homey.Driver {
 
     // THERMOSTAT ECO MODE
     this.homey.flow.getConditionCard('thermostat_eco_is_true').registerRunListener(async (args, state) => {
-      let deviceState: DeviceState = await new GetStateCommand(args.device._device).execute();
+      let deviceState: DeviceState = await args.device.readMideaState();
       return (deviceState.ecoMode);
     });
 
@@ -77,7 +77,7 @@ class MideaDriver extends Homey.Driver {
 
     // THERMOSTAT FREEZE PROTECTION MODE
     this.homey.flow.getConditionCard('thermostat_freeze_protection_is_true').registerRunListener(async (args, state) => {
-      let deviceState: DeviceState = await new GetStateCommand(args.device._device).execute();
+      let deviceState: DeviceState = await args.device.readMideaState();
       return (deviceState.freezeProtectionMode);
     });
 
@@ -95,7 +95,7 @@ class MideaDriver extends Homey.Driver {
     });
 
     this.homey.flow.getConditionCard('thermostat_fan_speed_is').registerRunListener(async (args, state) => {
-      let deviceState: DeviceState = await new GetStateCommand(args.device._device).execute();
+      let deviceState: DeviceState = await args.device.readMideaState();
       switch (deviceState.fanSpeed) {
         case FAN_SPEED.AUTO: return args.fan_speed === "auto";
         case FAN_SPEED.FIXED: return args.fan_speed === "auto";
@@ -118,7 +118,7 @@ class MideaDriver extends Homey.Driver {
     });
 
     this.homey.flow.getConditionCard('thermostat_swing_mode_is').registerRunListener(async (args, state) => {
-      let deviceState: DeviceState = await new GetStateCommand(args.device._device).execute();
+      let deviceState: DeviceState = await args.device.readMideaState();
       switch (deviceState.swingMode) {
         case SWING_MODE.OFF: return args.swing_mode === "off";
         case SWING_MODE.BOTH: return args.swing_mode === "both";
@@ -138,7 +138,7 @@ class MideaDriver extends Homey.Driver {
     });
 
     this.homey.flow.getConditionCard('thermostat_mode_is').registerRunListener(async (args, state) => {
-      let deviceState: DeviceState = await new GetStateCommand(args.device._device).execute();
+      let deviceState: DeviceState = await args.device.readMideaState();
       switch (deviceState.operationalMode) {
         case OPERATIONAL_MODE.AUTO: return args.thermostat_mode === "auto";
         case OPERATIONAL_MODE.COOL: return args.thermostat_mode === "cool";

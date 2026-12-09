@@ -1,0 +1,16 @@
+{
+  "type": "number",
+  "title": {
+    "en": "BB outdoor temperature",
+    "nl": "BB buitentemperatuur"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "units": {
+    "en": "°C",
+    "nl": "°C"
+  },
+  "decimals": 1
+}

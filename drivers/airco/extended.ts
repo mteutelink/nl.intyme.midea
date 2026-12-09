@@ -1,18 +1,37 @@
 import { BooleanCapability, DeviceCapabilities, DeviceState, Device, EnergyDecodeMode,
   GetPowerUsageCommand, GetSensorStateCommand, GetTelemetryCommand, GetPropertiesCommand,
   SetPropertiesCommand, GetStateCommand, SetStateCommand, ToggleDisplayCommand, PROPERTY_ID,
-  PropertyValue, TelemetryGroup, SetFollowMeTemperatureCommand } from 'midea-msmarthome-ac-euosk105';
+  PropertyValue, TelemetryGroup, SetFollowMeTemperatureCommand, StateProtocolProfile, resolveModelProfile, BBQueryCommand, BBGroup } from 'midea-msmarthome-ac-euosk105';
 
-export const EXTENDED_WRITABLE = ["thermostat_sleep","thermostat_display","thermostat_ionizer","thermostat_silent","thermostat_follow_me","thermostat_self_clean","thermostat_ieco","thermostat_breezeless","thermostat_indirect_wind","thermostat_jet_cool","thermostat_sound","thermostat_fahrenheit","thermostat_vertical_angle","thermostat_horizontal_angle","thermostat_power_limit","thermostat_fresh_air_speed","midea_target_humidity"];
+export const EXTENDED_WRITABLE = ["thermostat_sleep","thermostat_display","thermostat_ionizer","thermostat_silent","thermostat_follow_me","thermostat_self_clean","thermostat_ieco","thermostat_breezeless","thermostat_indirect_wind","thermostat_jet_cool","thermostat_sound","thermostat_fahrenheit","thermostat_vertical_angle","thermostat_horizontal_angle","thermostat_power_limit","thermostat_fresh_air_speed","midea_target_humidity","thermostat_smart_eye","thermostat_aux_heat","thermostat_independent_aux_heat","thermostat_natural_wind","thermostat_comfort","thermostat_internal_dry","thermostat_power_saving"];
 export const EXTENDED_ALARMS = ["alarm_filter","alarm_defrost","midea_water_pump_running"];
 export const EXTENDED_VALUE_CONTROLS = ["thermostat_vertical_angle","thermostat_horizontal_angle","thermostat_power_limit","thermostat_fresh_air_speed","midea_target_humidity"];
-export const EXTENDED_BOOLEAN_CONTROLS = ["thermostat_sleep","thermostat_display","thermostat_ionizer","thermostat_silent","thermostat_follow_me","thermostat_self_clean","thermostat_ieco","thermostat_breezeless","thermostat_indirect_wind","thermostat_jet_cool","thermostat_sound","thermostat_fahrenheit"];
+export const EXTENDED_BOOLEAN_CONTROLS = ["thermostat_sleep","thermostat_display","thermostat_ionizer","thermostat_silent","thermostat_follow_me","thermostat_self_clean","thermostat_ieco","thermostat_breezeless","thermostat_indirect_wind","thermostat_jet_cool","thermostat_sound","thermostat_fahrenheit","thermostat_smart_eye","thermostat_aux_heat","thermostat_independent_aux_heat","thermostat_natural_wind","thermostat_comfort","thermostat_internal_dry","thermostat_power_saving"];
 export type Reading = [string, boolean | number | string];
 type Settings = Record<string, unknown>;
 export type Task = { key: string; read: () => Promise<Reading[]> };
 const support = (caps: DeviceCapabilities | null, ...features: BooleanCapability[]) =>
   features.some(feature => caps?.getSupport(feature) === 'supported');
 
+export function stateProfile(settings: Settings): StateProtocolProfile {
+  return resolveModelProfile({stateProfile: settings.midea_confirm_c0_profile === true && settings.midea_state_profile==='msmartAuxHeat' ? 'msmartAuxHeat':'standard'}).stateProfile;
+}
+const PROFILE_CONTROLS: Record<string,{field:string;features:BooleanCapability[];profile?:StateProtocolProfile}> = {
+  thermostat_smart_eye:{field:'smartEye',features:['smartEye'],profile:'standard'},
+  thermostat_aux_heat:{field:'auxHeat',features:['electricAuxHeating']},
+  thermostat_independent_aux_heat:{field:'independentAuxHeat',features:['auxHeatMode'],profile:'msmartAuxHeat'},
+  thermostat_natural_wind:{field:'naturalWind',features:[]},
+  thermostat_comfort:{field:'comfortMode',features:[]},
+  thermostat_internal_dry:{field:'dryFunction',features:[]},
+  thermostat_power_saving:{field:'powerSaving',features:[]},
+};
+function advancedSupported(id:string,caps:DeviceCapabilities|null,settings:Settings,positive=false):boolean {
+  const def=PROFILE_CONTROLS[id];
+  if (!def || settings.midea_confirm_c0_profile!==true || (def.profile && def.profile!==stateProfile(settings))) return false;
+  if (def.features.length) return support(caps,...def.features);
+  const known=Array.isArray(settings.midea_confirmed_basic) ? settings.midea_confirmed_basic : [];
+  return positive || known.includes(id);
+}
 const BASIC: Record<string, {field: string; features: BooleanCapability[]}> = {
   thermostat_sleep: {field:'sleepMode', features:[]},
   thermostat_display: {field:'displayOn', features:['lightControl']},
@@ -60,6 +79,10 @@ export function basicExtendedReadings(state: DeviceState, caps: DeviceCapabiliti
   const values: Reading[] = [];
   for (const [id, def] of Object.entries(BASIC)) {
     if (basicSupported(id,caps,settings) && typeof reported[def.field] === 'boolean') values.push([id,reported[def.field]]);
+  }
+  for (const [id,def] of Object.entries(PROFILE_CONTROLS)) {
+    const value=reported[def.field];
+    if (typeof value==='boolean' && advancedSupported(id,caps,settings,value)) values.push([id,value]);
   }
   if (support(caps,'filterReminder','filterCleanReminder') && typeof reported.filterAlert === 'boolean')
     values.push(['alarm_filter',reported.filterAlert]);
@@ -137,6 +160,16 @@ export function extendedTasks(device: Device, caps: DeviceCapabilities | null, s
     }
     return values;
   }});
+  if (settings.midea_probe_bb === true) {
+    const groups: BBGroup[] = [0x10,0x30,0x11];
+    for (const group of groups) tasks.push({key:'bb.'+group,read:async()=>{
+      const state=await new BBQueryCommand(device,group).execute();
+      const values:Reading[]=[['midea_bb_detected',true]];
+      const mapping:Record<string,string>={indoorTemperature:'measure_bb_indoor_temperature',outdoorTemperature:'measure_bb_outdoor_temperature',indoorHumidity:'measure_bb_humidity',compressorFrequency:'measure_bb_compressor_frequency'};
+      for(const [field,id] of Object.entries(mapping))if(typeof state[field]==='number')values.push([id,state[field]]);
+      return values;
+    }});
+  }
   return tasks;
 }
 
@@ -158,7 +191,7 @@ export async function writeExtended(device: Device, caps: DeviceCapabilities | n
   if (id === 'midea_target_humidity') {
     if (!support(caps,'manualSetHumidity') || !numeric(value) || !Number.isInteger(value) || value < 1 || value > 100)
       throw new Error('Humidity target unsupported or invalid');
-    const state = await new GetStateCommand(device).execute();
+    const state = await new GetStateCommand(device,stateProfile(settings)).execute();
     if (!numeric(state.toStateSnapshot().targetHumidity)) throw new Error('Humidity target not reported');
     state.targetHumidity = value;
     const result = await new SetStateCommand(device,state).execute();
@@ -166,6 +199,25 @@ export async function writeExtended(device: Device, caps: DeviceCapabilities | n
     return [id,value];
   }
   if (typeof value !== 'boolean') throw new Error('Expected boolean value');
+  const advanced=PROFILE_CONTROLS[id];
+  if(advanced){
+    if(!advancedSupported(id,caps,settings))throw new Error('Advanced feature or model profile not confirmed');
+    const state=await new GetStateCommand(device,stateProfile(settings)).execute();
+    if(typeof state.toStateSnapshot()[advanced.field]!=='boolean')throw new Error('Advanced state not reported');
+    if(state.toStateSnapshot()[advanced.field]===value)return [id,value];
+    switch(id){
+      case 'thermostat_smart_eye':state.smartEye=value;break;
+      case 'thermostat_aux_heat':state.auxHeat=value;break;
+      case 'thermostat_independent_aux_heat':state.independentAuxHeat=value;break;
+      case 'thermostat_natural_wind':state.naturalWind=value;break;
+      case 'thermostat_comfort':state.comfortMode=value;break;
+      case 'thermostat_internal_dry':state.dryFunction=value;break;
+      case 'thermostat_power_saving':state.powerSaving=value;break;
+    }
+    const result=await new SetStateCommand(device,state).execute();
+    if(result.toStateSnapshot()[advanced.field]!==value)throw new Error('Advanced state not confirmed');
+    return [id,value];
+  }
   const property = PROPERTIES[id];
   if (property) {
     if (!support(caps,...property.features)) throw new Error('Property support not confirmed');
@@ -186,7 +238,7 @@ export async function writeExtended(device: Device, caps: DeviceCapabilities | n
   }
   if (!basicSupported(id,caps,settings)) throw new Error('Control support not confirmed');
   const field = BASIC[id].field;
-  const state = await new GetStateCommand(device).execute();
+  const state = await new GetStateCommand(device,stateProfile(settings)).execute();
   const before = state.toStateSnapshot()[field];
   if (typeof before !== 'boolean') throw new Error('Current state is not reported');
   if (before === value) return [id,before];
@@ -206,7 +258,7 @@ export async function writeExtended(device: Device, caps: DeviceCapabilities | n
 }
 
 export async function resetFilter(device: Device, caps: DeviceCapabilities | null, settings: Settings): Promise<Reading> {
-  if (settings.midea_filter_reset !== true || !support(caps,'filterReminder','filterCleanReminder'))
+  if (stateProfile(settings)!=='standard' || settings.midea_filter_reset !== true || !support(caps,'filterReminder','filterCleanReminder'))
     throw new Error('Filter reset requires confirmed support and explicit standard-profile opt-in');
   const state = await new GetStateCommand(device,'standard').execute();
   if (state.toStateSnapshot().filterAlert === false) return ['alarm_filter',false];
@@ -216,14 +268,15 @@ export async function resetFilter(device: Device, caps: DeviceCapabilities | nul
   return ['alarm_filter',false];
 }
 
-export async function sendFollowMeTemperature(device: Device, caps: DeviceCapabilities | null, temperature: number): Promise<void> {
+export async function sendFollowMeTemperature(device: Device, caps: DeviceCapabilities | null, temperature: number, settings: Settings = {}): Promise<void> {
   if (!support(caps,'followMe')) throw new Error('Follow Me support not confirmed');
   if (typeof temperature !== 'number' || !Number.isFinite(temperature) || temperature < -25 || temperature > 102)
     throw new Error('Invalid external temperature');
-  const state = await new GetStateCommand(device).execute();
+  const state = await new GetStateCommand(device,stateProfile(settings)).execute();
   if (state.toStateSnapshot().followMe !== true) throw new Error('Follow Me must be active');
   await new SetFollowMeTemperatureCommand(device,temperature).execute();
 }
+export const PROFILE_OBSERVED_CONTROLS = Object.keys(PROFILE_CONTROLS).filter(id=>!PROFILE_CONTROLS[id].features.length);
 export function extendedOptions(id: string,caps: DeviceCapabilities | null): Record<string,unknown> | undefined {
   if (id !== 'thermostat_power_limit') return undefined;
   const values = support(caps,'rateSelect5Level') ? [1,20,40,60,80,100] : [50,75,100];
