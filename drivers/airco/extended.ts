@@ -132,7 +132,8 @@ export function extendedTasks(device: Device, caps: DeviceCapabilities | null, s
     for (const [field,id] of Object.entries(mapping)) {
       const value = result.values[field];
       if (typeof value === 'boolean' && field === 'waterPumpRunning' && (value || previouslyConfirmed.includes(id))) values.push([id,value]);
-      else if (typeof value === 'number' && Number.isFinite(value) && (value >= 0 || field.endsWith('Temperature')) && !(group === 3 && caps?.getSupport('outdoorFanSpeedSensor') === 'supported')) values.push([id,value]);
+      else if (typeof value === 'number' && Number.isFinite(value) && (value >= 0 || field.endsWith('Temperature')) && !(group === 3 && (caps?.getSupport('outdoorFanSpeedSensor') === 'supported' ||
+          !mayRead('outdoorFanSpeedSensor','measure_fan_speed_outdoor',value > 0)))) values.push([id,value]);
     }
     return values;
   }});

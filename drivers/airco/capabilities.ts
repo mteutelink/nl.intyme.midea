@@ -22,6 +22,14 @@ export function supportedHomeyCapabilities(caps: DeviceCapabilities): string[] {
 const MODE_FEATURES: Record<string, BooleanCapability> = {
   auto: 'autoMode', cool: 'coolMode', dry: 'dryMode', heat: 'heatMode',
 };
+const FAN_FEATURES: Record<string,BooleanCapability> = {
+  silent:'fanSilent', low:'fanLow', medium:'fanMedium', high:'fanHigh', auto:'fanAuto',
+};
+const FAN_TITLES: Record<string,{en:string;nl:string}> = {
+  silent:{en:'Silent (20%)',nl:'Stil (20%)'}, low:{en:'Low (40%)',nl:'Laag (40%)'},
+  medium:{en:'Medium (60%)',nl:'Gemiddeld (60%)'}, high:{en:'High (80%)',nl:'Hoog (80%)'},
+  full:{en:'Full (100%)',nl:'Volledig (100%)'}, auto:{en:'Auto',nl:'Automatisch'},
+};
 const MODE_NAMES: Record<number, 'Auto' | 'Cool' | 'Heat'> = {
   1: 'Auto', 2: 'Cool', 4: 'Heat',
 };
@@ -46,7 +54,14 @@ export function capabilityOptions(caps: DeviceCapabilities, existing = false): R
   if (vertical === 'supported' || (existing && vertical === 'unknown')) swing.push('vertical');
   if (horizontal === 'supported' || (existing && horizontal === 'unknown')) swing.push('horizontal');
   if (swing.includes('vertical') && swing.includes('horizontal')) swing.push('both');
+  const knownFan = Object.values(FAN_FEATURES).some(name=>caps.getSupport(name)!=='unknown');
+  const fan = Object.keys(FAN_TITLES).filter(id=>{
+    if (id==='full') return caps.getSupport('fanCustom')==='supported' || existing || !knownFan;
+    const status=caps.getSupport(FAN_FEATURES[id]);
+    return status==='supported' || (status==='unknown' && (existing || !knownFan));
+  });
   return {
+    ...(fan.length ? {thermostat_fan_speed:{values:fan.map(id=>({id,title:FAN_TITLES[id]}))}} : {}),
     thermostat_mode: { values: modes.map(id => ({ id, title: TITLES[id] })) },
     thermostat_swing_mode: { values: swing.map(id => ({ id, title: TITLES[id] })) },
     target_temperature: temperatureOptions(caps),
@@ -96,6 +111,10 @@ export function assertSupported(caps: DeviceCapabilities, id: string, value: unk
   if (id === 'thermostat_boost' && value === true) {
     const name = mode === 2 ? 'turboCool' : mode === 4 ? 'turboHeat' : undefined;
     if (name && caps.getSupport(name) === 'unsupported') throw new Error('Turbo is unsupported in this mode');
+  }
+  if (id === 'thermostat_fan_speed') {
+    const feature=FAN_FEATURES[String(value)];
+    if (feature && caps.getSupport(feature)==='unsupported') throw new Error('Unsupported fan speed: '+String(value));
   }
   if (id === 'thermostat_swing_mode') {
     if ((value === 'vertical' || value === 'both') && caps.getSupport('updownFan') === 'unsupported') {

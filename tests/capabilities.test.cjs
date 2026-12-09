@@ -160,3 +160,11 @@ test('optional controls never optimistically write missing Homey capabilities', 
     assert.equal(reported, written);
   }
 });
+
+test('fan presets reflect advertised support and reject explicitly unsupported writes',()=>{
+  const c=caps({fanSpeedControl:true,fanSilent:false,fanLow:true,fanMedium:false,fanHigh:true,fanAuto:true,fanCustom:false});
+  assert.deepEqual(capabilityOptions(c).thermostat_fan_speed.values.map(v=>v.id),['low','high','auto']);
+  assert.throws(()=>assertSupported(c,'thermostat_fan_speed','silent'),/Unsupported fan speed/);
+  assert.doesNotThrow(()=>assertSupported(c,'thermostat_fan_speed','high'));
+  assert(capabilityOptions(c,true).thermostat_fan_speed.values.some(v=>v.id==='full'));
+});
