@@ -433,71 +433,59 @@ function control(d, compact = false) {
     head.append(button);
   }
   wrap.append(head);
-  if (!compact) {
-    const left = append(
-      el('div', 'stack'),
-      el('small', '', tr('inside')),
-      el('div', 'large', fmt(inside)),
-      el('small', power?.value === true && d.available ? 'mode-' + mode?.value : 'sub', state),
-    );
-    wrap.append(append(el('div', 'hero'), unitImage(d), left));
-    if (d.available && Number.isFinite(inside?.value) && Number.isFinite(target?.value) && Number.isFinite(target.min) && Number.isFinite(target.max) && target.max > target.min) {
-      const min=target.min, max=target.max;
-      const gauge=instrument(tr('inside')+' '+fmt(inside)+'; '+tr('target')+' '+fmt(target),240,134);
-      const point=v=>{const a=Math.PI+(Math.max(min,Math.min(max,v))-min)/(max-min)*Math.PI;return [120+85*Math.cos(a),100+85*Math.sin(a)]};
-      draw(gauge,'path',{d:'M35 100 A85 85 0 0 1 205 100',fill:'none',stroke:'var(--line)','stroke-width':10,'stroke-linecap':'round'});
-      for(let i=0;i<=10;i++){const a=Math.PI+i*Math.PI/10;draw(gauge,'line',{x1:120+72*Math.cos(a),y1:100+72*Math.sin(a),x2:120+65*Math.cos(a),y2:100+65*Math.sin(a),stroke:'var(--muted)','stroke-width':1});}
-      const [ix,iy]=point(inside.value),[tx,ty]=point(target.value);
-      draw(gauge,'circle',{cx:ix,cy:iy,r:6,fill:'var(--ink)'});
-      draw(gauge,'circle',{cx:tx,cy:ty,r:7,fill:'none',stroke:'var(--heat)','stroke-width':3});
-      instrumentText(gauge,120,77,fmt(inside),24);
-      instrumentText(gauge,120,96,tr('target')+' '+fmt(target),12,'var(--heat)');
-      instrumentText(gauge,35,120,number(min,target.unit,1),10,'var(--muted)');
-      instrumentText(gauge,205,120,number(max,target.unit,1),10,'var(--muted)');
-      wrap.append(gauge);
-    }
+  const readings=el('div','row compact-readings');
+  const outside=cap(d,'measure_temperature.outside');
+  if(!compact && known(outside)) readings.append(append(el('div','stack side-reading'),el('small','',outside.label),el('strong','value',fmt(outside))));
+  const middle=el('div','stack grow');
+  if(!compact && d.available && Number.isFinite(inside?.value) && Number.isFinite(target?.value) && Number.isFinite(target.min) && Number.isFinite(target.max) && target.max>target.min){
+    const gauge=instrument(tr('inside')+' '+fmt(inside)+'; '+tr('target')+' '+fmt(target),180,104);
+    const point=v=>{const a=Math.PI+(Math.max(target.min,Math.min(target.max,v))-target.min)/(target.max-target.min)*Math.PI;return [90+65*Math.cos(a),77+65*Math.sin(a)]};
+    draw(gauge,'path',{d:'M25 77 A65 65 0 0 1 155 77',fill:'none',stroke:'var(--line)','stroke-width':7,'stroke-linecap':'round'});
+    const [ix,iy]=point(inside.value),[tx,ty]=point(target.value);
+    const accent=power?.value===true?({heat:'#f3a14c',cool:'#498ff2',dry:'#36a9a2'})[mode?.value]||'var(--muted)':'var(--muted)';
+    draw(gauge,'circle',{cx:ix,cy:iy,r:4,fill:'var(--ink)'});
+    draw(gauge,'circle',{cx:tx,cy:ty,r:5,fill:'var(--panel)',stroke:accent,'stroke-width':2});
+    instrumentText(gauge,90,55,fmt(inside),23);
+    instrumentText(gauge,90,70,tr('inside'),10,'var(--muted)');
+    instrumentText(gauge,90,91,fmt(target),15,accent);
+    instrumentText(gauge,90,102,tr('target'),9,'var(--muted)');
+    middle.append(gauge);
+    const step=Number.isFinite(target.step)&&target.step>0?target.step:1;
+    const change=delta=>Math.round((target.value+delta)*1000)/1000;
+    const minus=btn('−',()=>command(d,target,change(-step)),!target.writable||change(-step)<target.min);
+    const plus=btn('+',()=>command(d,target,change(step)),!target.writable||change(step)>target.max);
+    minus.setAttribute('aria-label',tr('target')+' −');plus.setAttribute('aria-label',tr('target')+' +');
+    middle.append(append(el('div','row gauge-controls'),minus,plus));
   } else {
-    wrap.append(
-      append(
-        el('div', 'row spread'),
-        el('span', 'value', fmt(inside)),
-        el('small', power?.value === true && d.available ? 'mode-' + mode?.value : 'sub', state),
-      ),
-    );
+    middle.append(el('strong','large',fmt(inside)));
+    if(target)middle.append(append(el('div','row spread'),el('small','',tr('target')),adjustment(d,target)));
   }
-  const powerRow = el('div', 'row spread');
-  if (target)
-    powerRow.append(
-      append(
-        el('div', 'stack grow'),
-        el('small', '', tr('target')),
-        adjustment(d, target),
-      ),
-    );
-
-  if (powerRow.children.length) wrap.append(powerRow);
-  if (compact) {
-    const watts = cap(d, 'measure_power');
-    if (known(watts) && d.available) wrap.append(append(el('div', 'row spread'), el('small', '', watts.label), el('span', 'value', fmt(watts))));
-  }
+  readings.append(middle);
+  readings.append(el('small','mode-'+(power?.value===true&&d.available?mode?.value:'off'),state));
+  wrap.append(readings);
+  const watts=cap(d,'measure_power');
+  if(known(watts)&&d.available)wrap.append(append(el('div','row spread'),el('small','',watts.label),el('span','value',fmt(watts))));
   const ctr = el('div', 'controls');
   for (const id of compact
     ? ['thermostat_mode']
-    : ['thermostat_mode', 'thermostat_fan_speed', 'thermostat_swing_mode']) {
+    : ['thermostat_mode', ...(cap(d,'thermostat_fan_speed_percentage')?.writable ? [] : ['thermostat_fan_speed']), 'thermostat_swing_mode']) {
     const c = cap(d, id);
     if (c && id === 'thermostat_mode' && c.choices?.length && d.available) {
       const modes = el('div', 'mode-buttons');
       for (const choice of c.choices) {
-        const b = btn(choice.label, () => command(d, c, choice.id), !d.available || !c.writable, c.value === choice.id);
+        const icons={auto:'↻',heat:'☀',cool:'❄',dry:'◈',fan:'✣',fan_only:'✣',off:'⏻'};
+        if(choice.id==='off' && power?.writable)continue;
+        const b = btn(icons[choice.id]||choice.label, () => command(d, c, choice.id), !d.available || !c.writable, c.value === choice.id);
+        b.title=choice.label;b.setAttribute('aria-label',choice.label);
         b.style.setProperty('--mode-color', ({heat: '#f3a14c', cool: '#83baff', dry: '#70d4cb', fan: '#aab6c6', fan_only: '#aab6c6'})[choice.id] || '#a5bfe5');
         modes.append(b);
       }
-      ctr.append(el('small', '', c.label), modes);
+      ctr.append(modes);
     } else if (c) ctr.append(selector(d, c));
   }
   if (!compact) {
     const percentage = cap(d, 'thermostat_fan_speed_percentage');
-    if (percentage) {
+    if (percentage?.writable) {
       ctr.append(
         append(
           el('label'),
@@ -510,12 +498,11 @@ function control(d, compact = false) {
   if (ctr.children.length) wrap.append(ctr);
   if (!compact) {
     const extras = tiles(d, [
-      'measure_temperature.outside',
       'measure_humidity',
-      'measure_power',
     ]);
     if (extras) wrap.append(extras);
-    wrap.append(comfortControls(d, false));
+    const comfort=comfortControls(d,false);
+    if(comfort.className==='controls')wrap.append(comfort);
   }
   return wrap;
 }

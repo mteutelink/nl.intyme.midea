@@ -374,3 +374,13 @@ summary { min-height: 25px; }
   .hero { grid-template-columns: 1fr; }
   .hero .unit { max-width: 130px; }
 }
+
+.compact-readings { align-items:center; }
+.compact-readings > .grow { min-width:0; }
+.compact-readings .instrument { max-width:200px; }
+.side-reading { max-width:72px; }
+.side-reading small { overflow-wrap:anywhere; }
+.gauge-controls { justify-content:center; gap:24px; }
+.mode-buttons { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; }
+.mode-buttons button { min-width:38px; min-height:38px; font-size:18px; padding:4px 7px; background:transparent; }
+.mode-buttons button[aria-pressed='true'] { background:var(--panel); color:var(--mode-color,var(--blue)); border-color:currentColor; }

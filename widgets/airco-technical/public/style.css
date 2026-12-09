@@ -378,3 +378,13 @@ summary { min-height: 25px; }
   .hero { grid-template-columns: 1fr; }
   .hero .unit { max-width: 130px; }
 }
+
+.unit-monitor { max-width: 420px; }
+.compressor-row > .instrument { width: 43%; max-width: 140px; flex-shrink: 0; }
+.compressor-row .value { font-size: 12px; }
+.fan-motion { transform-box: fill-box; transform-origin: center; animation: fan-spin var(--fan-period,2s) linear infinite; }
+.flow-motion { animation: flow-shift 1.4s linear infinite; }
+.pipe-motion { animation: flow-shift 2s linear infinite; }
+@keyframes fan-spin { to { transform: rotate(360deg); } }
+@keyframes flow-shift { to { stroke-dashoffset: -22; } }
+@media (prefers-reduced-motion: reduce) { .fan-motion,.flow-motion,.pipe-motion { animation: none; } }
