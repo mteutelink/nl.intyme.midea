@@ -4,6 +4,29 @@ const HOUR = 3600000;
 const CHECKPOINT = 60000;
 type RecordV1 = {version: 1; cleanedAt: number; usedMs: number};
 type Sample = {at: number; active: boolean};
+type FilterView = {
+  interval: number;
+  source: 'local_power_estimate';
+} & (
+  | {
+      initialized: false;
+      status: 'uninitialized';
+      usedHours: null;
+      remainingHours: null;
+      percent: null;
+      due: null;
+      cleanedAt: null;
+    }
+  | {
+      initialized: true;
+      status: 'ok' | 'soon' | 'due';
+      usedHours: number;
+      remainingHours: number;
+      percent: number;
+      due: boolean;
+      cleanedAt: string;
+    }
+);
 export function filterInterval(value: unknown): number {
   return typeof value === 'number' &&
     Number.isInteger(value) &&
@@ -28,6 +51,7 @@ export function readFilterRecord(raw: unknown): RecordV1 | undefined {
     r?.version !== 1 ||
     !Number.isSafeInteger(r.cleanedAt) ||
     r.cleanedAt <= 0 ||
+    r.cleanedAt > 8640000000000000 ||
     !Number.isSafeInteger(r.usedMs) ||
     r.usedMs < 0
   )
@@ -35,11 +59,11 @@ export function readFilterRecord(raw: unknown): RecordV1 | undefined {
   return {version: 1, cleanedAt: r.cleanedAt, usedMs: r.usedMs};
 }
 export function cleanFilterRecord(now: number): RecordV1 {
-  if (!Number.isSafeInteger(now) || now <= 0)
+  if (!Number.isSafeInteger(now) || now <= 0 || now > 8640000000000000)
     throw new Error('Invalid cleaning time');
   return {version: 1, cleanedAt: now, usedMs: 0};
 }
-export function filterView(raw: unknown, configured: unknown) {
+export function filterView(raw: unknown, configured: unknown): FilterView {
   const interval = filterInterval(configured);
   const record = readFilterRecord(raw);
   if (!record)

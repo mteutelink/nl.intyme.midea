@@ -75,6 +75,8 @@ const dictionary = {
     'Reinig het filter en bevestig de reiniging om de lokale schatting te starten.',
   ],
   filterSoon: ['Clean filter soon', 'Filter binnenkort reinigen'],
+  filterLocalOK: ['Local cleaning not due', 'Lokale reiniging nog niet nodig'],
+  filterSaveInterval: ['Save interval', 'Interval opslaan'],
   filterEstimate: [
     'Estimate based on observed powered-on time; not the Midea cloud counter.',
     'Schatting op basis van waargenomen inschakeltijd; niet de Midea-cloudteller.',
@@ -620,7 +622,7 @@ function localFilterPanel(d) {
       el(
         'div',
         'status' + (due || soon ? ' warn' : ''),
-        tr(due ? 'filter' : soon ? 'filterSoon' : 'filterOK'),
+        tr(due ? 'filter' : soon ? 'filterSoon' : 'filterLocalOK'),
       ),
     );
     const track = el('div', 'progress');
@@ -672,7 +674,7 @@ function localFilterPanel(d) {
     append(
       el('div', 'row spread'),
       interval,
-      btn(tr('save'), () =>
+      btn(tr('filterSaveInterval'), () =>
         runAction('/filter-interval', {
           id: d.id,
           hours: Number(interval.value),

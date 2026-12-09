@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   format-baseline:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/capability-release-readiness' && github.event.head_commit.message == 'Configure Google-style formatting and apply baseline'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/feature/capability-release-readiness' || github.ref == 'refs/heads/feature/smart-filter-management') && github.event.head_commit.message == 'Configure Google-style formatting and apply baseline'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -40,10 +40,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "style: format source code using Google-style Prettier"
-          git push origin HEAD:refs/heads/feature/capability-release-readiness
+          git push origin "HEAD:$GITHUB_REF"
 
   check-format:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/feature/capability-release-readiness' || github.event.head_commit.message != 'Configure Google-style formatting and apply baseline'
+    if: github.event_name != 'push' || (github.ref != 'refs/heads/feature/capability-release-readiness' && github.ref != 'refs/heads/feature/smart-filter-management') || github.event.head_commit.message != 'Configure Google-style formatting and apply baseline'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
