@@ -21,6 +21,11 @@ test('all six widget manifests and scoped API handlers are present',()=>{
   const api=require(path.join(dir,'api.js'));
   assert.deepEqual(Object.keys(api).sort(),Object.keys(widget.api).sort());
   assert(fs.existsSync(path.join(dir,'public','index.html')));
+  for(const theme of ['light','dark']){
+    const png=fs.readFileSync(path.join(dir,'preview-'+theme+'.png'));
+    assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+    assert(png.readUInt32BE(16)>=300 && png.readUInt32BE(20)>=160);
+  }
  }
 });
 test('single widget needs explicit selection when multiple aircos exist',()=>{
@@ -62,4 +67,11 @@ test('daily energy uses real meter deltas, handles resets and timezone rollover'
  assert.equal(dayReading(s,Date.parse('2026-12-09T23:01:00Z'),zone),null);
  s=sampleEnergy(s,200,t+240000,zone,'binary');assert.equal(s.delta,0);
  assert.equal(sampleEnergy(s,NaN,t,zone,'binary'),null);
+});
+
+test('unchanged daily meter reports zero after two observations',()=>{
+ const t=Date.parse('2026-12-09T08:00:00Z'),zone='Europe/Amsterdam';
+ const first=sampleEnergy(null,100,t,zone,'bcd');
+ const second=sampleEnergy(first,100,t+60000,zone,'bcd');
+ assert.equal(dayReading(second,t+60000,zone).kwh,0);
 });
