@@ -381,9 +381,19 @@ function comfortControls(d, all) {
         ].includes(c.id),
       );
   const group = el('div', 'controls'),
-    buttons = el('div', 'toggles');
+    buttons = el('div', 'toggles comfort-grid');
   for (const c of chosen) {
-    if (c.type === 'boolean') buttons.append(toggle(d, c));
+    if (c.type === 'boolean') {
+      const b = toggle(d, c);
+      b.disabled = b.disabled || !d.available;
+      const symbols = {thermostat_eco:'♧', thermostat_ieco:'♧', thermostat_boost:'↟', thermostat_sleep:'☾', thermostat_silent:'♪', thermostat_display:'▣'};
+      const symbol = symbols[c.id];
+      if (symbol) {
+        b.replaceChildren(el('span', 'comfort-symbol', symbol), el('span', '', c.label));
+        b.firstChild.setAttribute('aria-hidden', 'true');
+      }
+      buttons.append(b);
+    }
     else if (c.type === 'enum') group.append(selector(d, c));
     else if (c.type === 'number')
       group.append(
@@ -391,6 +401,11 @@ function comfortControls(d, all) {
       );
   }
   if (buttons.children.length) group.prepend(buttons);
+  if (all) {
+    const swing = cap(d, 'thermostat_swing_mode');
+    if (swing?.writable && swing.type === 'enum') group.append(selector(d, swing));
+  }
+  if (!d.available) for (const input of group.querySelectorAll('button, select, input')) input.disabled = true;
   return group.children.length ? group : el('div', 'sub', tr('noFeature'));
 }
 function control(d, compact = false) {

@@ -614,7 +614,7 @@ function localFilterPanel(d) {
   const view = d.localFilter;
   if (!view) return null;
   const panel = append(
-    el('div', 'stack'),
+    el('div', 'stack filter-panel'),
     el('strong', '', tr('localFilter')),
     el('small', 'sub', tr('filterEstimate')),
   );
@@ -636,7 +636,10 @@ function localFilterPanel(d) {
     track.style.overflow = 'hidden';
     fill.style.height = '100%';
     fill.style.width = Math.max(0, Math.min(100, view.percent)) + '%';
-    fill.style.background = due ? '#d97706' : '#16a34a';
+    fill.style.background = due || soon ? '#d97706' : 'var(--green)';
+    track.setAttribute('role', 'progressbar');
+    track.setAttribute('aria-label', tr('filterRemaining'));
+    if (Number.isFinite(view.percent)) track.setAttribute('aria-valuenow', String(Math.max(0, Math.min(100, view.percent))));
     track.append(fill);
     panel.append(
       append(

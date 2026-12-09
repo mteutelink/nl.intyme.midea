@@ -331,6 +331,15 @@
       @media (prefers-reduced-motion: reduce) {
         button, select { transition: none; }
       }
+      /* 2.1 detailed dashboards */
+      .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+      .energy-distribution, .filter-panel { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--panel); gap: 8px; }
+      .meter-track { height: 7px; background: var(--line); border-radius: 8px; overflow: hidden; }
+      .meter-fill { height: 100%; background: var(--blue); border-radius: 8px; }
+      .comfort-grid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 60px; }
+      .comfort-grid button[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: #fff; }
+      .comfort-symbol { font-size: 21px; line-height: 1; }
+      .filter-panel input { width: 90px; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: transparent; }
     </style>
   </head>
   <body class="homey-widget">
@@ -899,35 +908,23 @@
         return box;
       }
       function technical(d) {
-        const ids = [
-          'measure_compressor_frequency',
-          'measure_compressor_target_frequency',
-          'measure_current',
-          'measure_voltage',
-          'measure_fan_speed_indoor',
-          'measure_fan_target_speed',
-          'measure_fan_speed_outdoor',
-          'measure_coil_temperature_indoor',
-          'measure_coil_temperature_outdoor',
-          'measure_discharge_temperature',
-          'measure_outdoor_unit_power',
-          'measure_bb_compressor_frequency',
-          'measure_bb_indoor_temperature',
-          'measure_bb_outdoor_temperature',
-          'measure_bb_humidity',
-          'measure_diagnostic_vertical_angle',
-          'measure_diagnostic_horizontal_angle',
-          'midea_water_pump_running',
-          'midea_breeze_control_raw',
-          'midea_airflow_direction_raw',
-          'midea_cascade_raw',
+        const box = append(el('div', 'stack'), heading(d));
+        const nl = data.language === 'nl';
+        const groups = [
+          [nl ? 'Compressor & elektriciteit' : 'Compressor & electricity', ['measure_compressor_frequency','measure_compressor_target_frequency','measure_current','measure_voltage','measure_outdoor_unit_power']],
+          [nl ? 'Ventilatoren' : 'Fans', ['measure_fan_speed_indoor','measure_fan_target_speed','measure_fan_speed_outdoor']],
+          [nl ? 'Temperaturen' : 'Temperatures', ['measure_coil_temperature_indoor','measure_coil_temperature_outdoor','measure_discharge_temperature']],
+          ['BB', ['measure_bb_compressor_frequency','measure_bb_indoor_temperature','measure_bb_outdoor_temperature','measure_bb_humidity']],
+          [nl ? 'Overige diagnose' : 'Other diagnostics', ['measure_diagnostic_vertical_angle','measure_diagnostic_horizontal_angle','midea_water_pump_running','midea_breeze_control_raw','midea_airflow_direction_raw','midea_cascade_raw']]
         ];
-        return append(
-          el('div', 'stack'),
-          heading(d),
-          tiles(d, ids) || el('p', 'sub', tr('noFeature')),
-        );
+        for (const [label, ids] of groups) {
+          const grid = tiles(d, ids);
+          if (grid) box.append(el('div', 'section', label), grid);
+        }
+        if (box.children.length === 1) box.append(el('p', 'sub', tr('noFeature')));
+        return box;
       }
+
       function maintenance(d) {
         const box = append(el('div', 'stack'), heading(d));
         const filter = cap(d, 'alarm_filter');

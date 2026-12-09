@@ -493,7 +493,7 @@ function trend(key, value) {
 }
 function energy() {
   const ds = data.devices,
-    reporting = ds.filter(d => d.available && known(cap(d, 'measure_power'))),
+    reporting = ds.filter(d => d.available && Number.isFinite(cap(d, 'measure_power')?.value) && cap(d, 'measure_power').value >= 0),
     sum = reporting.length
       ? reporting.reduce((s, d) => s + cap(d, 'measure_power').value, 0)
       : null;
@@ -506,6 +506,25 @@ function energy() {
       el('small', '', reporting.length + '/' + ds.length),
     ),
   );
+  const measured = ds.filter(d => Number.isFinite(d.today?.kwh) && d.today.kwh >= 0);
+  const daily = measured.length ? measured.reduce((s,d) => s + d.today.kwh, 0) : null;
+  const summary = el('div', 'summary-grid');
+  summary.append(append(el('div', 'tile'), el('small', '', tr('today')), el('span', 'value', number(daily, 'kWh')), el('small', '', measured.length + '/' + ds.length)));
+  if (daily !== null && settings.cost_enabled === true && Number.isFinite(settings.tariff) && settings.tariff >= 0)
+    summary.append(append(el('div', 'tile'), el('small', '', tr('cost')), el('span', 'value', number(daily * settings.tariff, '€'))));
+  box.append(summary);
+  if (measured.length) box.append(el('small', 'sub', tr('partial')));
+  if (sum > 0) {
+    const distribution = el('div', 'stack energy-distribution');
+    distribution.append(el('strong', '', data.language === 'nl' ? 'Verdeling actueel vermogen' : 'Current power distribution'));
+    for (const d of reporting) {
+      const percent = cap(d, 'measure_power').value / sum * 100;
+      const fill = el('div', 'meter-fill');
+      fill.style.width = percent + '%';
+      distribution.append(append(el('div', 'row spread'), el('small', 'grow', d.name), el('span', 'value', number(percent, '%', 0))), append(el('div', 'meter-track'), fill));
+    }
+    box.append(distribution);
+  }
   const chart = trend('combined:' + ds.map(d => d.id).join(','), sum);
   if (chart) box.append(chart, el('small', '', tr('live')));
   for (const d of ds) {

@@ -331,6 +331,15 @@
       @media (prefers-reduced-motion: reduce) {
         button, select { transition: none; }
       }
+      /* 2.1 detailed dashboards */
+      .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+      .energy-distribution, .filter-panel { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--panel); gap: 8px; }
+      .meter-track { height: 7px; background: var(--line); border-radius: 8px; overflow: hidden; }
+      .meter-fill { height: 100%; background: var(--blue); border-radius: 8px; }
+      .comfort-grid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 60px; }
+      .comfort-grid button[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: #fff; }
+      .comfort-symbol { font-size: 21px; line-height: 1; }
+      .filter-panel input { width: 90px; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: transparent; }
     </style>
   </head>
   <body class="homey-widget">
@@ -835,7 +844,7 @@
       }
       function energy() {
         const ds = data.devices,
-          reporting = ds.filter(d => d.available && known(cap(d, 'measure_power'))),
+          reporting = ds.filter(d => d.available && Number.isFinite(cap(d, 'measure_power')?.value) && cap(d, 'measure_power').value >= 0),
           sum = reporting.length
             ? reporting.reduce((s, d) => s + cap(d, 'measure_power').value, 0)
             : null;
@@ -848,6 +857,25 @@
             el('small', '', reporting.length + '/' + ds.length),
           ),
         );
+        const measured = ds.filter(d => Number.isFinite(d.today?.kwh) && d.today.kwh >= 0);
+        const daily = measured.length ? measured.reduce((s,d) => s + d.today.kwh, 0) : null;
+        const summary = el('div', 'summary-grid');
+        summary.append(append(el('div', 'tile'), el('small', '', tr('today')), el('span', 'value', number(daily, 'kWh')), el('small', '', measured.length + '/' + ds.length)));
+        if (daily !== null && settings.cost_enabled === true && Number.isFinite(settings.tariff) && settings.tariff >= 0)
+          summary.append(append(el('div', 'tile'), el('small', '', tr('cost')), el('span', 'value', number(daily * settings.tariff, '€'))));
+        box.append(summary);
+        if (measured.length) box.append(el('small', 'sub', tr('partial')));
+        if (sum > 0) {
+          const distribution = el('div', 'stack energy-distribution');
+          distribution.append(el('strong', '', data.language === 'nl' ? 'Verdeling actueel vermogen' : 'Current power distribution'));
+          for (const d of reporting) {
+            const percent = cap(d, 'measure_power').value / sum * 100;
+            const fill = el('div', 'meter-fill');
+            fill.style.width = percent + '%';
+            distribution.append(append(el('div', 'row spread'), el('small', 'grow', d.name), el('span', 'value', number(percent, '%', 0))), append(el('div', 'meter-track'), fill));
+          }
+          box.append(distribution);
+        }
         const chart = trend('combined:' + ds.map(d => d.id).join(','), sum);
         if (chart) box.append(chart, el('small', '', tr('live')));
         for (const d of ds) {

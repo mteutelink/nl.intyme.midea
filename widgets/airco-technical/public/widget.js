@@ -557,35 +557,23 @@ function energy() {
   return box;
 }
 function technical(d) {
-  const ids = [
-    'measure_compressor_frequency',
-    'measure_compressor_target_frequency',
-    'measure_current',
-    'measure_voltage',
-    'measure_fan_speed_indoor',
-    'measure_fan_target_speed',
-    'measure_fan_speed_outdoor',
-    'measure_coil_temperature_indoor',
-    'measure_coil_temperature_outdoor',
-    'measure_discharge_temperature',
-    'measure_outdoor_unit_power',
-    'measure_bb_compressor_frequency',
-    'measure_bb_indoor_temperature',
-    'measure_bb_outdoor_temperature',
-    'measure_bb_humidity',
-    'measure_diagnostic_vertical_angle',
-    'measure_diagnostic_horizontal_angle',
-    'midea_water_pump_running',
-    'midea_breeze_control_raw',
-    'midea_airflow_direction_raw',
-    'midea_cascade_raw',
+  const box = append(el('div', 'stack'), heading(d));
+  const nl = data.language === 'nl';
+  const groups = [
+    [nl ? 'Compressor & elektriciteit' : 'Compressor & electricity', ['measure_compressor_frequency','measure_compressor_target_frequency','measure_current','measure_voltage','measure_outdoor_unit_power']],
+    [nl ? 'Ventilatoren' : 'Fans', ['measure_fan_speed_indoor','measure_fan_target_speed','measure_fan_speed_outdoor']],
+    [nl ? 'Temperaturen' : 'Temperatures', ['measure_coil_temperature_indoor','measure_coil_temperature_outdoor','measure_discharge_temperature']],
+    ['BB', ['measure_bb_compressor_frequency','measure_bb_indoor_temperature','measure_bb_outdoor_temperature','measure_bb_humidity']],
+    [nl ? 'Overige diagnose' : 'Other diagnostics', ['measure_diagnostic_vertical_angle','measure_diagnostic_horizontal_angle','midea_water_pump_running','midea_breeze_control_raw','midea_airflow_direction_raw','midea_cascade_raw']]
   ];
-  return append(
-    el('div', 'stack'),
-    heading(d),
-    tiles(d, ids) || el('p', 'sub', tr('noFeature')),
-  );
+  for (const [label, ids] of groups) {
+    const grid = tiles(d, ids);
+    if (grid) box.append(el('div', 'section', label), grid);
+  }
+  if (box.children.length === 1) box.append(el('p', 'sub', tr('noFeature')));
+  return box;
 }
+
 function maintenance(d) {
   const box = append(el('div', 'stack'), heading(d));
   const filter = cap(d, 'alarm_filter');

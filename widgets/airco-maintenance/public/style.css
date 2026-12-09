@@ -324,3 +324,12 @@ button[aria-pressed='true'] { background: var(--accent); border-color: var(--acc
 @media (prefers-reduced-motion: reduce) {
   button, select { transition: none; }
 }
+/* 2.1 detailed dashboards */
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.energy-distribution, .filter-panel { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--panel); gap: 8px; }
+.meter-track { height: 7px; background: var(--line); border-radius: 8px; overflow: hidden; }
+.meter-fill { height: 100%; background: var(--blue); border-radius: 8px; }
+.comfort-grid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 60px; }
+.comfort-grid button[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: #fff; }
+.comfort-symbol { font-size: 21px; line-height: 1; }
+.filter-panel input { width: 90px; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: transparent; }
