@@ -36,6 +36,7 @@ function fixture(id = 42, failure) {
   vm.runInNewContext(compiled, {
     module: mod, exports: mod.exports,
     require: name => name === 'homey' ? { default: { Device: HomeyDevice } }
+      : name === '../../lib/widget-energy' ? require('../.homeybuild/lib/widget-energy')
       : name === './flow-comparisons' ? require('../.homeybuild/drivers/airco/flow-comparisons')
       : name === './feature-manager' ? require('../.homeybuild/drivers/airco/feature-manager') : library,
   });

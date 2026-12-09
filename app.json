@@ -6,7 +6,7 @@
     "url": "https://github.com/mteutelink/nl.intyme.midea/issues"
   },
   "homeyCommunityTopicId": 121036,
-  "compatibility": ">=12.2.0",
+  "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
     "local"
@@ -9762,6 +9762,224 @@
         "nl": "Hz"
       },
       "decimals": 1
+    }
+  },
+  "widgets": {
+    "airco-control": {
+      "name": {
+        "en": "Air conditioner",
+        "nl": "Airco bedienen"
+      },
+      "settings": [
+        {
+          "id": "refresh_seconds",
+          "type": "number",
+          "title": {
+            "en": "Refresh interval (seconds)",
+            "nl": "Verversinterval (seconden)"
+          },
+          "value": 15,
+          "min": 5,
+          "max": 60
+        }
+      ],
+      "api": {
+        "snapshot": {
+          "method": "POST",
+          "path": "/snapshot"
+        },
+        "selection": {
+          "method": "POST",
+          "path": "/selection"
+        },
+        "value": {
+          "method": "POST",
+          "path": "/value"
+        }
+      },
+      "id": "airco-control"
+    },
+    "airco-overview": {
+      "name": {
+        "en": "Air conditioner overview",
+        "nl": "Airco-overzicht"
+      },
+      "settings": [
+        {
+          "id": "refresh_seconds",
+          "type": "number",
+          "title": {
+            "en": "Refresh interval (seconds)",
+            "nl": "Verversinterval (seconden)"
+          },
+          "value": 15,
+          "min": 5,
+          "max": 60
+        }
+      ],
+      "api": {
+        "snapshot": {
+          "method": "POST",
+          "path": "/snapshot"
+        },
+        "selection": {
+          "method": "POST",
+          "path": "/selection"
+        },
+        "value": {
+          "method": "POST",
+          "path": "/value"
+        }
+      },
+      "id": "airco-overview"
+    },
+    "airco-energy": {
+      "name": {
+        "en": "Energy overview",
+        "nl": "Energieoverzicht"
+      },
+      "settings": [
+        {
+          "id": "refresh_seconds",
+          "type": "number",
+          "title": {
+            "en": "Refresh interval (seconds)",
+            "nl": "Verversinterval (seconden)"
+          },
+          "value": 15,
+          "min": 5,
+          "max": 60
+        },
+        {
+          "id": "cost_enabled",
+          "type": "checkbox",
+          "title": {
+            "en": "Show estimated cost",
+            "nl": "Geschatte kosten tonen"
+          },
+          "value": false
+        },
+        {
+          "id": "tariff",
+          "type": "number",
+          "title": {
+            "en": "Price per kWh (€)",
+            "nl": "Prijs per kWh (€)"
+          },
+          "value": 0,
+          "min": 0,
+          "max": 10
+        }
+      ],
+      "api": {
+        "snapshot": {
+          "method": "POST",
+          "path": "/snapshot"
+        },
+        "selection": {
+          "method": "POST",
+          "path": "/selection"
+        }
+      },
+      "id": "airco-energy"
+    },
+    "airco-comfort": {
+      "name": {
+        "en": "Comfort controls",
+        "nl": "Comfortbediening"
+      },
+      "settings": [
+        {
+          "id": "refresh_seconds",
+          "type": "number",
+          "title": {
+            "en": "Refresh interval (seconds)",
+            "nl": "Verversinterval (seconden)"
+          },
+          "value": 15,
+          "min": 5,
+          "max": 60
+        }
+      ],
+      "api": {
+        "snapshot": {
+          "method": "POST",
+          "path": "/snapshot"
+        },
+        "selection": {
+          "method": "POST",
+          "path": "/selection"
+        },
+        "value": {
+          "method": "POST",
+          "path": "/value"
+        }
+      },
+      "id": "airco-comfort"
+    },
+    "airco-technical": {
+      "name": {
+        "en": "Technical monitoring",
+        "nl": "Technische monitoring"
+      },
+      "settings": [
+        {
+          "id": "refresh_seconds",
+          "type": "number",
+          "title": {
+            "en": "Refresh interval (seconds)",
+            "nl": "Verversinterval (seconden)"
+          },
+          "value": 15,
+          "min": 5,
+          "max": 60
+        }
+      ],
+      "api": {
+        "snapshot": {
+          "method": "POST",
+          "path": "/snapshot"
+        },
+        "selection": {
+          "method": "POST",
+          "path": "/selection"
+        }
+      },
+      "id": "airco-technical"
+    },
+    "airco-maintenance": {
+      "name": {
+        "en": "Maintenance and diagnosis",
+        "nl": "Onderhoud en diagnose"
+      },
+      "settings": [
+        {
+          "id": "refresh_seconds",
+          "type": "number",
+          "title": {
+            "en": "Refresh interval (seconds)",
+            "nl": "Verversinterval (seconden)"
+          },
+          "value": 15,
+          "min": 5,
+          "max": 60
+        }
+      ],
+      "api": {
+        "snapshot": {
+          "method": "POST",
+          "path": "/snapshot"
+        },
+        "selection": {
+          "method": "POST",
+          "path": "/selection"
+        },
+        "rescan": {
+          "method": "POST",
+          "path": "/rescan"
+        }
+      },
+      "id": "airco-maintenance"
     }
   }
 }

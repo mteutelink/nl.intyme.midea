@@ -1,3 +1,4 @@
+import { sampleEnergy } from '../../lib/widget-energy';
 import { ComparisonTracker } from './flow-comparisons';
 import { FeatureManager } from './feature-manager';
 import { EXTENDED_WRITABLE, basicExtendedReadings, validReading, writeExtended, resetFilter, extendedOptions, sendFollowMeTemperature, stateProfile, PROFILE_OBSERVED_CONTROLS } from './extended';
@@ -54,6 +55,13 @@ export class MideaDevice extends Homey.Device {
     this._registerExtended(id);
     if (this.getCapabilityValue(id) !== value) await this.setCapabilityValue(id,value);
     await this._observeComparison(id,value);
+    if(id==='meter_power' && typeof value==='number') {
+      try {
+        const previous=this.getStoreValue('mideaWidgetDailyEnergy');
+        const next=sampleEnergy(previous,value,Date.now(),this.homey.clock.getTimezone(),String(this.getSettings().midea_energy_format??'auto'));
+        if(next && next!==previous)await this.setStoreValue('mideaWidgetDailyEnergy',next);
+      } catch(error) { this.log('Widget energy history unavailable',String(error)); }
+    }
   }
 
   private _featureSettings() {

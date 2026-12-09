@@ -5,7 +5,7 @@
     "url": "https://github.com/mteutelink/nl.intyme.midea/issues"
   },
   "homeyCommunityTopicId": 121036,
-  "compatibility": ">=12.2.0",
+  "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
     "local"
