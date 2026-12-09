@@ -112,3 +112,45 @@ test('unreported temperature and frost fields never reset Homey readings to zero
   assert.equal(updated['thermostat_freeze_protection'], undefined);
   assert.equal(updated['target_temperature'], 23);
 });
+
+test('implicit ECO and frost mode changes respect reported support', () => {
+  assert.throws(() => assertSupported(caps({ ecoMode: true, coolMode: false }), 'thermostat_eco', true), /Unsupported mode: cool/);
+  assert.throws(() => assertSupported(caps({ frostProtectionMode: true, heatMode: false }), 'thermostat_freeze_protection', true), /Unsupported mode: heat/);
+  assert.doesNotThrow(() => assertSupported(caps({ ecoMode: true, coolMode: true }), 'thermostat_eco', true));
+  assert.doesNotThrow(() => assertSupported(caps({ frostProtectionMode: true, heatMode: true }), 'thermostat_freeze_protection', true));
+});
+
+test('optional controls never optimistically write missing Homey capabilities', async () => {
+  const fs = require('node:fs'), vm = require('node:vm');
+  const lib = require(process.env.MIDEA_CAPABILITIES_LIBRARY || 'midea-msmarthome-ac-euosk105');
+  for (const [id, prop, feature, mode] of [
+    ['thermostat_eco', 'ecoMode', 'ecoMode', 2],
+    ['thermostat_freeze_protection', 'freezeProtectionMode', 'frostProtectionMode', 4],
+    ['thermostat_boost', 'turboMode', 'turboCool', 2],
+  ]) {
+    const state = { operationalMode: mode, turboMode: false, ecoMode: false, freezeProtectionMode: false };
+    let written, reported;
+    class HomeyDevice {
+      log() {}
+      error() {}
+      hasCapability(capability) { return capability === id; }
+      setCapabilityValue(capability) { throw new Error('Unexpected optimistic update: ' + capability); }
+    }
+    const mockedLib = { ...lib,
+      GetStateCommand: class { async execute() { return state; } },
+      SetStateCommand: class { constructor(device, next) { written = next; } async execute() { return written; } },
+    };
+    const mod = { exports: {} };
+    vm.runInNewContext(fs.readFileSync(require.resolve('../.homeybuild/drivers/airco/device'), 'utf8'), {
+      Error, module: mod, exports: mod.exports,
+      require: name => name === 'homey' ? { Device: HomeyDevice }
+        : name === './capabilities' ? require('../.homeybuild/drivers/airco/capabilities') : mockedLib,
+    });
+    const device = new mod.exports();
+    device._capabilities = caps({ [feature]: true, coolMode: mode === 2, heatMode: mode === 4 });
+    device._updateState = next => { reported = next; };
+    await device.onCapability(id, true, {});
+    assert.equal(written[prop], true);
+    assert.equal(reported, written);
+  }
+});

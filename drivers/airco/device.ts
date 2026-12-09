@@ -1,6 +1,6 @@
 import { supportedHomeyCapabilities, capabilityOptions, assertSupported, temperatureOptions } from './capabilities';
 import Homey from 'homey';
-import { Driver as MDriver, Device as MDevice, DeviceContext as MDeviceContext, GetStateCommand, GetCapabilitiesCommand, DeviceCapabilities, CapabilitySnapshot, DeviceState, LANSecurityContext, CloudSecurityContext,  SetStateCommand, _LOGGER } from 'midea-msmarthome-ac-euosk105';
+import { Driver as MDriver, Device as MDevice, DeviceContext as MDeviceContext, GetStateCommand, GetCapabilitiesCommand, DeviceCapabilities, CapabilitySnapshot, DeviceState, LANSecurityContext, CloudSecurityContext, CONNECTION_TYPE, SetStateCommand, _LOGGER } from 'midea-msmarthome-ac-euosk105';
 import { FAN_SPEED, OPERATIONAL_MODE, SWING_MODE } from 'midea-msmarthome-ac-euosk105/dist/DeviceState';
 
 export class MideaDevice extends Homey.Device {
@@ -72,7 +72,8 @@ export class MideaDevice extends Homey.Device {
 
         // RETRIEVE TOKEN AND KEY FROM USERNAME PASSWORD IF NOT ADDED DURING PAIRING
         if (!this.getStore().token || !this.getStore().key) {
-          let cloudSecurityContext: CloudSecurityContext =  new CloudSecurityContext(this.getStore().username, this.getStore().password);
+          let cloudSecurityContext: CloudSecurityContext =  new CloudSecurityContext(this.getStore().username, this.getStore().password,
+            this.getStore().cloudProvider === "msmarthome" ? CONNECTION_TYPE.MSMARTHOME : CONNECTION_TYPE.NETHOMEPLUS);
           let lanSecurityContext: LANSecurityContext = await MDriver.retrieveTokenAndKeyFromCloud(this._device, cloudSecurityContext);
           await this.setStoreValue("token",  lanSecurityContext.token);
           await this.setStoreValue("key",  lanSecurityContext.key);
@@ -345,8 +346,8 @@ export class MideaDevice extends Homey.Device {
         case "thermostat_boost":  {
           if (value) {
             /* boost mode disables ECO and freeze protection */
-            this.setCapabilityValue("thermostat_eco", (state.ecoMode = false));
-            this.setCapabilityValue("thermostat_freeze_protection", (state.freezeProtectionMode = false));
+            state.ecoMode = false;
+            state.freezeProtectionMode = false;
           }
           state.turboMode = value; break; /* only available in thermostat_mode 'heat' or 'cool' */
         }
@@ -356,8 +357,8 @@ export class MideaDevice extends Homey.Device {
             state.operationalMode = OPERATIONAL_MODE.COOL;
 
             /* ECO mode disables boost and freeze protection */
-            this.setCapabilityValue("thermostat_boost", (state.turboMode = false));
-            this.setCapabilityValue("thermostat_freeze_protection", (state.freezeProtectionMode = false));
+            state.turboMode = false;
+            state.freezeProtectionMode = false;
           }
           state.ecoMode = value; 
           break; 
@@ -368,8 +369,8 @@ export class MideaDevice extends Homey.Device {
             state.operationalMode = OPERATIONAL_MODE.HEAT;
 
             /* freeze protection mode disables boost and ECO */
-            this.setCapabilityValue("thermostat_eco", (state.ecoMode = false));
-            this.setCapabilityValue("thermostat_boost", (state.turboMode = false));
+            state.ecoMode = false;
+            state.turboMode = false;
           }
           state.freezeProtectionMode = value; 
           break; 
@@ -416,7 +417,8 @@ export class MideaDevice extends Homey.Device {
       this._updateState(state);
     } catch(err) {
       this.error(err);
-      await this._refreshState(); // Revert UI to correct state
+      this._updatingState = false;
+      await this._refreshState(); // Read back actual device state after a failed write
       throw new Error("Error during adjustment of settings from device [" + this.getName() + "]"); 
     } finally {
       this._updatingState = false;

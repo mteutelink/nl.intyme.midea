@@ -86,6 +86,13 @@ export function assertSupported(caps: DeviceCapabilities, id: string, value: unk
     const name = MODE_FEATURES[String(value)];
     if (name && caps.getSupport(name) === 'unsupported') throw new Error(`Unsupported mode: ${value}`);
   }
+  // ECO and frost protection implicitly change the operating mode.
+  if (value === true && id === 'thermostat_eco') {
+    assertSupported(caps, 'thermostat_mode', 'cool');
+  }
+  if (value === true && id === 'thermostat_freeze_protection') {
+    assertSupported(caps, 'thermostat_mode', 'heat');
+  }
   if (id === 'thermostat_boost' && value === true) {
     const name = mode === 2 ? 'turboCool' : mode === 4 ? 'turboHeat' : undefined;
     if (name && caps.getSupport(name) === 'unsupported') throw new Error('Turbo is unsupported in this mode');

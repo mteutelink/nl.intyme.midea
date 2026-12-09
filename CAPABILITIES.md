@@ -1,49 +1,49 @@
 # Capability-aware Homey preview
 
-This is the first stage of the proposed fork integration. The branch depends on
-the exact capability-discovery library commit 0ed0bc0a4b80655d5251fb8b6e4547159f1b39a6
-through a Git dependency. No npm release is needed for this preview.
+This draft pins the library to commit 51b442381f473f1dadf935c86b679366e8d4da7b, including the MSmartHome applianceCodes fix, protocol audit and clean-install TypeScript corrections. The Git dependency must match package-lock.json.
 
 ## Behaviour
 
-- Pairing queries the AC's capabilities after local authentication.
-- New devices receive optional controls only for reported support.
-- A failed capability query does not prevent pairing: basic controls remain, and
-  supported optional controls can be added after a later successful restart.
-- Capability snapshots are stored per device and merged with subsequent responses.
-- Restarting refreshes support; a failed query preserves cached support.
-- Existing Homey capabilities are never removed automatically, to preserve Flows.
-- Existing devices retain unknown mode choices; new devices hide unknown choices.
-- Explicitly unsupported modes/functions are rejected before a write.
-- Temperature limits follow reported limits for the current mode, with reported
-  half-degree support. Legacy defaults are not treated as hardware evidence.
-- NetHome Plus and MSmartHome remain available.
-- The intentional token/key clearing after an IP address change is unchanged.
+- New devices expose confirmed optional capabilities; unknown support stays unknown. Basic controls remain available if discovery fails.
+- Capability snapshots are cached and merged. Existing capabilities are not removed automatically, preserving Flow references.
+- Explicitly unsupported functions and resulting modes are rejected. Reported temperature limits and resolution are applied.
+- Optional controls update from device readback rather than optimistically setting absent Homey capabilities.
+- Missing temperature and frost fields do not overwrite existing readings.
+- NetHome Plus and MSmartHome remain available; startup uses the stored provider when retrieving credentials.
+- Automatic address recovery matches the existing device ID and authenticates with saved LAN credentials before adopting a changed address. Failed authentication or timeout leaves the old address and credentials intact. Polling continues after network outages once initialized.
 
-The library now provides energy sensors and property/state commands for iECO,
-ionisation, Outdoor Silent, JetCool, Follow Me and Self Clean. This Homey preview
-does not yet expose these as new buttons or Flow cards. See the library STATE_ACCESS.md.
-Nor does it add automatic rediscovery or connection recovery.
+The library additionally exposes diagnostic, energy and property APIs, not yet exposed as new Homey controls. BB and alternate model protocols are incomplete. Do not claim universal Midea compatibility.
 
-## Try it
+## Test the exact preview
+
+In the library checkout at the pinned commit:
 
 ```sh
-git fetch origin
-git switch --track origin/codex/capability-discovery
 npm install
+npm run test:all
+npm pack --dry-run
+```
+
+The library does not currently track a lockfile; record the resolved dependency versions for release.
+
+In this Homey checkout:
+
+```sh
+npm ci
 npm run test:capabilities
+homey app validate
 homey app run --remote
 ```
 
-npm builds the Git library dependency using its prepare script. GitHub and npm
-network access are needed. No Homey version bump or release publication is included.
+The test script runs both capability and address recovery tests. Git and npm network access are required. No package or app-store publication is included.
 
-## Validation
+## Release gates
 
-Library build and 25 library protocol/fixture tests passed. Homey TypeScript
-compilation and six capability/helper tests passed against that built library,
-using the installed SDK dependencies. The tests cover cache retention on network
-failure and preserving existing controls. Registry/Git dependency installation and
-a live Homey/AC test could not be performed in this execution environment.
+- Confirm clean install/build and all regression tests on the exact pinned library.
+- Upgrade an existing Homey device without re-pairing; verify capabilities and existing Flows.
+- Pair a new AC and verify reported controls, mode/setpoint/fan/swing and supported optional functions against physical readback.
+- Verify MSmartHome and NetHome Plus credential retrieval and local authentication on this exact build. The MSmartHome fix was previously reported working; this is not a new live result.
+- Verify DHCP address change, temporary Wi-Fi outage, restart and authentication failure.
+- Keep diagnostic controls and unsupported model/protocol families out of release claims.
 
-Missing temperature/frost fields are now left unchanged in Homey rather than replaced with legacy defaults. No live Homey/AC writes were performed for these state tests.
+The previous audit reported 51 library tests and six Homey tests; four address recovery and two additional Homey regression cases are included in this branch. New results must be recorded before release; test definitions alone do not prove execution.
