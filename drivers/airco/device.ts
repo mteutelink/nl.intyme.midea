@@ -1,20 +1,53 @@
-import { sampleEnergy } from '../../lib/widget-energy';
-import { ComparisonTracker } from './flow-comparisons';
-import { FeatureManager } from './feature-manager';
-import { EXTENDED_WRITABLE, basicExtendedReadings, validReading, writeExtended, resetFilter, extendedOptions, sendFollowMeTemperature, stateProfile, PROFILE_OBSERVED_CONTROLS } from './extended';
-import { supportedHomeyCapabilities, capabilityOptions, assertSupported, temperatureOptions } from './capabilities';
+import {sampleEnergy} from '../../lib/widget-energy';
+import {ComparisonTracker} from './flow-comparisons';
+import {FeatureManager} from './feature-manager';
+import {
+  EXTENDED_WRITABLE,
+  basicExtendedReadings,
+  validReading,
+  writeExtended,
+  resetFilter,
+  extendedOptions,
+  sendFollowMeTemperature,
+  stateProfile,
+  PROFILE_OBSERVED_CONTROLS,
+} from './extended';
+import {
+  supportedHomeyCapabilities,
+  capabilityOptions,
+  assertSupported,
+  temperatureOptions,
+} from './capabilities';
 import Homey from 'homey';
-import { Driver as MDriver, Device as MDevice, DeviceContext as MDeviceContext, GetStateCommand, GetCapabilitiesCommand, DeviceCapabilities, CapabilitySnapshot, DeviceState, LANSecurityContext, CloudSecurityContext, CONNECTION_TYPE, SetStateCommand, _LOGGER } from 'midea-msmarthome-ac-euosk105';
-import { FAN_SPEED, OPERATIONAL_MODE, SWING_MODE } from 'midea-msmarthome-ac-euosk105/dist/DeviceState';
+import {
+  Driver as MDriver,
+  Device as MDevice,
+  DeviceContext as MDeviceContext,
+  GetStateCommand,
+  GetCapabilitiesCommand,
+  DeviceCapabilities,
+  CapabilitySnapshot,
+  DeviceState,
+  LANSecurityContext,
+  CloudSecurityContext,
+  CONNECTION_TYPE,
+  SetStateCommand,
+  _LOGGER,
+} from 'midea-msmarthome-ac-euosk105';
+import {
+  FAN_SPEED,
+  OPERATIONAL_MODE,
+  SWING_MODE,
+} from 'midea-msmarthome-ac-euosk105/dist/DeviceState';
 
 export class MideaDevice extends Homey.Device {
   public _device: MDevice;
   private _intervalId: any;
   private _updatingState: boolean = false;
-  private _maximumFailureCount:number = 5;
+  private _maximumFailureCount: number = 5;
   private _failureCount: number = 0;
   private _capabilities: DeviceCapabilities | null = null;
-  
+
   private _addressRecovery?: Promise<boolean>;
   private _operationTail: Promise<void> = Promise.resolve();
   private _extendedListeners = new Set<string>();
@@ -22,26 +55,42 @@ export class MideaDevice extends Homey.Device {
   private _coreListeners = new Set<string>();
   private _comparisonTracker = new ComparisonTracker();
 
-  private async _observeComparison(id:string,value:unknown):Promise<void> {
-    const event=this._comparisonTracker.observe(id,value);
-    if(!event)return;
-    for(const direction of event.directions) {
+  private async _observeComparison(id: string, value: unknown): Promise<void> {
+    const event = this._comparisonTracker.observe(id, value);
+    if (!event) return;
+    for (const direction of event.directions) {
       try {
-        await this.homey.flow.getDeviceTriggerCard(event.spec.base+'_'+direction).trigger(this,
-          {value:event.value,previous:event.previous},{value:event.value,previous:event.previous});
-      } catch(error) { this.error('Comparison Flow trigger failed',error); }
+        await this.homey.flow
+          .getDeviceTriggerCard(event.spec.base + '_' + direction)
+          .trigger(
+            this,
+            {value: event.value, previous: event.previous},
+            {value: event.value, previous: event.previous},
+          );
+      } catch (error) {
+        this.error('Comparison Flow trigger failed', error);
+      }
     }
   }
 
   private _serial<T>(operation: () => Promise<T>): Promise<T> {
     const run = this._operationTail.then(operation, operation);
-    this._operationTail = run.then((): undefined => undefined, (): undefined => undefined);
+    this._operationTail = run.then(
+      (): undefined => undefined,
+      (): undefined => undefined,
+    );
     return run;
   }
 
   private _registerExtended(id: string) {
-    if (EXTENDED_WRITABLE.includes(id) && this.hasCapability(id) && !this._extendedListeners.has(id)) {
-      this.registerCapabilityListener(id, (value, opts) => this.onCapability(id, value, opts));
+    if (
+      EXTENDED_WRITABLE.includes(id) &&
+      this.hasCapability(id) &&
+      !this._extendedListeners.has(id)
+    ) {
+      this.registerCapabilityListener(id, (value, opts) =>
+        this.onCapability(id, value, opts),
+      );
       this._extendedListeners.add(id);
     }
   }
@@ -49,63 +98,128 @@ export class MideaDevice extends Homey.Device {
   private async _publishExtended(id: string, value: boolean | number | string) {
     if (!validReading(value)) return;
     if (!this.hasCapability(id)) await this.addCapability(id);
-    const options = extendedOptions(id,this._capabilities);
-    if (options && JSON.stringify(this.getCapabilityOptions(id)?.values) !== JSON.stringify(options.values))
-      await this.setCapabilityOptions(id,{...this.getCapabilityOptions(id),...options});
+    const options = extendedOptions(id, this._capabilities);
+    if (
+      options &&
+      JSON.stringify(this.getCapabilityOptions(id)?.values) !==
+        JSON.stringify(options.values)
+    )
+      await this.setCapabilityOptions(id, {
+        ...this.getCapabilityOptions(id),
+        ...options,
+      });
     this._registerExtended(id);
-    if (this.getCapabilityValue(id) !== value) await this.setCapabilityValue(id,value);
-    await this._observeComparison(id,value);
-    if(id==='meter_power' && typeof value==='number') {
+    if (this.getCapabilityValue(id) !== value)
+      await this.setCapabilityValue(id, value);
+    await this._observeComparison(id, value);
+    if (id === 'meter_power' && typeof value === 'number') {
       try {
-        const previous=this.getStoreValue('mideaWidgetDailyEnergy');
-        const next=sampleEnergy(previous,value,Date.now(),this.homey.clock.getTimezone(),String(this.getSettings().midea_energy_format??'auto'));
-        if(next && next!==previous)await this.setStoreValue('mideaWidgetDailyEnergy',next);
-      } catch(error) { this.log('Widget energy history unavailable',String(error)); }
+        const previous = this.getStoreValue('mideaWidgetDailyEnergy');
+        const next = sampleEnergy(
+          previous,
+          value,
+          Date.now(),
+          this.homey.clock.getTimezone(),
+          String(this.getSettings().midea_energy_format ?? 'auto'),
+        );
+        if (next && next !== previous)
+          await this.setStoreValue('mideaWidgetDailyEnergy', next);
+      } catch (error) {
+        this.log('Widget energy history unavailable', String(error));
+      }
     }
   }
 
   private _featureSettings() {
-    const prior=this.getStoreValue('mideaConfirmedBasic');
-    const confirmed:string[]=Array.isArray(prior)?prior.filter((id:unknown)=>typeof id==='string'):[];
-    return {...this.getSettings(),midea_confirmed_basic:confirmed};
+    const prior = this.getStoreValue('mideaConfirmedBasic');
+    const confirmed: string[] = Array.isArray(prior)
+      ? prior.filter((id: unknown) => typeof id === 'string')
+      : [];
+    return {...this.getSettings(), midea_confirmed_basic: confirmed};
   }
   public readMideaState() {
-    return new GetStateCommand(this._device,stateProfile(this.getSettings())).execute();
+    return new GetStateCommand(
+      this._device,
+      stateProfile(this.getSettings()),
+    ).execute();
   }
   private async _pollExtended(state: DeviceState, initializing: boolean) {
     const settings = this._featureSettings();
-    for (const [id,value] of basicExtendedReadings(state,this._capabilities,settings)) {
-      if (value===true && PROFILE_OBSERVED_CONTROLS.includes(id) && !settings.midea_confirmed_basic.includes(id)) {
+    for (const [id, value] of basicExtendedReadings(
+      state,
+      this._capabilities,
+      settings,
+    )) {
+      if (
+        value === true &&
+        PROFILE_OBSERVED_CONTROLS.includes(id) &&
+        !settings.midea_confirmed_basic.includes(id)
+      ) {
         settings.midea_confirmed_basic.push(id);
-        await this.setStoreValue('mideaConfirmedBasic',settings.midea_confirmed_basic);
+        await this.setStoreValue(
+          'mideaConfirmedBasic',
+          settings.midea_confirmed_basic,
+        );
       }
-      try { await this._publishExtended(id,value); }
-      catch (error) { this.error('Optional state '+id, error); }
+      try {
+        await this._publishExtended(id, value);
+      } catch (error) {
+        this.error('Optional state ' + id, error);
+      }
     }
     if (initializing) return;
     if (this._featureManager.shouldRefresh()) {
-      try { await this._loadCapabilities(); this._registerCore(); }
-      catch (error) { this.log('Feature refresh failed',String(error)); }
+      try {
+        await this._loadCapabilities();
+        this._registerCore();
+      } catch (error) {
+        this.log('Feature refresh failed', String(error));
+      }
     }
-    const task = this._featureManager.next(this._device,this._capabilities,settings);
+    const task = this._featureManager.next(
+      this._device,
+      this._capabilities,
+      settings,
+    );
     if (!task) return;
     try {
       const readings = await task.read();
-      this._featureManager.record(task.key,readings);
-      for (const [id,value] of readings) await this._publishExtended(id,value);
+      this._featureManager.record(task.key, readings);
+      for (const [id, value] of readings)
+        await this._publishExtended(id, value);
     } catch (error) {
-      this._featureManager.record(task.key,null);
-      this.log('Optional query failed: '+task.key, error instanceof Error ? error.message : String(error));
+      this._featureManager.record(task.key, null);
+      this.log(
+        'Optional query failed: ' + task.key,
+        error instanceof Error ? error.message : String(error),
+      );
     }
     // Diagnostic evidence contains feature identifiers and probe outcomes only.
-    try { await this.setStoreValue('mideaFeatureDiagnostics',this._featureManager.snapshot()); }
-    catch (error) { this.log('Cannot persist feature diagnostics',String(error)); }
+    try {
+      await this.setStoreValue(
+        'mideaFeatureDiagnostics',
+        this._featureManager.snapshot(),
+      );
+    } catch (error) {
+      this.log('Cannot persist feature diagnostics', String(error));
+    }
   }
 
   private _registerCore() {
-    for (const id of ['onoff','target_temperature','thermostat_mode','thermostat_boost','thermostat_fan_speed','thermostat_swing_mode','thermostat_eco','thermostat_freeze_protection']) {
+    for (const id of [
+      'onoff',
+      'target_temperature',
+      'thermostat_mode',
+      'thermostat_boost',
+      'thermostat_fan_speed',
+      'thermostat_swing_mode',
+      'thermostat_eco',
+      'thermostat_freeze_protection',
+    ]) {
       if (this.hasCapability(id) && !this._coreListeners.has(id)) {
-        this.registerCapabilityListener(id,(value,opts)=>this.onCapability(id,value,opts));
+        this.registerCapabilityListener(id, (value, opts) =>
+          this.onCapability(id, value, opts),
+        );
         this._coreListeners.add(id);
       }
     }
@@ -116,22 +230,33 @@ export class MideaDevice extends Homey.Device {
       this._featureManager.reset();
       await this._loadCapabilities();
       this._registerCore();
-      await this._refreshStateUnlocked(false,true);
+      await this._refreshStateUnlocked(false, true);
     });
   }
 
   public sendMideaFollowMeTemperature(value: number) {
     return this._serial(async () => {
-      if (!this.hasCapability('thermostat_follow_me')) throw new Error('Follow Me unavailable');
-      await sendFollowMeTemperature(this._device,this._capabilities,value,this.getSettings());
+      if (!this.hasCapability('thermostat_follow_me'))
+        throw new Error('Follow Me unavailable');
+      await sendFollowMeTemperature(
+        this._device,
+        this._capabilities,
+        value,
+        this.getSettings(),
+      );
     });
   }
 
   public resetMideaFilter() {
     return this._serial(async () => {
-      if (!this.hasCapability('alarm_filter')) throw new Error('Filter status is not available');
-      const [id,value] = await resetFilter(this._device,this._capabilities,this.getSettings());
-      await this._publishExtended(id,value);
+      if (!this.hasCapability('alarm_filter'))
+        throw new Error('Filter status is not available');
+      const [id, value] = await resetFilter(
+        this._device,
+        this._capabilities,
+        this.getSettings(),
+      );
+      await this._publishExtended(id, value);
     });
   }
 
@@ -145,10 +270,14 @@ export class MideaDevice extends Homey.Device {
   }
 
   private async _recoverAddress(candidate?: MDevice): Promise<boolean> {
-    const { id } = this.getData();
-    const { host, port, token, key } = this.getStore();
+    const {id} = this.getData();
+    const {host, port, token, key} = this.getStore();
     if (!token || !key) return false;
-    const found = candidate ?? (await MDriver.listDevices()).find(device => device.deviceContext.id === id);
+    const found =
+      candidate ??
+      (await MDriver.listDevices()).find(
+        device => device.deviceContext.id === id,
+      );
     if (!found || found.deviceContext.id !== id) return false;
     const next = found.deviceContext;
     if (!candidate && next.host === host && next.port === port) return false;
@@ -158,10 +287,16 @@ export class MideaDevice extends Homey.Device {
     try {
       await found.authenticate(new LANSecurityContext(token, key));
       const stored = this.getStore();
-      if (this._device !== previous || stored.host !== host || stored.port !== port
-          || stored.token !== token || stored.key !== key) return false;
-      if (next.host !== host) await this.setStoreValue("host", next.host);
-      if (next.port !== port) await this.setStoreValue("port", next.port);
+      if (
+        this._device !== previous ||
+        stored.host !== host ||
+        stored.port !== port ||
+        stored.token !== token ||
+        stored.key !== key
+      )
+        return false;
+      if (next.host !== host) await this.setStoreValue('host', next.host);
+      if (next.port !== port) await this.setStoreValue('port', next.port);
       previous?.close();
       this._device = found;
       adopted = true;
@@ -195,21 +330,35 @@ export class MideaDevice extends Homey.Device {
 
         // RETRIEVE TOKEN AND KEY FROM USERNAME PASSWORD IF NOT ADDED DURING PAIRING
         if (!this.getStore().token || !this.getStore().key) {
-          let cloudSecurityContext: CloudSecurityContext =  new CloudSecurityContext(this.getStore().username, this.getStore().password,
-            this.getStore().cloudProvider === "msmarthome" ? CONNECTION_TYPE.MSMARTHOME : CONNECTION_TYPE.NETHOMEPLUS);
-          let lanSecurityContext: LANSecurityContext = await MDriver.retrieveTokenAndKeyFromCloud(this._device, cloudSecurityContext);
-          await this.setStoreValue("token",  lanSecurityContext.token);
-          await this.setStoreValue("key",  lanSecurityContext.key);
+          let cloudSecurityContext: CloudSecurityContext =
+            new CloudSecurityContext(
+              this.getStore().username,
+              this.getStore().password,
+              this.getStore().cloudProvider === 'msmarthome'
+                ? CONNECTION_TYPE.MSMARTHOME
+                : CONNECTION_TYPE.NETHOMEPLUS,
+            );
+          let lanSecurityContext: LANSecurityContext =
+            await MDriver.retrieveTokenAndKeyFromCloud(
+              this._device,
+              cloudSecurityContext,
+            );
+          await this.setStoreValue('token', lanSecurityContext.token);
+          await this.setStoreValue('key', lanSecurityContext.key);
         }
         try {
-          await this._device.authenticate(new LANSecurityContext(this.getStore().token, this.getStore().key));
+          await this._device.authenticate(
+            new LANSecurityContext(this.getStore().token, this.getStore().key),
+          );
         } catch (error) {
-          if (!await this.recoverAddress()) throw error;
+          if (!(await this.recoverAddress())) throw error;
         }
       }
 
       this._featureManager.reset();
-      this._featureManager.restore(this.getStoreValue('mideaFeatureDiagnostics'));
+      this._featureManager.restore(
+        this.getStoreValue('mideaFeatureDiagnostics'),
+      );
       await this._loadCapabilities();
 
       this._registerCore();
@@ -220,27 +369,48 @@ export class MideaDevice extends Homey.Device {
 
       // INITIALIZE POLLING
       const settings = this.getSettings();
-      this._maximumFailureCount = +settings.max_number_of_errors_before_device_unavailable;
+      this._maximumFailureCount =
+        +settings.max_number_of_errors_before_device_unavailable;
       this._initializePolling(settings.polling_interval);
 
-      this.log('Midea AC [' + this.getName() + '] initialized successfully'); 
+      this.log('Midea AC [' + this.getName() + '] initialized successfully');
     } catch (err) {
-      this.error("Cannot initialize device[" + this.getName() + "]: " + (err instanceof Error ? err.message : JSON.stringify(err)));
-      await this.setUnavailable("Cannot initialize device[" + this.getName() + "]: " + (err instanceof Error ? err.message : JSON.stringify(err)));
+      this.error(
+        'Cannot initialize device[' +
+          this.getName() +
+          ']: ' +
+          (err instanceof Error ? err.message : JSON.stringify(err)),
+      );
+      await this.setUnavailable(
+        'Cannot initialize device[' +
+          this.getName() +
+          ']: ' +
+          (err instanceof Error ? err.message : JSON.stringify(err)),
+      );
       if (connectedDevice) throw err;
     }
   }
 
   private async _loadCapabilities() {
-    const saved = this.getStoreValue('mideaCapabilities') as CapabilitySnapshot | undefined;
+    const saved = this.getStoreValue('mideaCapabilities') as
+      | CapabilitySnapshot
+      | undefined;
     if (saved) {
-      try { this._capabilities = DeviceCapabilities.fromSnapshot(saved); }
-      catch (error) { this.log('Ignoring an invalid capability snapshot'); }
+      try {
+        this._capabilities = DeviceCapabilities.fromSnapshot(saved);
+      } catch (error) {
+        this.log('Ignoring an invalid capability snapshot');
+      }
     }
     try {
       const current = await new GetCapabilitiesCommand(this._device).execute();
-      this._capabilities = this._capabilities ? this._capabilities.merge(current) : current;
-      await this.setStoreValue('mideaCapabilities', this._capabilities.toSnapshot());
+      this._capabilities = this._capabilities
+        ? this._capabilities.merge(current)
+        : current;
+      await this.setStoreValue(
+        'mideaCapabilities',
+        this._capabilities.toSnapshot(),
+      );
     } catch (error) {
       this.log('Capability query failed; keeping previously reported support');
     }
@@ -249,11 +419,16 @@ export class MideaDevice extends Homey.Device {
       if (!this.hasCapability(id)) await this.addCapability(id);
     }
     // Never remove existing capabilities, which may be referenced by Flows.
-    const options = capabilityOptions(this._capabilities,
-      this.getStoreValue('mideaCapabilitiesPolicy') !== 'reported');
+    const options = capabilityOptions(
+      this._capabilities,
+      this.getStoreValue('mideaCapabilitiesPolicy') !== 'reported',
+    );
     for (const [id, value] of Object.entries(options)) {
       if (this.hasCapability(id)) {
-        await this.setCapabilityOptions(id, { ...this.getCapabilityOptions(id), ...value });
+        await this.setCapabilityOptions(id, {
+          ...this.getCapabilityOptions(id),
+          ...value,
+        });
       }
     }
   }
@@ -261,8 +436,14 @@ export class MideaDevice extends Homey.Device {
   private _setStateValue(id: string, value: any) {
     if (!this.hasCapability(id)) return;
     const values = this.getCapabilityOptions(id)?.values;
-    if (Array.isArray(values) && !values.some((option: { id: string }) => option.id === value)) return;
-    this.setCapabilityValue(id, value).then(() => this._observeComparison(id,value)).catch(error => this.error(error));
+    if (
+      Array.isArray(values) &&
+      !values.some((option: {id: string}) => option.id === value)
+    )
+      return;
+    this.setCapabilityValue(id, value)
+      .then(() => this._observeComparison(id, value))
+      .catch(error => this.error(error));
   }
 
   private _initializePolling(pollingInterval: number) {
@@ -274,8 +455,16 @@ export class MideaDevice extends Homey.Device {
       try {
         await this._refreshState();
       } catch (err) {
-        this.error("Error during polling: " + (err instanceof Error ? err.message : JSON.stringify(err)));
-        this.setUnavailable("Device [" + this.getName() + "] is unavailable; failure count: " + this._failureCount);
+        this.error(
+          'Error during polling: ' +
+            (err instanceof Error ? err.message : JSON.stringify(err)),
+        );
+        this.setUnavailable(
+          'Device [' +
+            this.getName() +
+            '] is unavailable; failure count: ' +
+            this._failureCount,
+        );
       }
     }, pollingInterval * 1000);
   }
@@ -288,9 +477,12 @@ export class MideaDevice extends Homey.Device {
     return this._serial(() => this._refreshStateUnlocked(initializing));
   }
 
-  private async _refreshStateUnlocked(initializing = false, includeOptional = true) {
+  private async _refreshStateUnlocked(
+    initializing = false,
+    includeOptional = true,
+  ) {
     if (this._updatingState) {
-      this.log("Skipping state refresh because another update is in progress");
+      this.log('Skipping state refresh because another update is in progress');
       return;
     }
 
@@ -301,24 +493,37 @@ export class MideaDevice extends Homey.Device {
       try {
         state = await this.readMideaState();
       } catch (error) {
-        if (!await this.recoverAddress()) throw error;
+        if (!(await this.recoverAddress())) throw error;
         state = await this.readMideaState();
       }
       this._updateState(state);
-      if (includeOptional) await this._pollExtended(state,initializing);
-      if (this._failureCount >= this._maximumFailureCount) await this.setAvailable();
+      if (includeOptional) await this._pollExtended(state, initializing);
+      if (this._failureCount >= this._maximumFailureCount)
+        await this.setAvailable();
 
       // AT THS STAGE REFRESHING HAS BEEN SUCCESFUL, WHICH RESETS THE FAILURE COUNT
       this._failureCount = 0;
     } catch (err) {
       if (initializing) throw err;
       // Keep polling so the device can become available again after a network outage.
-      this._failureCount++;   
-      this.error("Error during polling of device [" + this.getName() + "]; failure count = " + this._failureCount + " : " + (err instanceof Error ? err.message : JSON.stringify(err)));
+      this._failureCount++;
+      this.error(
+        'Error during polling of device [' +
+          this.getName() +
+          ']; failure count = ' +
+          this._failureCount +
+          ' : ' +
+          (err instanceof Error ? err.message : JSON.stringify(err)),
+      );
       if (this._failureCount < this._maximumFailureCount) {
-        this.log("Retrying");
-      } else { 
-        throw new Error("Device [" + this.getName() + "] is failing multiple times; failure count: " + this._failureCount);
+        this.log('Retrying');
+      } else {
+        throw new Error(
+          'Device [' +
+            this.getName() +
+            '] is failing multiple times; failure count: ' +
+            this._failureCount,
+        );
       }
     } finally {
       this._updatingState = false;
@@ -330,59 +535,112 @@ export class MideaDevice extends Homey.Device {
    * @param {DeviceState} state The new state
    */
   private _updateState(state: DeviceState) {
-    this.log("state = " + JSON.stringify(state.toStateSnapshot()) + ")");
+    this.log('state = ' + JSON.stringify(state.toStateSnapshot()) + ')');
     const reported = state.toStateSnapshot();
-    this._setStateValue("onoff", state.powerOn);
+    this._setStateValue('onoff', state.powerOn);
     if (state.powerOn) {
       switch (state.operationalMode) {
-        case OPERATIONAL_MODE.AUTO: this._setStateValue("thermostat_mode", "auto"); break;
-        case OPERATIONAL_MODE.COOL: this._setStateValue("thermostat_mode", "cool"); break;
-        case OPERATIONAL_MODE.HEAT: this._setStateValue("thermostat_mode", "heat"); break;
-        case OPERATIONAL_MODE.DRY: this._setStateValue("thermostat_mode", "dry"); break;
-        case OPERATIONAL_MODE.FAN: this._setStateValue("thermostat_mode", "fan"); break;
+        case OPERATIONAL_MODE.AUTO:
+          this._setStateValue('thermostat_mode', 'auto');
+          break;
+        case OPERATIONAL_MODE.COOL:
+          this._setStateValue('thermostat_mode', 'cool');
+          break;
+        case OPERATIONAL_MODE.HEAT:
+          this._setStateValue('thermostat_mode', 'heat');
+          break;
+        case OPERATIONAL_MODE.DRY:
+          this._setStateValue('thermostat_mode', 'dry');
+          break;
+        case OPERATIONAL_MODE.FAN:
+          this._setStateValue('thermostat_mode', 'fan');
+          break;
       }
     } else {
-      this._setStateValue("thermostat_mode", "off");
+      this._setStateValue('thermostat_mode', 'off');
     }
-    this._setStateValue("thermostat_boost", state.turboMode);
+    this._setStateValue('thermostat_boost', state.turboMode);
 
     if (this._capabilities) {
-      const options = temperatureOptions(this._capabilities, state.operationalMode);
+      const options = temperatureOptions(
+        this._capabilities,
+        state.operationalMode,
+      );
       if (Object.keys(options).length) {
         this.setCapabilityOptions('target_temperature', {
-          ...this.getCapabilityOptions('target_temperature'), ...options,
+          ...this.getCapabilityOptions('target_temperature'),
+          ...options,
         }).catch(error => this.error(error));
       }
     }
-    this._setStateValue("target_temperature", state.targetTemperature);
-    if (state.operationalMode == OPERATIONAL_MODE.FAN && reported.indoorTemperature !== undefined) {
-      this._setStateValue("target_temperature", state.indoorTemperature);
+    this._setStateValue('target_temperature', state.targetTemperature);
+    if (
+      state.operationalMode == OPERATIONAL_MODE.FAN &&
+      reported.indoorTemperature !== undefined
+    ) {
+      this._setStateValue('target_temperature', state.indoorTemperature);
     }
-    if (reported.indoorTemperature !== undefined) this._setStateValue("measure_temperature", state.indoorTemperature);
+    if (reported.indoorTemperature !== undefined)
+      this._setStateValue('measure_temperature', state.indoorTemperature);
 
-    if (reported.outdoorTemperature !== undefined && state.outdoorTemperature < 60) {
-      this._setStateValue("measure_temperature.outside", state.outdoorTemperature);
+    if (
+      reported.outdoorTemperature !== undefined &&
+      state.outdoorTemperature < 60
+    ) {
+      this._setStateValue(
+        'measure_temperature.outside',
+        state.outdoorTemperature,
+      );
     } else {
-      this.log("Ignoring invalid outdoor temperature:", state.outdoorTemperature);
+      this.log(
+        'Ignoring invalid outdoor temperature:',
+        state.outdoorTemperature,
+      );
     }
 
     switch (state.fanSpeed) {
-      case FAN_SPEED.AUTO: this._setStateValue("thermostat_fan_speed", "auto"); break;
-      case FAN_SPEED.FIXED: this._setStateValue("thermostat_fan_speed", "auto"); break;
-      case FAN_SPEED.SILENT: this._setStateValue("thermostat_fan_speed", "silent"); break;
-      case FAN_SPEED.LOW: this._setStateValue("thermostat_fan_speed", "low"); break;
-      case FAN_SPEED.MEDIUM: this._setStateValue("thermostat_fan_speed", "medium"); break;
-      case FAN_SPEED.HIGH: this._setStateValue("thermostat_fan_speed", "high"); break;
-      case FAN_SPEED.FULL: this._setStateValue("thermostat_fan_speed", "full"); break;
+      case FAN_SPEED.AUTO:
+        this._setStateValue('thermostat_fan_speed', 'auto');
+        break;
+      case FAN_SPEED.FIXED:
+        this._setStateValue('thermostat_fan_speed', 'auto');
+        break;
+      case FAN_SPEED.SILENT:
+        this._setStateValue('thermostat_fan_speed', 'silent');
+        break;
+      case FAN_SPEED.LOW:
+        this._setStateValue('thermostat_fan_speed', 'low');
+        break;
+      case FAN_SPEED.MEDIUM:
+        this._setStateValue('thermostat_fan_speed', 'medium');
+        break;
+      case FAN_SPEED.HIGH:
+        this._setStateValue('thermostat_fan_speed', 'high');
+        break;
+      case FAN_SPEED.FULL:
+        this._setStateValue('thermostat_fan_speed', 'full');
+        break;
     }
     switch (state.swingMode) {
-      case SWING_MODE.OFF: this._setStateValue("thermostat_swing_mode", "off"); break;
-      case SWING_MODE.BOTH: this._setStateValue("thermostat_swing_mode", "both"); break;
-      case SWING_MODE.VERTICAL: this._setStateValue("thermostat_swing_mode", "vertical"); break;
-      case SWING_MODE.HORIZONTAL: this._setStateValue("thermostat_swing_mode", "horizontal"); break;
+      case SWING_MODE.OFF:
+        this._setStateValue('thermostat_swing_mode', 'off');
+        break;
+      case SWING_MODE.BOTH:
+        this._setStateValue('thermostat_swing_mode', 'both');
+        break;
+      case SWING_MODE.VERTICAL:
+        this._setStateValue('thermostat_swing_mode', 'vertical');
+        break;
+      case SWING_MODE.HORIZONTAL:
+        this._setStateValue('thermostat_swing_mode', 'horizontal');
+        break;
     }
-    this._setStateValue("thermostat_eco", state.ecoMode);
-    if (reported.freezeProtectionMode !== undefined) this._setStateValue("thermostat_freeze_protection", state.freezeProtectionMode);
+    this._setStateValue('thermostat_eco', state.ecoMode);
+    if (reported.freezeProtectionMode !== undefined)
+      this._setStateValue(
+        'thermostat_freeze_protection',
+        state.freezeProtectionMode,
+      );
   }
 
   /**
@@ -405,19 +663,21 @@ export class MideaDevice extends Homey.Device {
     newSettings,
     changedKeys,
   }: {
-    oldSettings: { [key: string]: boolean | string | number | undefined | null };
-    newSettings: { [key: string]: boolean | string | number | undefined | null };
+    oldSettings: {[key: string]: boolean | string | number | undefined | null};
+    newSettings: {[key: string]: boolean | string | number | undefined | null};
     changedKeys: string[];
   }): Promise<string | void> {
-
-    if (changedKeys.includes("polling_interval")) {
+    if (changedKeys.includes('polling_interval')) {
       this._initializePolling(+newSettings.polling_interval);
     }
-    if (changedKeys.includes("debug_level")) {
+    if (changedKeys.includes('debug_level')) {
       _LOGGER.level = newSettings.debug_level.toString();
     }
-    if (changedKeys.includes("max_number_of_errors_before_device_unavailable")) {
-      this._maximumFailureCount = +newSettings.max_number_of_errors_before_device_unavailable;
+    if (
+      changedKeys.includes('max_number_of_errors_before_device_unavailable')
+    ) {
+      this._maximumFailureCount =
+        +newSettings.max_number_of_errors_before_device_unavailable;
       this.onInit();
     }
   }
@@ -441,50 +701,98 @@ export class MideaDevice extends Homey.Device {
   }
 
   async onCapability(capability: string, value: any, opts: any) {
-    return this._serial(() => this._onCapabilityUnlocked(capability,value,opts));
+    return this._serial(() =>
+      this._onCapabilityUnlocked(capability, value, opts),
+    );
   }
 
-  private async _onCapabilityUnlocked(capability: string, value: any, opts: any) {
-    this.log("Device::onCapability(capability='" + capability + "', value='", value, "')");
+  private async _onCapabilityUnlocked(
+    capability: string,
+    value: any,
+    opts: any,
+  ) {
+    this.log(
+      "Device::onCapability(capability='" + capability + "', value='",
+      value,
+      "')",
+    );
     try {
       this._updatingState = true;
       if (EXTENDED_WRITABLE.includes(capability)) {
-        if (!this.hasCapability(capability)) throw new Error('Capability not available');
-        const [id,actual] = await writeExtended(this._device,this._capabilities,this._featureSettings(),capability,value);
-        await this._publishExtended(id,actual);
+        if (!this.hasCapability(capability))
+          throw new Error('Capability not available');
+        const [id, actual] = await writeExtended(
+          this._device,
+          this._capabilities,
+          this._featureSettings(),
+          capability,
+          value,
+        );
+        await this._publishExtended(id, actual);
         return;
       }
       let state: DeviceState = await this.readMideaState();
 
       if (this._capabilities) {
-        assertSupported(this._capabilities, capability, value, state.operationalMode);
+        assertSupported(
+          this._capabilities,
+          capability,
+          value,
+          state.operationalMode,
+        );
       }
       switch (capability) {
-        case "onoff": state.powerOn = value; break;
-        case "target_temperature": state.targetTemperature = value; break;
-        case "thermostat_mode": {
+        case 'onoff':
+          state.powerOn = value;
+          break;
+        case 'target_temperature':
+          state.targetTemperature = value;
+          break;
+        case 'thermostat_mode': {
           switch (value) {
-            case "auto": state.powerOn = true; state.operationalMode = OPERATIONAL_MODE.AUTO; break;
-            case "cool": state.powerOn = true; state.operationalMode = OPERATIONAL_MODE.COOL; break;
-            case "heat": state.powerOn = true; state.operationalMode = OPERATIONAL_MODE.HEAT; break;
-            case "dry": state.powerOn = true; state.operationalMode = OPERATIONAL_MODE.DRY; break;
-            case "fan": state.powerOn = true; state.operationalMode = OPERATIONAL_MODE.FAN; break;
-            case "off": state.powerOn = false; break; /* this behaves exactly the same as the onoff button */
+            case 'auto':
+              state.powerOn = true;
+              state.operationalMode = OPERATIONAL_MODE.AUTO;
+              break;
+            case 'cool':
+              state.powerOn = true;
+              state.operationalMode = OPERATIONAL_MODE.COOL;
+              break;
+            case 'heat':
+              state.powerOn = true;
+              state.operationalMode = OPERATIONAL_MODE.HEAT;
+              break;
+            case 'dry':
+              state.powerOn = true;
+              state.operationalMode = OPERATIONAL_MODE.DRY;
+              break;
+            case 'fan':
+              state.powerOn = true;
+              state.operationalMode = OPERATIONAL_MODE.FAN;
+              break;
+            case 'off':
+              state.powerOn = false;
+              break; /* this behaves exactly the same as the onoff button */
             default:
-              this.log("Value '" + value + "' for capability 'thermostat_mode' does not exist");
+              this.log(
+                "Value '" +
+                  value +
+                  "' for capability 'thermostat_mode' does not exist",
+              );
               break;
           }
           break;
         }
-        case "thermostat_boost":  {
+        case 'thermostat_boost': {
           if (value) {
             /* boost mode disables ECO and freeze protection */
             state.ecoMode = false;
             state.freezeProtectionMode = false;
           }
-          state.turboMode = value; break; /* only available in thermostat_mode 'heat' or 'cool' */
+          state.turboMode = value;
+          break; /* only available in thermostat_mode 'heat' or 'cool' */
         }
-        case "thermostat_eco": {
+        case 'thermostat_eco': {
           /* only available in thermostat_mode 'cool' */
           if (value) {
             state.operationalMode = OPERATIONAL_MODE.COOL;
@@ -493,10 +801,10 @@ export class MideaDevice extends Homey.Device {
             state.turboMode = false;
             state.freezeProtectionMode = false;
           }
-          state.ecoMode = value; 
-          break; 
+          state.ecoMode = value;
+          break;
         }
-        case "thermostat_freeze_protection": {
+        case 'thermostat_freeze_protection': {
           /* only available in thermostat_mode 'heat' */
           if (value) {
             state.operationalMode = OPERATIONAL_MODE.HEAT;
@@ -505,38 +813,66 @@ export class MideaDevice extends Homey.Device {
             state.ecoMode = false;
             state.turboMode = false;
           }
-          state.freezeProtectionMode = value; 
-          break; 
+          state.freezeProtectionMode = value;
+          break;
         }
-        case "thermostat_fan_speed": {
+        case 'thermostat_fan_speed': {
           switch (value) {
-            case "auto": {
+            case 'auto': {
               if (state.operationalMode == OPERATIONAL_MODE.AUTO) {
-                state.fanSpeed = FAN_SPEED.FIXED; /* this is the default setting when thermostat_mode in 'auto' */
+                state.fanSpeed =
+                  FAN_SPEED.FIXED; /* this is the default setting when thermostat_mode in 'auto' */
               } else {
-                state.fanSpeed = FAN_SPEED.AUTO; /* only available in thermostat_mode 'heat' or 'cool' */
+                state.fanSpeed =
+                  FAN_SPEED.AUTO; /* only available in thermostat_mode 'heat' or 'cool' */
               }
               break;
             }
-            case "silent": state.fanSpeed = FAN_SPEED.SILENT; break;
-            case "low": state.fanSpeed = FAN_SPEED.LOW; break;
-            case "medium": state.fanSpeed = FAN_SPEED.MEDIUM; break;
-            case "high": state.fanSpeed = FAN_SPEED.HIGH; break;
-            case "full": state.fanSpeed = FAN_SPEED.FULL; break;
+            case 'silent':
+              state.fanSpeed = FAN_SPEED.SILENT;
+              break;
+            case 'low':
+              state.fanSpeed = FAN_SPEED.LOW;
+              break;
+            case 'medium':
+              state.fanSpeed = FAN_SPEED.MEDIUM;
+              break;
+            case 'high':
+              state.fanSpeed = FAN_SPEED.HIGH;
+              break;
+            case 'full':
+              state.fanSpeed = FAN_SPEED.FULL;
+              break;
             default:
-              this.log("Value '" + value + "' for capability 'thermostat_fan_speed' does not exist");
+              this.log(
+                "Value '" +
+                  value +
+                  "' for capability 'thermostat_fan_speed' does not exist",
+              );
               break;
           }
           break;
         }
-        case "thermostat_swing_mode": {
+        case 'thermostat_swing_mode': {
           switch (value) {
-            case "off": state.swingMode = SWING_MODE.OFF; break;
-            case "both": state.swingMode = SWING_MODE.BOTH; break;
-            case "vertical": state.swingMode = SWING_MODE.VERTICAL; break;
-            case "horizontal": state.swingMode = SWING_MODE.HORIZONTAL; break;
+            case 'off':
+              state.swingMode = SWING_MODE.OFF;
+              break;
+            case 'both':
+              state.swingMode = SWING_MODE.BOTH;
+              break;
+            case 'vertical':
+              state.swingMode = SWING_MODE.VERTICAL;
+              break;
+            case 'horizontal':
+              state.swingMode = SWING_MODE.HORIZONTAL;
+              break;
             default:
-              this.log("Value '" + value + "' for capability 'thermostat_swing_mode' does not exist");
+              this.log(
+                "Value '" +
+                  value +
+                  "' for capability 'thermostat_swing_mode' does not exist",
+              );
               break;
           }
           break;
@@ -548,12 +884,19 @@ export class MideaDevice extends Homey.Device {
 
       state = await new SetStateCommand(this._device, state).execute();
       this._updateState(state);
-    } catch(err) {
+    } catch (err) {
       this.error(err);
       this._updatingState = false;
-      try { await this._refreshStateUnlocked(false,false); }
-      catch (refreshError) { this.error(refreshError); } // No automatic write replay
-      throw new Error("Error during adjustment of settings from device [" + this.getName() + "]"); 
+      try {
+        await this._refreshStateUnlocked(false, false);
+      } catch (refreshError) {
+        this.error(refreshError);
+      } // No automatic write replay
+      throw new Error(
+        'Error during adjustment of settings from device [' +
+          this.getName() +
+          ']',
+      );
     } finally {
       this._updatingState = false;
     }

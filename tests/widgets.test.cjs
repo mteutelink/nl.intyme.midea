@@ -1,77 +1,153 @@
-const {test}=require('node:test');
-const assert=require('node:assert/strict');
-const fs=require('node:fs'),path=require('node:path');
-const service=require('../lib/widget-service');
-const {sampleEnergy,dayReading}=require('../lib/widget-energy');
-const manifest=require('../app.json');
-function fixture(){
- const state={onoff:true,target_temperature:22,thermostat_mode:'heat',measure_power:400,thermostat_eco:false};
- const commands=[],saved=new Map();
- const make=(id)=>({getData:()=>({id,secret:'never'}),getName:()=>'<Airco '+id+'>',getAvailable:()=>true,getCapabilities:()=>Object.keys(state),hasCapability:id=>Object.hasOwn(state,id),getCapabilityValue:id=>state[id],getCapabilityOptions:id=>id==='target_temperature'?{min:18,max:28,step:.5}:id==='thermostat_mode'?{values:[{id:'heat',title:{en:'Heat',nl:'Verwarmen'}}]}:{},getStoreValue:()=>undefined,onCapability:async(...a)=>{commands.push(a)},refreshMideaFeatures:async()=>commands.push(['rescan'])});
- const devices=[make('a'),make('b')];
- const homey={drivers:{getDriver:()=>({getDevices:()=>devices})},settings:{get:k=>saved.get(k),set:(k,v)=>saved.set(k,v)},i18n:{getLanguage:()=> 'nl'},clock:{getTimezone:()=> 'Europe/Amsterdam'}};
- return {homey,commands,devices};
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs'),
+  path = require('node:path');
+const service = require('../lib/widget-service');
+const {sampleEnergy, dayReading} = require('../lib/widget-energy');
+const manifest = require('../app.json');
+function fixture() {
+  const state = {
+    onoff: true,
+    target_temperature: 22,
+    thermostat_mode: 'heat',
+    measure_power: 400,
+    thermostat_eco: false,
+  };
+  const commands = [],
+    saved = new Map();
+  const make = id => ({
+    getData: () => ({id, secret: 'never'}),
+    getName: () => '<Airco ' + id + '>',
+    getAvailable: () => true,
+    getCapabilities: () => Object.keys(state),
+    hasCapability: id => Object.hasOwn(state, id),
+    getCapabilityValue: id => state[id],
+    getCapabilityOptions: id =>
+      id === 'target_temperature'
+        ? {min: 18, max: 28, step: 0.5}
+        : id === 'thermostat_mode'
+          ? {values: [{id: 'heat', title: {en: 'Heat', nl: 'Verwarmen'}}]}
+          : {},
+    getStoreValue: () => undefined,
+    onCapability: async (...a) => {
+      commands.push(a);
+    },
+    refreshMideaFeatures: async () => commands.push(['rescan']),
+  });
+  const devices = [make('a'), make('b')];
+  const homey = {
+    drivers: {getDriver: () => ({getDevices: () => devices})},
+    settings: {get: k => saved.get(k), set: (k, v) => saved.set(k, v)},
+    i18n: {getLanguage: () => 'nl'},
+    clock: {getTimezone: () => 'Europe/Amsterdam'},
+  };
+  return {homey, commands, devices};
 }
-test('all six widget manifests and scoped API handlers are present',()=>{
- assert.equal(manifest.compatibility,'>=12.3.0');assert.equal(Object.keys(manifest.widgets).length,6);
- for(const [id,widget] of Object.entries(manifest.widgets)){
-  const dir=path.join(__dirname,'..','widgets',id);
-  const compose=require(path.join(dir,'widget.compose.json'));
-  assert.deepEqual(widget,{...compose,id});
-  const api=require(path.join(dir,'api.js'));
-  assert.deepEqual(Object.keys(api).sort(),Object.keys(widget.api).sort());
-  assert(fs.existsSync(path.join(dir,'public','index.html')));
-  for(const theme of ['light','dark']){
-    const png=fs.readFileSync(path.join(dir,'preview-'+theme+'.png'));
-    assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
-    assert(png.readUInt32BE(16)>=300 && png.readUInt32BE(20)>=160);
+test('all six widget manifests and scoped API handlers are present', () => {
+  assert.equal(manifest.compatibility, '>=12.3.0');
+  assert.equal(Object.keys(manifest.widgets).length, 6);
+  for (const [id, widget] of Object.entries(manifest.widgets)) {
+    const dir = path.join(__dirname, '..', 'widgets', id);
+    const compose = require(path.join(dir, 'widget.compose.json'));
+    assert.deepEqual(widget, {...compose, id});
+    const api = require(path.join(dir, 'api.js'));
+    assert.deepEqual(Object.keys(api).sort(), Object.keys(widget.api).sort());
+    assert(fs.existsSync(path.join(dir, 'public', 'index.html')));
+    for (const theme of ['light', 'dark']) {
+      const png = fs.readFileSync(path.join(dir, 'preview-' + theme + '.png'));
+      assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+      assert(png.readUInt32BE(16) >= 300 && png.readUInt32BE(20) >= 160);
+    }
   }
- }
 });
-test('single widget needs explicit selection when multiple aircos exist',()=>{
- const {homey}=fixture();assert.deepEqual(service.snapshot(homey,'control','instance-1').devices,[]);
- service.setSelection(homey,'control','instance-1',['a']);const s=service.snapshot(homey,'control','instance-1');
- assert.equal(s.devices[0].id,'a');assert.equal(s.devices[0].capabilities.measure_power.writable,false);
- assert.equal(s.devices[0].capabilities.target_temperature.min,18);
- assert(!JSON.stringify(s).includes('secret'));assert.equal(service.snapshot(homey,'control','instance-2').devices.length,0);
- assert.throws(()=>service.setSelection(homey,'control','instance-1',['a','b']),/selection/);
+test('single widget needs explicit selection when multiple aircos exist', () => {
+  const {homey} = fixture();
+  assert.deepEqual(
+    service.snapshot(homey, 'control', 'instance-1').devices,
+    [],
+  );
+  service.setSelection(homey, 'control', 'instance-1', ['a']);
+  const s = service.snapshot(homey, 'control', 'instance-1');
+  assert.equal(s.devices[0].id, 'a');
+  assert.equal(s.devices[0].capabilities.measure_power.writable, false);
+  assert.equal(s.devices[0].capabilities.target_temperature.min, 18);
+  assert(!JSON.stringify(s).includes('secret'));
+  assert.equal(
+    service.snapshot(homey, 'control', 'instance-2').devices.length,
+    0,
+  );
+  assert.throws(
+    () => service.setSelection(homey, 'control', 'instance-1', ['a', 'b']),
+    /selection/,
+  );
 });
-test('widget commands validate selected device, capability, allowed enum and range',async()=>{
- const {homey,commands}=fixture();service.setSelection(homey,'control','i',['a']);
- const call=(kind,id,capability,value)=>service.setValue(homey,kind,{instance:'i',id,capability,value});
- await assert.rejects(call('control','b','onoff',false),/not selected/);
- await assert.rejects(call('control','a','measure_power',0),/not allowed/);
- await assert.rejects(call('control','a','thermostat_mode','cool'),/Invalid/);
- await assert.rejects(call('control','a','target_temperature',29),/Invalid/);
- await assert.rejects(call('control','a','target_temperature',22.1),/Invalid/);
- await assert.rejects(call('energy','a','onoff',true),/not allowed/);
- await call('control','a','target_temperature',22.5);assert.deepEqual(commands,[['target_temperature',22.5,null]]);
+test('widget commands validate selected device, capability, allowed enum and range', async () => {
+  const {homey, commands} = fixture();
+  service.setSelection(homey, 'control', 'i', ['a']);
+  const call = (kind, id, capability, value) =>
+    service.setValue(homey, kind, {instance: 'i', id, capability, value});
+  await assert.rejects(call('control', 'b', 'onoff', false), /not selected/);
+  await assert.rejects(call('control', 'a', 'measure_power', 0), /not allowed/);
+  await assert.rejects(
+    call('control', 'a', 'thermostat_mode', 'cool'),
+    /Invalid/,
+  );
+  await assert.rejects(
+    call('control', 'a', 'target_temperature', 29),
+    /Invalid/,
+  );
+  await assert.rejects(
+    call('control', 'a', 'target_temperature', 22.1),
+    /Invalid/,
+  );
+  await assert.rejects(call('energy', 'a', 'onoff', true), /not allowed/);
+  await call('control', 'a', 'target_temperature', 22.5);
+  assert.deepEqual(commands, [['target_temperature', 22.5, null]]);
 });
-test('multi device selection, offline rejection, maintenance rescan isolation',async()=>{
- const {homey,devices,commands}=fixture();
- assert.equal(service.snapshot(homey,'overview','i').devices.length,2);
- service.setSelection(homey,'overview','i',['b']);assert.equal(service.snapshot(homey,'overview','i').devices[0].id,'b');
- devices[1].getAvailable=()=>false;
- await assert.rejects(service.setValue(homey,'overview',{instance:'i',id:'b',capability:'onoff',value:false}),/unavailable/);
- service.setSelection(homey,'maintenance','i',['a']);
- await service.rescan(homey,'maintenance',{instance:'i',id:'a'});assert.deepEqual(commands,[['rescan']]);
- await assert.rejects(service.rescan(homey,'technical',{instance:'i',id:'a'}),/not available/);
+test('multi device selection, offline rejection, maintenance rescan isolation', async () => {
+  const {homey, devices, commands} = fixture();
+  assert.equal(service.snapshot(homey, 'overview', 'i').devices.length, 2);
+  service.setSelection(homey, 'overview', 'i', ['b']);
+  assert.equal(service.snapshot(homey, 'overview', 'i').devices[0].id, 'b');
+  devices[1].getAvailable = () => false;
+  await assert.rejects(
+    service.setValue(homey, 'overview', {
+      instance: 'i',
+      id: 'b',
+      capability: 'onoff',
+      value: false,
+    }),
+    /unavailable/,
+  );
+  service.setSelection(homey, 'maintenance', 'i', ['a']);
+  await service.rescan(homey, 'maintenance', {instance: 'i', id: 'a'});
+  assert.deepEqual(commands, [['rescan']]);
+  await assert.rejects(
+    service.rescan(homey, 'technical', {instance: 'i', id: 'a'}),
+    /not available/,
+  );
 });
-test('daily energy uses real meter deltas, handles resets and timezone rollover',()=>{
- const zone='Europe/Amsterdam',t=Date.parse('2026-12-09T08:00:00Z');
- let s=sampleEnergy(null,100,t,zone,'bcd');
- assert.equal(dayReading(s,t,zone),null);
- s=sampleEnergy(s,102,t+60000,zone,'bcd');assert.equal(dayReading(s,t+60000,zone).kwh,2);
- s=sampleEnergy(s,0,t+120000,zone,'bcd');assert.equal(s.reset,true);
- s=sampleEnergy(s,1,t+180000,zone,'bcd');assert.equal(dayReading(s,t+180000,zone).kwh,3);
- assert.equal(dayReading(s,Date.parse('2026-12-09T23:01:00Z'),zone),null);
- s=sampleEnergy(s,200,t+240000,zone,'binary');assert.equal(s.delta,0);
- assert.equal(sampleEnergy(s,NaN,t,zone,'binary'),null);
+test('daily energy uses real meter deltas, handles resets and timezone rollover', () => {
+  const zone = 'Europe/Amsterdam',
+    t = Date.parse('2026-12-09T08:00:00Z');
+  let s = sampleEnergy(null, 100, t, zone, 'bcd');
+  assert.equal(dayReading(s, t, zone), null);
+  s = sampleEnergy(s, 102, t + 60000, zone, 'bcd');
+  assert.equal(dayReading(s, t + 60000, zone).kwh, 2);
+  s = sampleEnergy(s, 0, t + 120000, zone, 'bcd');
+  assert.equal(s.reset, true);
+  s = sampleEnergy(s, 1, t + 180000, zone, 'bcd');
+  assert.equal(dayReading(s, t + 180000, zone).kwh, 3);
+  assert.equal(dayReading(s, Date.parse('2026-12-09T23:01:00Z'), zone), null);
+  s = sampleEnergy(s, 200, t + 240000, zone, 'binary');
+  assert.equal(s.delta, 0);
+  assert.equal(sampleEnergy(s, NaN, t, zone, 'binary'), null);
 });
 
-test('unchanged daily meter reports zero after two observations',()=>{
- const t=Date.parse('2026-12-09T08:00:00Z'),zone='Europe/Amsterdam';
- const first=sampleEnergy(null,100,t,zone,'bcd');
- const second=sampleEnergy(first,100,t+60000,zone,'bcd');
- assert.equal(dayReading(second,t+60000,zone).kwh,0);
+test('unchanged daily meter reports zero after two observations', () => {
+  const t = Date.parse('2026-12-09T08:00:00Z'),
+    zone = 'Europe/Amsterdam';
+  const first = sampleEnergy(null, 100, t, zone, 'bcd');
+  const second = sampleEnergy(first, 100, t + 60000, zone, 'bcd');
+  assert.equal(dayReading(second, t + 60000, zone).kwh, 0);
 });

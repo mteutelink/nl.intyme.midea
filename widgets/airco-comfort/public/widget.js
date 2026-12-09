@@ -1,150 +1,715 @@
 'use strict';
-const KIND="comfort";
-const MULTI=['overview','energy'].includes(KIND);
-let H, settings={}, data=null, busy=false, stopped=false, timer, lastHeight=0, pickerOpen=false;
-const samples=new Map();
-const root=document.getElementById('root'),notice=document.getElementById('notice');
-const dictionary={
-select:['Select air conditioner','Selecteer airco'],selectMany:['Select air conditioners','Selecteer airco’s'],save:['Save selection','Selectie opslaan'],choose:['Choose a device to continue.','Kies een apparaat om verder te gaan.'],empty:['No paired Midea air conditioners.','Geen gekoppelde Midea-airco’s.'],online:['Online','Online'],offline:['Unavailable','Niet beschikbaar'],unknown:['Unknown','Onbekend'],off:['Off','Uit'],on:['On','Aan'],loading:['Loading…','Laden…'],failed:['Unable to retrieve data.','Gegevens ophalen mislukt.'],writeFailed:['Change rejected or not confirmed.','Wijziging geweigerd of niet bevestigd.'],saved:['Command accepted; reading back state.','Commando geaccepteerd; status wordt uitgelezen.'],refresh:['Refresh','Vernieuwen'],comfort:['Comfort','Comfort'],noFeature:['No compatible readings or controls yet.','Nog geen bevestigde metingen of bediening.'],mode:['Mode','Modus'],target:['Target','Gewenst'],inside:['Inside','Binnen'],today:['Measured today','Vandaag gemeten'],total:['Combined power','Gezamenlijk vermogen'],partial:['Partial: since first measurement today.','Gedeeltelijk: sinds eerste meting vandaag.'],reset:['Counter reset; consumption may be incomplete.','Meterreset; verbruik kan onvolledig zijn.'],cost:['Estimated cost','Geschatte kosten'],since:['Since','Sinds'],live:['Current session trend','Trend deze dashboardsessie'],features:['Detected features','Gedetecteerde functies'],probes:['Read-only probes','Alleen-lezen detectie'],rescan:['Detect features again','Functies opnieuw detecteren'],last:['Dashboard refreshed','Dashboard bijgewerkt'],filter:['Filter maintenance needed','Filteronderhoud nodig'],filterOK:['No filter alert reported','Geen filtermelding gerapporteerd'],defrost:['Defrost active','Ontdooien actief'],code:['Raw status code','Ruwe statuscode'],yes:['Yes','Ja'],no:['No','Nee'],confirmed:['Confirmed','Bevestigd'],unsupported:['Not supported','Niet ondersteund'],sensors:['Sensors','Sensoren'],controls:['Controls','Bediening'],energyCount:['Reporting devices','Rapporterende apparaten'],pending:['Working…','Bezig…']};
-function tr(k){return dictionary[k]?.[data?.language==='nl'?1:0]||k;}
-function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n;}
-function append(parent,...children){children.filter(Boolean).forEach(n=>parent.append(n));return parent;}
-function cap(d,id){return d.capabilities[id];}
-function known(c){return c&&c.value!==null&&c.value!==undefined;}
-function fmt(c){if(!known(c))return '—';if(c.type==='boolean')return tr(c.value?'on':'off');if(c.type==='enum')return c.choices?.find(x=>x.id===c.value)?.label||String(c.value);return new Intl.NumberFormat(data?.language==='nl'?'nl-NL':'en-GB',{maximumFractionDigits:2}).format(c.value)+(c.unit?' '+c.unit:'');}
-function number(v,unit='',digits=2){return Number.isFinite(v)?new Intl.NumberFormat(data?.language==='nl'?'nl-NL':'en-GB',{maximumFractionDigits:digits}).format(v)+(unit?' '+unit:''):'—';}
-function btn(label,fn,disabled=false,pressed){const b=el('button','',label);b.type='button';b.disabled=busy||disabled;if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));b.addEventListener('click',fn);return b;}
-function updateHeight(){const h=Math.ceil(document.body.scrollHeight);if(h!==lastHeight&&H?.setHeight){lastHeight=h;Promise.resolve(H.setHeight(h)).catch(()=>{});}}
-function status(d){const s=el('small');s.append(el('span','dot'+(d.available?' online':'')),document.createTextNode(tr(d.available?'online':'offline')));return s;}
-function command(d,c,value){if(!d.available||!c?.writable||busy)return;runAction('/value',{id:d.id,capability:c.id,value});}
-async function runAction(path,body){
- if(busy)return;busy=true;notice.textContent=tr('pending');render();
- try{await H.api('POST',path,{instance:H.getWidgetInstanceId(),...body});notice.textContent=path==='/selection'?'':tr('saved');}
- catch{notice.textContent=tr('writeFailed');}
- finally{busy=false;await refresh(true);}
+const KIND = 'comfort';
+const MULTI = ['overview', 'energy'].includes(KIND);
+let H,
+  settings = {},
+  data = null,
+  busy = false,
+  stopped = false,
+  timer,
+  lastHeight = 0,
+  pickerOpen = false;
+const samples = new Map();
+const root = document.getElementById('root'),
+  notice = document.getElementById('notice');
+const dictionary = {
+  select: ['Select air conditioner', 'Selecteer airco'],
+  selectMany: ['Select air conditioners', 'Selecteer airco’s'],
+  save: ['Save selection', 'Selectie opslaan'],
+  choose: [
+    'Choose a device to continue.',
+    'Kies een apparaat om verder te gaan.',
+  ],
+  empty: [
+    'No paired Midea air conditioners.',
+    'Geen gekoppelde Midea-airco’s.',
+  ],
+  online: ['Online', 'Online'],
+  offline: ['Unavailable', 'Niet beschikbaar'],
+  unknown: ['Unknown', 'Onbekend'],
+  off: ['Off', 'Uit'],
+  on: ['On', 'Aan'],
+  loading: ['Loading…', 'Laden…'],
+  failed: ['Unable to retrieve data.', 'Gegevens ophalen mislukt.'],
+  writeFailed: [
+    'Change rejected or not confirmed.',
+    'Wijziging geweigerd of niet bevestigd.',
+  ],
+  saved: [
+    'Command accepted; reading back state.',
+    'Commando geaccepteerd; status wordt uitgelezen.',
+  ],
+  refresh: ['Refresh', 'Vernieuwen'],
+  comfort: ['Comfort', 'Comfort'],
+  noFeature: [
+    'No compatible readings or controls yet.',
+    'Nog geen bevestigde metingen of bediening.',
+  ],
+  mode: ['Mode', 'Modus'],
+  target: ['Target', 'Gewenst'],
+  inside: ['Inside', 'Binnen'],
+  today: ['Measured today', 'Vandaag gemeten'],
+  total: ['Combined power', 'Gezamenlijk vermogen'],
+  partial: [
+    'Partial: since first measurement today.',
+    'Gedeeltelijk: sinds eerste meting vandaag.',
+  ],
+  reset: [
+    'Counter reset; consumption may be incomplete.',
+    'Meterreset; verbruik kan onvolledig zijn.',
+  ],
+  cost: ['Estimated cost', 'Geschatte kosten'],
+  since: ['Since', 'Sinds'],
+  live: ['Current session trend', 'Trend deze dashboardsessie'],
+  features: ['Detected features', 'Gedetecteerde functies'],
+  probes: ['Read-only probes', 'Alleen-lezen detectie'],
+  rescan: ['Detect features again', 'Functies opnieuw detecteren'],
+  last: ['Dashboard refreshed', 'Dashboard bijgewerkt'],
+  filter: ['Filter maintenance needed', 'Filteronderhoud nodig'],
+  filterOK: ['No filter alert reported', 'Geen filtermelding gerapporteerd'],
+  defrost: ['Defrost active', 'Ontdooien actief'],
+  code: ['Raw status code', 'Ruwe statuscode'],
+  yes: ['Yes', 'Ja'],
+  no: ['No', 'Nee'],
+  confirmed: ['Confirmed', 'Bevestigd'],
+  unsupported: ['Not supported', 'Niet ondersteund'],
+  sensors: ['Sensors', 'Sensoren'],
+  controls: ['Controls', 'Bediening'],
+  energyCount: ['Reporting devices', 'Rapporterende apparaten'],
+  pending: ['Working…', 'Bezig…'],
+};
+function tr(k) {
+  return dictionary[k]?.[data?.language === 'nl' ? 1 : 0] || k;
 }
-function devicePicker(){
- const box=el('details');box.open=pickerOpen||!data.selected.length;
- box.addEventListener('toggle',()=>{pickerOpen=box.open;updateHeight();});
- box.append(el('summary','sub',tr(MULTI?'selectMany':'select')+' · '+data.selected.length));
- if(!data.choices.length){box.append(el('p','sub',tr('empty')));return box;}
- if(!MULTI){
-  const select=el('select');select.setAttribute('aria-label',tr('select'));const first=el('option','',tr('choose'));first.value='';select.append(first);
-  for(const choice of data.choices){const o=el('option','',choice.name);o.value=choice.id;select.append(o);}select.value=data.selected[0]||'';select.disabled=busy;select.addEventListener('change',()=>runAction('/selection',{ids:select.value?[select.value]:[]}));box.append(select);
- }else{
-  const fieldset=el('fieldset','pick');const inputs=[];
-  for(const choice of data.choices){const input=el('input');input.type='checkbox';input.value=choice.id;input.checked=data.selected.includes(choice.id);input.disabled=busy;inputs.push(input);append(fieldset,append(el('label'),input,el('span','',choice.name)));}
-  box.append(fieldset,btn(tr('save'),()=>runAction('/selection',{ids:inputs.filter(x=>x.checked).map(x=>x.value)})));
- }
- return box;
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = String(text);
+  return n;
 }
-function unitImage(d){
- const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 220 100');svg.setAttribute('class','unit');svg.setAttribute('aria-hidden','true');
- const add=(tag,attrs,text)=>{const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(text!==undefined)n.textContent=text;svg.append(n);};
- add('rect',{x:7,y:8,width:206,height:57,rx:11,fill:'#eceff3',stroke:'#c1cbd4'});add('path',{d:'M11 45 H209 V55 Q209 62 202 62 H18 Q11 62 11 55Z',fill:'#424b57'});add('path',{d:'M19 52 H201 M19 57 H201',stroke:'#8f9aa5','stroke-width':1});
- add('text',{x:188,y:34,'font-size':15,'font-weight':600,'text-anchor':'middle',fill:'#586573'},known(cap(d,'measure_temperature'))?String(Math.round(cap(d,'measure_temperature').value))+'°':'—');
- if(cap(d,'onoff')?.value===true&&d.available){const color=cap(d,'thermostat_mode')?.value==='heat'?'#f3a14c':'#498ff2';for(const x of [55,110,165])add('path',{d:'M'+x+' 68 q-8 13 0 26',fill:'none',stroke:color,'stroke-width':3,'stroke-linecap':'round',opacity:.8});}
- return svg;
+function append(parent, ...children) {
+  children.filter(Boolean).forEach(n => parent.append(n));
+  return parent;
 }
-function heading(d){return append(el('div','row spread'),el('span','name grow',d.name),status(d));}
-function toggle(d,c){return btn(c.label,()=>command(d,c,!c.value),!c.writable||typeof c.value!=='boolean',c.value===true);}
-function selector(d,c){const select=el('select');select.setAttribute('aria-label',c.label);
- const ph=el('option','',tr('unknown'));ph.value='';ph.disabled=true;select.append(ph);
- for(const choice of c.choices||[]){const o=el('option','',choice.label);o.value=choice.id;select.append(o);}select.value=known(c)?c.value:'';select.disabled=busy||!c.writable||!c.choices?.length;select.addEventListener('change',()=>command(d,c,select.value));return append(el('label'),el('span','sub',c.label),select);
+function cap(d, id) {
+  return d.capabilities[id];
 }
-function adjustment(d,c){
- const r=el('div','temp');if(!known(c))return append(r,el('span','value','—'));
- const step=Number.isFinite(c.step)&&c.step>0?c.step:1;
- const change=delta=>Math.round((c.value+delta)*1000)/1000;
- append(r,btn('−',()=>command(d,c,change(-step)),!c.writable||change(-step)<(c.min??-Infinity)),el('span','value',fmt(c)),btn('+',()=>command(d,c,change(step)),!c.writable||change(step)>(c.max??Infinity)));
- return r;
+function known(c) {
+  return c && c.value !== null && c.value !== undefined;
 }
-function tile(c){return append(el('div','tile'),el('small','',c.label),el('span','value',fmt(c)));}
-function tiles(d,ids){const g=el('div','tiles');for(const id of ids){const c=cap(d,id);if(c)g.append(tile(c));}return g.children.length?g:null;}
-function comfortControls(d,all){
- const excluded=new Set(['onoff','target_temperature','thermostat_mode','thermostat_fan_speed','thermostat_swing_mode']);
- const cs=Object.values(d.capabilities).filter(c=>c.writable&&!excluded.has(c.id));
- const chosen=all?cs:cs.filter(c=>['thermostat_eco','thermostat_ieco','thermostat_boost','thermostat_sleep','thermostat_silent','thermostat_display'].includes(c.id));
- const group=el('div','controls'),buttons=el('div','toggles');
- for(const c of chosen){if(c.type==='boolean')buttons.append(toggle(d,c));else if(c.type==='enum')group.append(selector(d,c));else if(c.type==='number')group.append(append(el('label'),el('span','sub',c.label),adjustment(d,c)));}
- if(buttons.children.length)group.prepend(buttons);return group.children.length?group:el('div','sub',tr('noFeature'));
+function fmt(c) {
+  if (!known(c)) return '—';
+  if (c.type === 'boolean') return tr(c.value ? 'on' : 'off');
+  if (c.type === 'enum')
+    return c.choices?.find(x => x.id === c.value)?.label || String(c.value);
+  return (
+    new Intl.NumberFormat(data?.language === 'nl' ? 'nl-NL' : 'en-GB', {
+      maximumFractionDigits: 2,
+    }).format(c.value) + (c.unit ? ' ' + c.unit : '')
+  );
 }
-function control(d,compact=false){
- const wrap=el('div','stack device'+(!d.available?' offline':''));
- const power=cap(d,'onoff'),mode=cap(d,'thermostat_mode'),target=cap(d,'target_temperature'),inside=cap(d,'measure_temperature');
- wrap.append(heading(d));
- if(!compact){
- const left=append(el('div','stack'),el('small','',tr('inside')),el('div','large',fmt(inside)),el('small','mode-'+mode?.value,fmt(mode)));
- wrap.append(append(el('div','hero'),unitImage(d),left));
- }else{wrap.append(append(el('div','row spread'),el('span','value',fmt(inside)),el('small','mode-'+mode?.value,fmt(mode))));}
- const powerRow=el('div','row spread');if(target)powerRow.append(append(el('div','stack grow'),el('small','',tr('target')),adjustment(d,target)));
- if(power)powerRow.append(toggle(d,power));if(powerRow.children.length)wrap.append(powerRow);
- const ctr=el('div','controls');for(const id of compact?['thermostat_mode']:['thermostat_mode','thermostat_fan_speed','thermostat_swing_mode']){const c=cap(d,id);if(c)ctr.append(selector(d,c));}if(ctr.children.length)wrap.append(ctr);
- if(!compact){const extras=tiles(d,['measure_temperature.outside','measure_humidity','measure_power']);if(extras)wrap.append(extras);wrap.append(comfortControls(d,false));}
- return wrap;
+function number(v, unit = '', digits = 2) {
+  return Number.isFinite(v)
+    ? new Intl.NumberFormat(data?.language === 'nl' ? 'nl-NL' : 'en-GB', {
+        maximumFractionDigits: digits,
+      }).format(v) + (unit ? ' ' + unit : '')
+    : '—';
 }
-function trend(key,value){
- if(!Number.isFinite(value))return null;
- const a=samples.get(key)||[];const now=Date.now();if(!a.length||now-a[a.length-1].time>=5000){a.push({time:now,value});while(a.length>45)a.shift();samples.set(key,a);}
- if(a.length<2)return null;const min=Math.min(...a.map(v=>v.value)),max=Math.max(...a.map(v=>v.value)),span=Math.max(1,max-min);
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 240 50');svg.setAttribute('class','chart');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',a.map((v,i)=>(i?'L':'M')+(i*240/(a.length-1))+' '+(45-(v.value-min)/span*40)).join(' '));svg.append(path);return svg;
+function btn(label, fn, disabled = false, pressed) {
+  const b = el('button', '', label);
+  b.type = 'button';
+  b.disabled = busy || disabled;
+  if (pressed !== undefined) b.setAttribute('aria-pressed', String(pressed));
+  b.addEventListener('click', fn);
+  return b;
 }
-function energy(){
- const ds=data.devices,reporting=ds.filter(d=>d.available&&known(cap(d,'measure_power'))),sum=reporting.length?reporting.reduce((s,d)=>s+cap(d,'measure_power').value,0):null;
- const box=el('div','stack');box.append(el('small','',tr('total')),append(el('div','total'),el('span','large',number(sum,'W',0)),el('small','',reporting.length+'/'+ds.length)));
- const chart=trend('combined:'+ds.map(d=>d.id).join(','),sum);if(chart)box.append(chart,el('small','',tr('live')));
- for(const d of ds){
-  const item=append(el('div','stack device'),heading(d));const g=tiles(d,['measure_power','meter_power','measure_cycle_energy','measure_outdoor_unit_power']);if(g)item.append(g);
-  if(d.today){item.append(append(el('div','row spread'),el('small','',tr('today')),el('span','value',number(d.today.kwh,'kWh'))),el('small','',tr('partial')+' '+tr('since')+' '+new Date(d.today.startedAt).toLocaleTimeString(data.language,{hour:'2-digit',minute:'2-digit'})));
-   if(d.today.reset)item.append(el('small','warn',tr('reset')));
-   if(settings.cost_enabled===true&&Number.isFinite(settings.tariff)&&settings.tariff>=0)item.append(append(el('div','row spread'),el('small','',tr('cost')),el('span','value',number(d.today.kwh*settings.tariff,'€'))));
+function updateHeight() {
+  const h = Math.ceil(document.body.scrollHeight);
+  if (h !== lastHeight && H?.setHeight) {
+    lastHeight = h;
+    Promise.resolve(H.setHeight(h)).catch(() => {});
   }
-  if(!g&&!d.today)item.append(el('small','',tr('noFeature')));box.append(item);
- }
- return box;
 }
-function technical(d){
- const ids=['measure_compressor_frequency','measure_compressor_target_frequency','measure_current','measure_voltage','measure_fan_speed_indoor','measure_fan_target_speed','measure_fan_speed_outdoor','measure_coil_temperature_indoor','measure_coil_temperature_outdoor','measure_discharge_temperature','measure_outdoor_unit_power','measure_bb_compressor_frequency','measure_bb_indoor_temperature','measure_bb_outdoor_temperature','measure_bb_humidity','measure_diagnostic_vertical_angle','measure_diagnostic_horizontal_angle','midea_water_pump_running','midea_breeze_control_raw','midea_airflow_direction_raw','midea_cascade_raw'];
- return append(el('div','stack'),heading(d),tiles(d,ids)||el('p','sub',tr('noFeature')));
+function status(d) {
+  const s = el('small');
+  s.append(
+    el('span', 'dot' + (d.available ? ' online' : '')),
+    document.createTextNode(tr(d.available ? 'online' : 'offline')),
+  );
+  return s;
 }
-function maintenance(d){
- const box=append(el('div','stack'),heading(d));const filter=cap(d,'alarm_filter');if(known(filter))box.append(el('div','status'+(filter.value?' warn':''),tr(filter.value?'filter':'filterOK')));
- if(cap(d,'alarm_defrost')?.value===true)box.append(el('div','status warn',tr('defrost')));
- const g=tiles(d,['midea_error_code','measure_operating_hours','measure_powered_hours','measure_cycle_hours','midea_bb_detected']);if(g)box.append(g);
- if(d.features?.length){const list=el('details');list.append(el('summary','sub',tr('features')+' · '+d.features.filter(f=>f.value===true).length));for(const f of d.features){list.append(append(el('div','row spread'),el('small','',f.name),el('small','value',typeof f.value==='boolean'?tr(f.value?'confirmed':'unsupported'):String(f.value))));}box.append(list);}
- if(d.probes?.length){const list=el('details');list.append(el('summary','sub',tr('probes')+' · '+d.probes.length));for(const p of d.probes)list.append(append(el('div','row spread'),el('small','',p.name),el('small','',tr(p.status))));box.append(list);}
- box.append(btn(tr('rescan'),()=>runAction('/rescan',{id:d.id}),!d.available));return box;
+function command(d, c, value) {
+  if (!d.available || !c?.writable || busy) return;
+  runAction('/value', {id: d.id, capability: c.id, value});
 }
-function render(){
- if(!data)return;
- const picker=root.querySelector('details');if(picker&&picker.open)pickerOpen=true;
- root.replaceChildren(devicePicker());
- if(!data.devices.length){root.append(el('div','status',tr(data.choices.length?'choose':'empty')));updateHeight();return;}
- if(KIND==='energy')root.append(energy());
- else for(const d of data.devices){
-  if(KIND==='control'||KIND==='overview')root.append(control(d,KIND==='overview'));
-  else if(KIND==='comfort')root.append(append(el('div','stack'),heading(d),comfortControls(d,true)));
-  else if(KIND==='technical')root.append(technical(d));
-  else if(KIND==='maintenance')root.append(maintenance(d));
- }
- root.append(append(el('div','refresh'),el('small','',tr('last')+' '+new Date().toLocaleTimeString(data.language,{hour:'2-digit',minute:'2-digit'})),btn('↻',()=>refresh(true),busy)));
- updateHeight();
+async function runAction(path, body) {
+  if (busy) return;
+  busy = true;
+  notice.textContent = tr('pending');
+  render();
+  try {
+    await H.api('POST', path, {instance: H.getWidgetInstanceId(), ...body});
+    notice.textContent = path === '/selection' ? '' : tr('saved');
+  } catch {
+    notice.textContent = tr('writeFailed');
+  } finally {
+    busy = false;
+    await refresh(true);
+  }
 }
-let refreshing=false;
-async function refresh(force=false){
- if(stopped||refreshing||busy)return;
- // Do not discard in-progress checkbox selections or native dropdown interaction.
- if(!force&&(pickerOpen||root.contains(document.activeElement)))return;
- refreshing=true;
- try{const result=await H.api('POST','/snapshot',{instance:H.getWidgetInstanceId()});if(!result||!Array.isArray(result.devices))throw Error('Invalid response');data=result;render();}
- catch{notice.textContent=tr('failed');if(!data)root.replaceChildren(btn(tr('refresh'),()=>refresh(true)));updateHeight();}
- finally{refreshing=false;}
+function devicePicker() {
+  const box = el('details');
+  box.open = pickerOpen || !data.selected.length;
+  box.addEventListener('toggle', () => {
+    pickerOpen = box.open;
+    updateHeight();
+  });
+  box.append(
+    el(
+      'summary',
+      'sub',
+      tr(MULTI ? 'selectMany' : 'select') + ' · ' + data.selected.length,
+    ),
+  );
+  if (!data.choices.length) {
+    box.append(el('p', 'sub', tr('empty')));
+    return box;
+  }
+  if (!MULTI) {
+    const select = el('select');
+    select.setAttribute('aria-label', tr('select'));
+    const first = el('option', '', tr('choose'));
+    first.value = '';
+    select.append(first);
+    for (const choice of data.choices) {
+      const o = el('option', '', choice.name);
+      o.value = choice.id;
+      select.append(o);
+    }
+    select.value = data.selected[0] || '';
+    select.disabled = busy;
+    select.addEventListener('change', () =>
+      runAction('/selection', {ids: select.value ? [select.value] : []}),
+    );
+    box.append(select);
+  } else {
+    const fieldset = el('fieldset', 'pick');
+    const inputs = [];
+    for (const choice of data.choices) {
+      const input = el('input');
+      input.type = 'checkbox';
+      input.value = choice.id;
+      input.checked = data.selected.includes(choice.id);
+      input.disabled = busy;
+      inputs.push(input);
+      append(fieldset, append(el('label'), input, el('span', '', choice.name)));
+    }
+    box.append(
+      fieldset,
+      btn(tr('save'), () =>
+        runAction('/selection', {
+          ids: inputs.filter(x => x.checked).map(x => x.value),
+        }),
+      ),
+    );
+  }
+  return box;
 }
-function onHomeyReady(Homey){
- H=Homey;settings=H.getSettings()||{};root.append(el('div','status',tr('loading')));H.ready();
- refresh(true);
- const seconds=Math.max(5,Math.min(60,Number(settings.refresh_seconds)||15));timer=setInterval(()=>{if(!document.hidden)refresh();},seconds*1000);
- window.addEventListener('pagehide',()=>{stopped=true;clearInterval(timer);});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true);});
- if(typeof ResizeObserver==='function')new ResizeObserver(updateHeight).observe(document.body);
+function unitImage(d) {
+  const ns = 'http://www.w3.org/2000/svg',
+    svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 220 100');
+  svg.setAttribute('class', 'unit');
+  svg.setAttribute('aria-hidden', 'true');
+  const add = (tag, attrs, text) => {
+    const n = document.createElementNS(ns, tag);
+    Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, String(v)));
+    if (text !== undefined) n.textContent = text;
+    svg.append(n);
+  };
+  add('rect', {
+    x: 7,
+    y: 8,
+    width: 206,
+    height: 57,
+    rx: 11,
+    fill: '#eceff3',
+    stroke: '#c1cbd4',
+  });
+  add('path', {
+    d: 'M11 45 H209 V55 Q209 62 202 62 H18 Q11 62 11 55Z',
+    fill: '#424b57',
+  });
+  add('path', {
+    d: 'M19 52 H201 M19 57 H201',
+    stroke: '#8f9aa5',
+    'stroke-width': 1,
+  });
+  add(
+    'text',
+    {
+      x: 188,
+      y: 34,
+      'font-size': 15,
+      'font-weight': 600,
+      'text-anchor': 'middle',
+      fill: '#586573',
+    },
+    known(cap(d, 'measure_temperature'))
+      ? String(Math.round(cap(d, 'measure_temperature').value)) + '°'
+      : '—',
+  );
+  if (cap(d, 'onoff')?.value === true && d.available) {
+    const color =
+      cap(d, 'thermostat_mode')?.value === 'heat' ? '#f3a14c' : '#498ff2';
+    for (const x of [55, 110, 165])
+      add('path', {
+        d: 'M' + x + ' 68 q-8 13 0 26',
+        fill: 'none',
+        stroke: color,
+        'stroke-width': 3,
+        'stroke-linecap': 'round',
+        opacity: 0.8,
+      });
+  }
+  return svg;
+}
+function heading(d) {
+  return append(
+    el('div', 'row spread'),
+    el('span', 'name grow', d.name),
+    status(d),
+  );
+}
+function toggle(d, c) {
+  return btn(
+    c.label,
+    () => command(d, c, !c.value),
+    !c.writable || typeof c.value !== 'boolean',
+    c.value === true,
+  );
+}
+function selector(d, c) {
+  const select = el('select');
+  select.setAttribute('aria-label', c.label);
+  const ph = el('option', '', tr('unknown'));
+  ph.value = '';
+  ph.disabled = true;
+  select.append(ph);
+  for (const choice of c.choices || []) {
+    const o = el('option', '', choice.label);
+    o.value = choice.id;
+    select.append(o);
+  }
+  select.value = known(c) ? c.value : '';
+  select.disabled = busy || !c.writable || !c.choices?.length;
+  select.addEventListener('change', () => command(d, c, select.value));
+  return append(el('label'), el('span', 'sub', c.label), select);
+}
+function adjustment(d, c) {
+  const r = el('div', 'temp');
+  if (!known(c)) return append(r, el('span', 'value', '—'));
+  const step = Number.isFinite(c.step) && c.step > 0 ? c.step : 1;
+  const change = delta => Math.round((c.value + delta) * 1000) / 1000;
+  append(
+    r,
+    btn(
+      '−',
+      () => command(d, c, change(-step)),
+      !c.writable || change(-step) < (c.min ?? -Infinity),
+    ),
+    el('span', 'value', fmt(c)),
+    btn(
+      '+',
+      () => command(d, c, change(step)),
+      !c.writable || change(step) > (c.max ?? Infinity),
+    ),
+  );
+  return r;
+}
+function tile(c) {
+  return append(
+    el('div', 'tile'),
+    el('small', '', c.label),
+    el('span', 'value', fmt(c)),
+  );
+}
+function tiles(d, ids) {
+  const g = el('div', 'tiles');
+  for (const id of ids) {
+    const c = cap(d, id);
+    if (c) g.append(tile(c));
+  }
+  return g.children.length ? g : null;
+}
+function comfortControls(d, all) {
+  const excluded = new Set([
+    'onoff',
+    'target_temperature',
+    'thermostat_mode',
+    'thermostat_fan_speed',
+    'thermostat_swing_mode',
+  ]);
+  const cs = Object.values(d.capabilities).filter(
+    c => c.writable && !excluded.has(c.id),
+  );
+  const chosen = all
+    ? cs
+    : cs.filter(c =>
+        [
+          'thermostat_eco',
+          'thermostat_ieco',
+          'thermostat_boost',
+          'thermostat_sleep',
+          'thermostat_silent',
+          'thermostat_display',
+        ].includes(c.id),
+      );
+  const group = el('div', 'controls'),
+    buttons = el('div', 'toggles');
+  for (const c of chosen) {
+    if (c.type === 'boolean') buttons.append(toggle(d, c));
+    else if (c.type === 'enum') group.append(selector(d, c));
+    else if (c.type === 'number')
+      group.append(
+        append(el('label'), el('span', 'sub', c.label), adjustment(d, c)),
+      );
+  }
+  if (buttons.children.length) group.prepend(buttons);
+  return group.children.length ? group : el('div', 'sub', tr('noFeature'));
+}
+function control(d, compact = false) {
+  const wrap = el('div', 'stack device' + (!d.available ? ' offline' : ''));
+  const power = cap(d, 'onoff'),
+    mode = cap(d, 'thermostat_mode'),
+    target = cap(d, 'target_temperature'),
+    inside = cap(d, 'measure_temperature');
+  wrap.append(heading(d));
+  if (!compact) {
+    const left = append(
+      el('div', 'stack'),
+      el('small', '', tr('inside')),
+      el('div', 'large', fmt(inside)),
+      el('small', 'mode-' + mode?.value, fmt(mode)),
+    );
+    wrap.append(append(el('div', 'hero'), unitImage(d), left));
+  } else {
+    wrap.append(
+      append(
+        el('div', 'row spread'),
+        el('span', 'value', fmt(inside)),
+        el('small', 'mode-' + mode?.value, fmt(mode)),
+      ),
+    );
+  }
+  const powerRow = el('div', 'row spread');
+  if (target)
+    powerRow.append(
+      append(
+        el('div', 'stack grow'),
+        el('small', '', tr('target')),
+        adjustment(d, target),
+      ),
+    );
+  if (power) powerRow.append(toggle(d, power));
+  if (powerRow.children.length) wrap.append(powerRow);
+  const ctr = el('div', 'controls');
+  for (const id of compact
+    ? ['thermostat_mode']
+    : ['thermostat_mode', 'thermostat_fan_speed', 'thermostat_swing_mode']) {
+    const c = cap(d, id);
+    if (c) ctr.append(selector(d, c));
+  }
+  if (ctr.children.length) wrap.append(ctr);
+  if (!compact) {
+    const extras = tiles(d, [
+      'measure_temperature.outside',
+      'measure_humidity',
+      'measure_power',
+    ]);
+    if (extras) wrap.append(extras);
+    wrap.append(comfortControls(d, false));
+  }
+  return wrap;
+}
+function trend(key, value) {
+  if (!Number.isFinite(value)) return null;
+  const a = samples.get(key) || [];
+  const now = Date.now();
+  if (!a.length || now - a[a.length - 1].time >= 5000) {
+    a.push({time: now, value});
+    while (a.length > 45) a.shift();
+    samples.set(key, a);
+  }
+  if (a.length < 2) return null;
+  const min = Math.min(...a.map(v => v.value)),
+    max = Math.max(...a.map(v => v.value)),
+    span = Math.max(1, max - min);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 240 50');
+  svg.setAttribute('class', 'chart');
+  const path = document.createElementNS(svg.namespaceURI, 'path');
+  path.setAttribute(
+    'd',
+    a
+      .map(
+        (v, i) =>
+          (i ? 'L' : 'M') +
+          (i * 240) / (a.length - 1) +
+          ' ' +
+          (45 - ((v.value - min) / span) * 40),
+      )
+      .join(' '),
+  );
+  svg.append(path);
+  return svg;
+}
+function energy() {
+  const ds = data.devices,
+    reporting = ds.filter(d => d.available && known(cap(d, 'measure_power'))),
+    sum = reporting.length
+      ? reporting.reduce((s, d) => s + cap(d, 'measure_power').value, 0)
+      : null;
+  const box = el('div', 'stack');
+  box.append(
+    el('small', '', tr('total')),
+    append(
+      el('div', 'total'),
+      el('span', 'large', number(sum, 'W', 0)),
+      el('small', '', reporting.length + '/' + ds.length),
+    ),
+  );
+  const chart = trend('combined:' + ds.map(d => d.id).join(','), sum);
+  if (chart) box.append(chart, el('small', '', tr('live')));
+  for (const d of ds) {
+    const item = append(el('div', 'stack device'), heading(d));
+    const g = tiles(d, [
+      'measure_power',
+      'meter_power',
+      'measure_cycle_energy',
+      'measure_outdoor_unit_power',
+    ]);
+    if (g) item.append(g);
+    if (d.today) {
+      item.append(
+        append(
+          el('div', 'row spread'),
+          el('small', '', tr('today')),
+          el('span', 'value', number(d.today.kwh, 'kWh')),
+        ),
+        el(
+          'small',
+          '',
+          tr('partial') +
+            ' ' +
+            tr('since') +
+            ' ' +
+            new Date(d.today.startedAt).toLocaleTimeString(data.language, {
+              hour: '2-digit',
+              minute: '2-digit',
+            }),
+        ),
+      );
+      if (d.today.reset) item.append(el('small', 'warn', tr('reset')));
+      if (
+        settings.cost_enabled === true &&
+        Number.isFinite(settings.tariff) &&
+        settings.tariff >= 0
+      )
+        item.append(
+          append(
+            el('div', 'row spread'),
+            el('small', '', tr('cost')),
+            el('span', 'value', number(d.today.kwh * settings.tariff, '€')),
+          ),
+        );
+    }
+    if (!g && !d.today) item.append(el('small', '', tr('noFeature')));
+    box.append(item);
+  }
+  return box;
+}
+function technical(d) {
+  const ids = [
+    'measure_compressor_frequency',
+    'measure_compressor_target_frequency',
+    'measure_current',
+    'measure_voltage',
+    'measure_fan_speed_indoor',
+    'measure_fan_target_speed',
+    'measure_fan_speed_outdoor',
+    'measure_coil_temperature_indoor',
+    'measure_coil_temperature_outdoor',
+    'measure_discharge_temperature',
+    'measure_outdoor_unit_power',
+    'measure_bb_compressor_frequency',
+    'measure_bb_indoor_temperature',
+    'measure_bb_outdoor_temperature',
+    'measure_bb_humidity',
+    'measure_diagnostic_vertical_angle',
+    'measure_diagnostic_horizontal_angle',
+    'midea_water_pump_running',
+    'midea_breeze_control_raw',
+    'midea_airflow_direction_raw',
+    'midea_cascade_raw',
+  ];
+  return append(
+    el('div', 'stack'),
+    heading(d),
+    tiles(d, ids) || el('p', 'sub', tr('noFeature')),
+  );
+}
+function maintenance(d) {
+  const box = append(el('div', 'stack'), heading(d));
+  const filter = cap(d, 'alarm_filter');
+  if (known(filter))
+    box.append(
+      el(
+        'div',
+        'status' + (filter.value ? ' warn' : ''),
+        tr(filter.value ? 'filter' : 'filterOK'),
+      ),
+    );
+  if (cap(d, 'alarm_defrost')?.value === true)
+    box.append(el('div', 'status warn', tr('defrost')));
+  const g = tiles(d, [
+    'midea_error_code',
+    'measure_operating_hours',
+    'measure_powered_hours',
+    'measure_cycle_hours',
+    'midea_bb_detected',
+  ]);
+  if (g) box.append(g);
+  if (d.features?.length) {
+    const list = el('details');
+    list.append(
+      el(
+        'summary',
+        'sub',
+        tr('features') +
+          ' · ' +
+          d.features.filter(f => f.value === true).length,
+      ),
+    );
+    for (const f of d.features) {
+      list.append(
+        append(
+          el('div', 'row spread'),
+          el('small', '', f.name),
+          el(
+            'small',
+            'value',
+            typeof f.value === 'boolean'
+              ? tr(f.value ? 'confirmed' : 'unsupported')
+              : String(f.value),
+          ),
+        ),
+      );
+    }
+    box.append(list);
+  }
+  if (d.probes?.length) {
+    const list = el('details');
+    list.append(el('summary', 'sub', tr('probes') + ' · ' + d.probes.length));
+    for (const p of d.probes)
+      list.append(
+        append(
+          el('div', 'row spread'),
+          el('small', '', p.name),
+          el('small', '', tr(p.status)),
+        ),
+      );
+    box.append(list);
+  }
+  box.append(
+    btn(tr('rescan'), () => runAction('/rescan', {id: d.id}), !d.available),
+  );
+  return box;
+}
+function render() {
+  if (!data) return;
+  const picker = root.querySelector('details');
+  if (picker && picker.open) pickerOpen = true;
+  root.replaceChildren(devicePicker());
+  if (!data.devices.length) {
+    root.append(
+      el('div', 'status', tr(data.choices.length ? 'choose' : 'empty')),
+    );
+    updateHeight();
+    return;
+  }
+  if (KIND === 'energy') root.append(energy());
+  else
+    for (const d of data.devices) {
+      if (KIND === 'control' || KIND === 'overview')
+        root.append(control(d, KIND === 'overview'));
+      else if (KIND === 'comfort')
+        root.append(
+          append(el('div', 'stack'), heading(d), comfortControls(d, true)),
+        );
+      else if (KIND === 'technical') root.append(technical(d));
+      else if (KIND === 'maintenance') root.append(maintenance(d));
+    }
+  root.append(
+    append(
+      el('div', 'refresh'),
+      el(
+        'small',
+        '',
+        tr('last') +
+          ' ' +
+          new Date().toLocaleTimeString(data.language, {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+      ),
+      btn('↻', () => refresh(true), busy),
+    ),
+  );
+  updateHeight();
+}
+let refreshing = false;
+async function refresh(force = false) {
+  if (stopped || refreshing || busy) return;
+  // Do not discard in-progress checkbox selections or native dropdown interaction.
+  if (!force && (pickerOpen || root.contains(document.activeElement))) return;
+  refreshing = true;
+  try {
+    const result = await H.api('POST', '/snapshot', {
+      instance: H.getWidgetInstanceId(),
+    });
+    if (!result || !Array.isArray(result.devices))
+      throw Error('Invalid response');
+    data = result;
+    render();
+  } catch {
+    notice.textContent = tr('failed');
+    if (!data) root.replaceChildren(btn(tr('refresh'), () => refresh(true)));
+    updateHeight();
+  } finally {
+    refreshing = false;
+  }
+}
+function onHomeyReady(Homey) {
+  H = Homey;
+  settings = H.getSettings() || {};
+  root.append(el('div', 'status', tr('loading')));
+  H.ready();
+  refresh(true);
+  const seconds = Math.max(
+    5,
+    Math.min(60, Number(settings.refresh_seconds) || 15),
+  );
+  timer = setInterval(() => {
+    if (!document.hidden) refresh();
+  }, seconds * 1000);
+  window.addEventListener('pagehide', () => {
+    stopped = true;
+    clearInterval(timer);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh(true);
+  });
+  if (typeof ResizeObserver === 'function')
+    new ResizeObserver(updateHeight).observe(document.body);
 }
