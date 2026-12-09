@@ -11,5 +11,9 @@
   "max": 1,
   "step": 0.01,
   "decimals": 2,
-  "icon": "/assets/capabilities/thermostat_fan_speed_percentage.svg"
+  "icon": "/assets/capabilities/thermostat_fan_speed_percentage.svg",
+  "units": {
+    "en": "%",
+    "nl": "%"
+  }
 }

@@ -529,4 +529,13 @@ test('native fan slider normalizes exact percentages without changing the preset
   assert.throws(() => fanPercentageFromSlider(NaN), /between 0 and 1/);
   const options = capabilityOptions(caps({fanCustom: true}));
   assert.equal(options.thermostat_fan_speed_percentage.max, 1);
+  assert.deepEqual(options.thermostat_fan_speed_percentage.units, {
+    en: '%',
+    nl: '%',
+  });
+  const manifest = require('../app.json');
+  assert.deepEqual(manifest.capabilities.thermostat_fan_speed_percentage.units, {
+    en: '%',
+    nl: '%',
+  });
 });

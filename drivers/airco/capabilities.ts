@@ -207,6 +207,7 @@ export function capabilityOptions(
             max: 1,
             step: 0.01,
             decimals: 2,
+            units: {en: '%', nl: '%'},
           },
         }
       : {}),
