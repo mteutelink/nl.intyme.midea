@@ -210,7 +210,9 @@ test('failed capability refresh keeps cached support and does not remove control
   fanOptionsReady = true;
   await device._configureCapabilities();
   assert.equal(device._pendingCapabilityConfiguration, false);
-  assert(options.thermostat_fan_speed.values.some(value => value.id === 'auto'));
+  assert(
+    options.thermostat_fan_speed.values.some(value => value.id === 'auto'),
+  );
   response = caps({updownFan: true, leftrightFan: false});
   await device._loadCapabilities();
   assert(ids.has('thermostat_swing_mode'));

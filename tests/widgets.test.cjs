@@ -156,8 +156,7 @@ test('widget snapshot tolerates capability options not yet available', () => {
   const {homey, devices} = fixture();
   service.setSelection(homey, 'control', 'i', ['a']);
   devices[0].getCapabilityOptions = id => {
-    if (id === 'thermostat_mode')
-      throw new Error('Invalid Capability: ' + id);
+    if (id === 'thermostat_mode') throw new Error('Invalid Capability: ' + id);
     return {};
   };
   const s = service.snapshot(homey, 'control', 'i');
