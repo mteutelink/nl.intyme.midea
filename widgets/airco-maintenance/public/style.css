@@ -333,3 +333,6 @@ button[aria-pressed='true'] { background: var(--accent); border-color: var(--acc
 .comfort-grid button[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: #fff; }
 .comfort-symbol { font-size: 21px; line-height: 1; }
 .filter-panel input { width: 90px; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: transparent; }
+/* SVG instruments */
+.instrument { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; overflow: visible; font-variant-numeric: tabular-nums; }
+.instrument text { font-family: inherit; }

@@ -332,3 +332,6 @@ button[aria-pressed='true'] { background: var(--accent); border-color: var(--acc
 .overview-modes { padding: 6px 8px; }
 .overview-modes .controls { padding-top: 6px; }
 .overview-reading .value { font-size: 24px; }
+/* SVG instruments */
+.instrument { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; overflow: visible; font-variant-numeric: tabular-nums; }
+.instrument text { font-family: inherit; }

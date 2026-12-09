@@ -340,6 +340,9 @@
       .comfort-grid button[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: #fff; }
       .comfort-symbol { font-size: 21px; line-height: 1; }
       .filter-panel input { width: 90px; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: transparent; }
+      /* SVG instruments */
+      .instrument { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; overflow: visible; font-variant-numeric: tabular-nums; }
+      .instrument text { font-family: inherit; }
     </style>
   </head>
   <body class="homey-widget">
@@ -578,6 +581,30 @@
         }
         return box;
       }
+
+      // Lightweight SVG instruments, using reported values only.
+      function instrument(label, width=240, height=140) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+        svg.setAttribute('viewBox', '0 0 '+width+' '+height);
+        svg.setAttribute('class','instrument');
+        svg.setAttribute('role','img');
+        svg.setAttribute('aria-label',label);
+        return svg;
+      }
+      function draw(svg, tag, attrs, value) {
+        const node=document.createElementNS(svg.namespaceURI,tag);
+        Object.entries(attrs).forEach(([key,val])=>node.setAttribute(key,String(val)));
+        if(value!==undefined) node.textContent=value;
+        svg.append(node);
+        return node;
+      }
+      function instrumentText(svg,x,y,value,size=12,color='var(--ink)') {
+        return draw(svg,'text',{x,y,fill:color,'font-size':size,'text-anchor':'middle'},value);
+      }
+      function ring(svg,x,y,r,fraction,color,offset=0,width=12) {
+        draw(svg,'circle',{cx:x,cy:y,r,fill:'none',stroke:color,'stroke-width':width,pathLength:100,'stroke-dasharray':(Math.max(0,Math.min(1,fraction))*100)+' 100','stroke-dashoffset':-offset*100,transform:'rotate(-90 '+x+' '+y+')'});
+      }
+
       function unitImage(d) {
         const ns = 'http://www.w3.org/2000/svg',
           svg = document.createElementNS(ns, 'svg');
@@ -868,10 +895,23 @@
         if (sum > 0) {
           const distribution = el('div', 'stack energy-distribution');
           distribution.append(el('strong', '', data.language === 'nl' ? 'Verdeling actueel vermogen' : 'Current power distribution'));
-          for (const d of reporting) {
+          const chart=instrument(tr('total')+' '+number(sum,'W',0),240,164);
+          const palette=['#498ff2','#eaa34e','#32a576','#9c85d9','#36a9a2','#cf728b'];
+          ring(chart,120,79,61,1,'var(--line)',0,16);
+          let offset=0;
+          for(const [i,d] of reporting.entries()){
+            const fraction=cap(d,'measure_power').value/sum;
+            ring(chart,120,79,61,fraction,palette[i%palette.length],offset,16);
+            offset+=fraction;
+          }
+          instrumentText(chart,120,76,number(sum,'W',0),25);
+          instrumentText(chart,120,94,reporting.length+'/'+ds.length,12,'var(--muted)');
+          distribution.append(chart);
+          for (const [i,d] of reporting.entries()) {
             const percent = cap(d, 'measure_power').value / sum * 100;
             const fill = el('div', 'meter-fill');
             fill.style.width = percent + '%';
+            fill.style.background = palette[i % palette.length];
             distribution.append(append(el('div', 'row spread'), el('small', 'grow', d.name), el('span', 'value', number(percent, '%', 0))), append(el('div', 'meter-track'), fill));
           }
           box.append(distribution);

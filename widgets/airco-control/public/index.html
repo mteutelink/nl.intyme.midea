@@ -339,6 +339,9 @@
       .overview-modes { padding: 6px 8px; }
       .overview-modes .controls { padding-top: 6px; }
       .overview-reading .value { font-size: 24px; }
+      /* SVG instruments */
+      .instrument { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 auto; overflow: visible; font-variant-numeric: tabular-nums; }
+      .instrument text { font-family: inherit; }
     </style>
   </head>
   <body class="homey-widget">
@@ -577,6 +580,30 @@
         }
         return box;
       }
+
+      // Lightweight SVG instruments, using reported values only.
+      function instrument(label, width=240, height=140) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+        svg.setAttribute('viewBox', '0 0 '+width+' '+height);
+        svg.setAttribute('class','instrument');
+        svg.setAttribute('role','img');
+        svg.setAttribute('aria-label',label);
+        return svg;
+      }
+      function draw(svg, tag, attrs, value) {
+        const node=document.createElementNS(svg.namespaceURI,tag);
+        Object.entries(attrs).forEach(([key,val])=>node.setAttribute(key,String(val)));
+        if(value!==undefined) node.textContent=value;
+        svg.append(node);
+        return node;
+      }
+      function instrumentText(svg,x,y,value,size=12,color='var(--ink)') {
+        return draw(svg,'text',{x,y,fill:color,'font-size':size,'text-anchor':'middle'},value);
+      }
+      function ring(svg,x,y,r,fraction,color,offset=0,width=12) {
+        draw(svg,'circle',{cx:x,cy:y,r,fill:'none',stroke:color,'stroke-width':width,pathLength:100,'stroke-dasharray':(Math.max(0,Math.min(1,fraction))*100)+' 100','stroke-dashoffset':-offset*100,transform:'rotate(-90 '+x+' '+y+')'});
+      }
+
       function unitImage(d) {
         const ns = 'http://www.w3.org/2000/svg',
           svg = document.createElementNS(ns, 'svg');
@@ -767,6 +794,21 @@
             el('small', power?.value === true && d.available ? 'mode-' + mode?.value : 'sub', state),
           );
           wrap.append(append(el('div', 'hero'), unitImage(d), left));
+          if (d.available && Number.isFinite(inside?.value) && Number.isFinite(target?.value) && Number.isFinite(target.min) && Number.isFinite(target.max) && target.max > target.min) {
+            const min=target.min, max=target.max;
+            const gauge=instrument(tr('inside')+' '+fmt(inside)+'; '+tr('target')+' '+fmt(target),240,134);
+            const point=v=>{const a=Math.PI+(Math.max(min,Math.min(max,v))-min)/(max-min)*Math.PI;return [120+85*Math.cos(a),100+85*Math.sin(a)]};
+            draw(gauge,'path',{d:'M35 100 A85 85 0 0 1 205 100',fill:'none',stroke:'var(--line)','stroke-width':10,'stroke-linecap':'round'});
+            for(let i=0;i<=10;i++){const a=Math.PI+i*Math.PI/10;draw(gauge,'line',{x1:120+72*Math.cos(a),y1:100+72*Math.sin(a),x2:120+65*Math.cos(a),y2:100+65*Math.sin(a),stroke:'var(--muted)','stroke-width':1});}
+            const [ix,iy]=point(inside.value),[tx,ty]=point(target.value);
+            draw(gauge,'circle',{cx:ix,cy:iy,r:6,fill:'var(--ink)'});
+            draw(gauge,'circle',{cx:tx,cy:ty,r:7,fill:'none',stroke:'var(--heat)','stroke-width':3});
+            instrumentText(gauge,120,77,fmt(inside),24);
+            instrumentText(gauge,120,96,tr('target')+' '+fmt(target),12,'var(--heat)');
+            instrumentText(gauge,35,120,number(min,target.unit,1),10,'var(--muted)');
+            instrumentText(gauge,205,120,number(max,target.unit,1),10,'var(--muted)');
+            wrap.append(gauge);
+          }
         } else {
           wrap.append(
             append(

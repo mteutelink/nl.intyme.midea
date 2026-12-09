@@ -227,6 +227,30 @@ function devicePicker() {
   }
   return box;
 }
+
+// Lightweight SVG instruments, using reported values only.
+function instrument(label, width=240, height=140) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox', '0 0 '+width+' '+height);
+  svg.setAttribute('class','instrument');
+  svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',label);
+  return svg;
+}
+function draw(svg, tag, attrs, value) {
+  const node=document.createElementNS(svg.namespaceURI,tag);
+  Object.entries(attrs).forEach(([key,val])=>node.setAttribute(key,String(val)));
+  if(value!==undefined) node.textContent=value;
+  svg.append(node);
+  return node;
+}
+function instrumentText(svg,x,y,value,size=12,color='var(--ink)') {
+  return draw(svg,'text',{x,y,fill:color,'font-size':size,'text-anchor':'middle'},value);
+}
+function ring(svg,x,y,r,fraction,color,offset=0,width=12) {
+  draw(svg,'circle',{cx:x,cy:y,r,fill:'none',stroke:color,'stroke-width':width,pathLength:100,'stroke-dasharray':(Math.max(0,Math.min(1,fraction))*100)+' 100','stroke-dashoffset':-offset*100,transform:'rotate(-90 '+x+' '+y+')'});
+}
+
 function unitImage(d) {
   const ns = 'http://www.w3.org/2000/svg',
     svg = document.createElementNS(ns, 'svg');
@@ -559,6 +583,25 @@ function energy() {
 function technical(d) {
   const box = append(el('div', 'stack'), heading(d));
   const nl = data.language === 'nl';
+  const idsForDiagram=['measure_coil_temperature_indoor','measure_coil_temperature_outdoor','measure_fan_speed_indoor','measure_fan_speed_outdoor','measure_compressor_frequency'];
+  if(d.available && idsForDiagram.some(id=>known(cap(d,id)))) {
+    const svg=instrument(nl?'Schema binnen- en buitenunit':'Indoor and outdoor unit diagram',300,210);
+    for(const x of [6,158])draw(svg,'rect',{x,y:5,width:136,height:198,rx:12,fill:'var(--panel)',stroke:'var(--line)'});
+    instrumentText(svg,74,25,nl?'Binnenunit':'Indoor unit',12);
+    instrumentText(svg,226,25,nl?'Buitenunit':'Outdoor unit',12);
+    draw(svg,'rect',{x:31,y:37,width:86,height:27,rx:6,fill:'#e1e6eb'});
+    draw(svg,'path',{d:'M37 57 H111',stroke:'#606b78','stroke-width':5,'stroke-linecap':'round'});
+    draw(svg,'rect',{x:197,y:34,width:58,height:55,rx:6,fill:'#667480'});
+    draw(svg,'circle',{cx:226,cy:61,r:21,fill:'#28323c',stroke:'#aab4bf'});
+    for(const a of [0,90,180,270])draw(svg,'path',{d:'M226 61 Q210 43 225 44 Q238 48 226 61',fill:'#a2afbb',transform:'rotate('+a+' 226 61)'});
+    draw(svg,'path',{d:'M117 43 H197 M117 54 H197',stroke:'var(--muted)','stroke-width':2,fill:'none'});
+    for(const [id,x,y] of [[idsForDiagram[0],74,106],[idsForDiagram[1],226,106],[idsForDiagram[2],74,151],[idsForDiagram[3],226,151],[idsForDiagram[4],226,187]]){
+      const c=cap(d,id);if(!known(c))continue;
+      instrumentText(svg,x,y,fmt(c),15);
+      instrumentText(svg,x,y+12,id.includes('coil')?(nl?'Wisselaar':'Coil'):id.includes('fan')?(nl?'Ventilator':'Fan'):'Compressor',9,'var(--muted)');
+    }
+    box.append(svg);
+  }
   const groups = [
     [nl ? 'Compressor & elektriciteit' : 'Compressor & electricity', ['measure_compressor_frequency','measure_compressor_target_frequency','measure_current','measure_voltage','measure_outdoor_unit_power']],
     [nl ? 'Ventilatoren' : 'Fans', ['measure_fan_speed_indoor','measure_fan_target_speed','measure_fan_speed_outdoor']],
