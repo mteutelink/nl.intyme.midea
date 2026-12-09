@@ -17,6 +17,7 @@ import {
   capabilityOptions,
   assertSupported,
   temperatureOptions,
+  swingingLouverCapabilities,
 } from './capabilities';
 import Homey from 'homey';
 import {
@@ -56,6 +57,7 @@ export class MideaDevice extends Homey.Device {
   private _comparisonTracker = new ComparisonTracker();
   private _capabilityWarnings = new Set<string>();
   private _pendingCapabilityConfiguration = false;
+  private _reportedSwingMode?: SWING_MODE;
 
   private _warnCapabilityOnce(stage: string, id: string, error: unknown) {
     const key = stage + ':' + id;
@@ -142,6 +144,8 @@ export class MideaDevice extends Homey.Device {
 
   private async _publishExtended(id: string, value: boolean | number | string) {
     if (!validReading(value)) return;
+    if (swingingLouverCapabilities(this._reportedSwingMode).includes(id))
+      value = '0';
     if (!this.hasCapability(id)) await this.addCapability(id);
     const options = extendedOptions(id, this._capabilities);
     if (options) await this._applyCapabilityOptions(id, options);
@@ -345,6 +349,7 @@ export class MideaDevice extends Homey.Device {
     this.log('Midea AC [' + this.getName() + '] initializing ...');
     this._failureCount = 0;
     this._comparisonTracker.reset();
+    this._reportedSwingMode = undefined;
     if (this._intervalId) this.homey.clearInterval(this._intervalId);
     if (!connectedDevice) this._device?.close();
 
@@ -589,6 +594,8 @@ export class MideaDevice extends Homey.Device {
   private _updateState(state: DeviceState) {
     this.log('state = ' + JSON.stringify(state.toStateSnapshot()) + ')');
     const reported = state.toStateSnapshot();
+    this._reportedSwingMode =
+      typeof reported.swingMode === 'number' ? reported.swingMode : undefined;
     this._setStateValue('onoff', state.powerOn);
     if (state.powerOn) {
       switch (state.operationalMode) {
@@ -684,6 +691,10 @@ export class MideaDevice extends Homey.Device {
         this._setStateValue('thermostat_swing_mode', 'horizontal');
         break;
     }
+    // Clear only the axes confirmed to be swinging, without sending a SET.
+    for (const id of swingingLouverCapabilities(this._reportedSwingMode)) {
+      this._setStateValue(id, '0');
+    }
     this._setStateValue('thermostat_eco', state.ecoMode);
     if (reported.freezeProtectionMode !== undefined)
       this._setStateValue(
@@ -777,6 +788,13 @@ export class MideaDevice extends Homey.Device {
           capability,
           value,
         );
+        if (
+          id === 'thermostat_vertical_angle' ||
+          id === 'thermostat_horizontal_angle'
+        ) {
+          // A fixed-angle command can also change the hardware swing mode.
+          this._updateState(await this.readMideaState());
+        }
         await this._publishExtended(id, actual);
         return;
       }

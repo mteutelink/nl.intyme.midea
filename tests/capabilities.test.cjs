@@ -8,6 +8,7 @@ const {
   capabilityOptions,
   assertSupported,
   temperatureOptions,
+  swingingLouverCapabilities,
 } = require('../.homeybuild/drivers/airco/capabilities');
 
 function caps(values) {
@@ -220,7 +221,7 @@ test('failed capability refresh keeps cached support and does not remove control
   assert.equal(stored.mideaCapabilities.reported.updownFan, true);
 });
 
-test('unreported temperature and frost fields never reset Homey readings to zero/false', () => {
+test('unreported temperature and frost fields never reset Homey readings to zero/false', async () => {
   const fs = require('node:fs'),
     vm = require('node:vm');
   const lib = require(
@@ -236,6 +237,10 @@ test('unreported temperature and frost fields never reset Homey readings to zero
     getCapabilityOptions() {
       return {};
     }
+    getCapabilityValue(id) {
+      return updated[id];
+    }
+    registerCapabilityListener() {}
     async setCapabilityValue(id, value) {
       updated[id] = value;
     }
@@ -279,6 +284,25 @@ test('unreported temperature and frost fields never reset Homey readings to zero
   assert.equal(updated['measure_temperature.outside'], undefined);
   assert.equal(updated['thermostat_freeze_protection'], undefined);
   assert.equal(updated['target_temperature'], 23);
+
+  // The C0 swing flags take precedence over a stale B1 fixed-angle report.
+  state.swingMode = lib.SWING_MODE?.BOTH ?? 0x0f;
+  device._updateState(state);
+  assert.equal(updated.thermostat_vertical_angle, '0');
+  assert.equal(updated.thermostat_horizontal_angle, '0');
+  await device._publishExtended('thermostat_vertical_angle', '50');
+  assert.equal(updated.thermostat_vertical_angle, '0');
+
+  state.swingMode = lib.SWING_MODE?.VERTICAL ?? 0x0c;
+  device._updateState(state);
+  await device._publishExtended('thermostat_horizontal_angle', '75');
+  assert.equal(updated.thermostat_vertical_angle, '0');
+  assert.equal(updated.thermostat_horizontal_angle, '75');
+
+  state.swingMode = lib.SWING_MODE?.OFF ?? 0;
+  device._updateState(state);
+  await device._publishExtended('thermostat_vertical_angle', '25');
+  assert.equal(updated.thermostat_vertical_angle, '25');
 });
 
 test('implicit ECO and frost mode changes respect reported support', () => {
@@ -431,4 +455,22 @@ test('fan presets reflect advertised support and reject explicitly unsupported w
       v => v.id === 'full',
     ),
   );
+});
+
+test('only the confirmed swinging axes have automatic louver positions', () => {
+  const {SWING_MODE} = require(
+    'midea-msmarthome-ac-euosk105/dist/DeviceState',
+  );
+  assert.deepEqual(swingingLouverCapabilities(SWING_MODE.BOTH), [
+    'thermostat_vertical_angle',
+    'thermostat_horizontal_angle',
+  ]);
+  assert.deepEqual(swingingLouverCapabilities(SWING_MODE.VERTICAL), [
+    'thermostat_vertical_angle',
+  ]);
+  assert.deepEqual(swingingLouverCapabilities(SWING_MODE.HORIZONTAL), [
+    'thermostat_horizontal_angle',
+  ]);
+  assert.deepEqual(swingingLouverCapabilities(SWING_MODE.OFF), []);
+  assert.deepEqual(swingingLouverCapabilities(undefined), []);
 });

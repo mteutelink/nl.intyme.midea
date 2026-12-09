@@ -3,6 +3,22 @@ import {
   BooleanCapability,
 } from 'midea-msmarthome-ac-euosk105';
 
+import {SWING_MODE} from 'midea-msmarthome-ac-euosk105/dist/DeviceState';
+
+/** A moving louver has no fixed angle, represented by enum value "0". */
+export function swingingLouverCapabilities(mode: unknown): string[] {
+  switch (mode) {
+    case SWING_MODE.BOTH:
+      return ['thermostat_vertical_angle', 'thermostat_horizontal_angle'];
+    case SWING_MODE.VERTICAL:
+      return ['thermostat_vertical_angle'];
+    case SWING_MODE.HORIZONTAL:
+      return ['thermostat_horizontal_angle'];
+    default:
+      return [];
+  }
+}
+
 export const BASE_CAPABILITIES = [
   'onoff',
   'thermostat_mode',

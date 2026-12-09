@@ -106,3 +106,7 @@ Existing devices may report a capability as present before its options can be ac
 ## Capability icons
 
 All 57 app-defined capabilities have a dedicated, original monochrome SVG pictogram in `assets/capabilities`. The icons share a 24×24 viewBox, transparent background and consistent stroke styling. The Homey system capabilities retain their built-in icons. IDs, existing flows and capability semantics are unchanged. Manifest/Compose icon references are checked by a regression test. The actual appearance on physical Homey dashboards remains to be verified.
+
+## Swing and fixed louver positions
+
+The confirmed C0 swing mode overrides the displayed fixed position of each actively swinging axis with enum value `0`. Both axes are cleared for BOTH; single-axis swing clears only that axis. Later B1 property readings cannot restore a stale fixed position while the corresponding axis is swinging. This is a Homey state normalization, not an additional hardware SET. Fixed-angle writes refresh C0 state after successful property readback. The other axis and unsupported capabilities are left unchanged.
