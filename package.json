@@ -1,6 +1,6 @@
 {
   "name": "nl.intyme.midea",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "main": "app.ts",
   "scripts": {
     "build": "tsc && node scripts/build-widgets.cjs",
