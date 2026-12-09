@@ -1,0 +1,16 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Target indoor fan speed",
+    "nl": "Gewenst toerental binnenventilator"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 0,
+  "units": {
+    "en": "rpm",
+    "nl": "rpm"
+  }
+}

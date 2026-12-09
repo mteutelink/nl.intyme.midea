@@ -1,0 +1,68 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Power limit",
+    "nl": "Vermogensbegrenzing"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "values": [
+    {
+      "id": "1",
+      "title": {
+        "en": "1",
+        "nl": "1"
+      }
+    },
+    {
+      "id": "20",
+      "title": {
+        "en": "20",
+        "nl": "20"
+      }
+    },
+    {
+      "id": "40",
+      "title": {
+        "en": "40",
+        "nl": "40"
+      }
+    },
+    {
+      "id": "50",
+      "title": {
+        "en": "50",
+        "nl": "50"
+      }
+    },
+    {
+      "id": "60",
+      "title": {
+        "en": "60",
+        "nl": "60"
+      }
+    },
+    {
+      "id": "75",
+      "title": {
+        "en": "75",
+        "nl": "75"
+      }
+    },
+    {
+      "id": "80",
+      "title": {
+        "en": "80",
+        "nl": "80"
+      }
+    },
+    {
+      "id": "100",
+      "title": {
+        "en": "100",
+        "nl": "100"
+      }
+    }
+  ]
+}

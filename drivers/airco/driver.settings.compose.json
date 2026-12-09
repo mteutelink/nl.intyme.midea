@@ -183,5 +183,14 @@
       "nl": "Filterreset toestaan (alleen bevestigd standaardprofiel)"
     },
     "value": false
+  },
+  {
+    "id": "midea_auto_telemetry",
+    "type": "checkbox",
+    "label": {
+      "en": "Automatically discover read-only diagnostics",
+      "nl": "Automatisch alleen-lezen diagnostiek detecteren"
+    },
+    "value": true
   }
 ]

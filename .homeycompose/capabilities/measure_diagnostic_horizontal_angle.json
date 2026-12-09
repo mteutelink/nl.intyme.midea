@@ -1,0 +1,12 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Diagnostic horizontal angle (raw)",
+    "nl": "Diagnostische horizontale positie (ruw)"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 0
+}

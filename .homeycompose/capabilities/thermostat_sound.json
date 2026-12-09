@@ -1,0 +1,11 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Sound setting",
+    "nl": "Geluidssignaal"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "insights": true
+}

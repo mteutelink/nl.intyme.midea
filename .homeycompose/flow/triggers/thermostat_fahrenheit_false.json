@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_fahrenheit_false",
+  "title": {
+    "en": "Fahrenheit display is inactive",
+    "nl": "Fahrenheit-weergave is niet actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_fahrenheit"
+    }
+  ]
+}

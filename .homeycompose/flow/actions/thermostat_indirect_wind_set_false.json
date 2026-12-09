@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_indirect_wind_set_false",
+  "title": {
+    "en": "Disable Indirect airflow",
+    "nl": "Indirecte luchtstroom uitschakelen"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_indirect_wind"
+    }
+  ]
+}

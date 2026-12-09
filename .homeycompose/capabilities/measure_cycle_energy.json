@@ -1,0 +1,16 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Current cycle energy",
+    "nl": "Energie huidige cyclus"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 2,
+  "units": {
+    "en": "kWh",
+    "nl": "kWh"
+  }
+}

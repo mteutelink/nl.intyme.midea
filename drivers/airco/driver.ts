@@ -1,4 +1,4 @@
-import { EXTENDED_WRITABLE, EXTENDED_ALARMS } from './extended';
+import { EXTENDED_BOOLEAN_CONTROLS, EXTENDED_VALUE_CONTROLS, EXTENDED_ALARMS } from './extended';
 import { supportedHomeyCapabilities, capabilityOptions } from './capabilities';
 import Homey from 'homey';
 import type { MideaDevice } from './device';
@@ -12,14 +12,14 @@ class MideaDriver extends Homey.Driver {
   async onInit() {
     this.log('MideaDriver has been initialized');
 
-    for (const id of [...EXTENDED_WRITABLE,...EXTENDED_ALARMS]) {
+    for (const id of [...EXTENDED_BOOLEAN_CONTROLS,...EXTENDED_ALARMS]) {
       this.homey.flow.getConditionCard(id+'_is_true').registerRunListener(async args => {
         if (!args.device.hasCapability(id)) throw new Error('Capability not available');
         const value = args.device.getCapabilityValue(id);
         if (typeof value !== 'boolean') throw new Error('No reported value');
         return value;
       });
-      if (EXTENDED_WRITABLE.includes(id)) {
+      if (EXTENDED_BOOLEAN_CONTROLS.includes(id)) {
         for (const value of [true,false]) {
           this.homey.flow.getActionCard(id+'_set_'+value).registerRunListener(async args => {
             await args.device.onCapability(id,value,null);
@@ -28,6 +28,20 @@ class MideaDriver extends Homey.Driver {
         }
       }
     }
+    for (const id of EXTENDED_VALUE_CONTROLS) {
+      this.homey.flow.getActionCard(id+'_set').registerRunListener(async args => {
+        await args.device.onCapability(id,args.value,null);
+        return true;
+      });
+    }
+    this.homey.flow.getActionCard('midea_follow_me_temperature').registerRunListener(async args => {
+      await args.device.sendMideaFollowMeTemperature(args.temperature);
+      return true;
+    });
+    this.homey.flow.getActionCard('midea_rescan_features').registerRunListener(async args => {
+      await args.device.refreshMideaFeatures();
+      return true;
+    });
     this.homey.flow.getActionCard('midea_reset_filter').registerRunListener(async args => {
       await args.device.resetMideaFilter();
       return true;

@@ -1,0 +1,18 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Target humidity",
+    "nl": "Gewenste luchtvochtigheid"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "slider",
+  "min": 1,
+  "max": 100,
+  "step": 1,
+  "decimals": 0,
+  "units": {
+    "en": "%",
+    "nl": "%"
+  }
+}

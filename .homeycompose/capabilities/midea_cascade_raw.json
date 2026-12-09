@@ -1,0 +1,12 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Cascade setting (raw)",
+    "nl": "Cascade-instelling (ruw)"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 0
+}

@@ -1,0 +1,54 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Vertical louver position",
+    "nl": "Verticale lamellenpositie"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "values": [
+    {
+      "id": "0",
+      "title": {
+        "en": "0",
+        "nl": "0"
+      }
+    },
+    {
+      "id": "1",
+      "title": {
+        "en": "1",
+        "nl": "1"
+      }
+    },
+    {
+      "id": "25",
+      "title": {
+        "en": "25",
+        "nl": "25"
+      }
+    },
+    {
+      "id": "50",
+      "title": {
+        "en": "50",
+        "nl": "50"
+      }
+    },
+    {
+      "id": "75",
+      "title": {
+        "en": "75",
+        "nl": "75"
+      }
+    },
+    {
+      "id": "100",
+      "title": {
+        "en": "100",
+        "nl": "100"
+      }
+    }
+  ]
+}

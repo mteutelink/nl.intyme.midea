@@ -1,0 +1,16 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Discharge pipe temperature",
+    "nl": "Temperatuur persleiding"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 1,
+  "units": {
+    "en": "°C",
+    "nl": "°C"
+  }
+}

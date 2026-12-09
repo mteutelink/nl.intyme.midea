@@ -51,10 +51,33 @@ test('filter reset refuses an unconfirmed profile or capability',async()=>{
 });
 test('manifest contains all custom capabilities and generated Flow cards',()=>{
   const manifest=require('../app.json');
-  for(const id of [...ext.EXTENDED_WRITABLE,...ext.EXTENDED_ALARMS]) {
+  for(const id of [...ext.EXTENDED_BOOLEAN_CONTROLS,...ext.EXTENDED_ALARMS]) {
     assert(manifest.capabilities[id]);
     assert(manifest.flow.conditions.some(c=>c.id===id+'_is_true'));
     assert(manifest.flow.triggers.some(c=>c.id===id+'_true'));
   }
-  for(const id of ext.EXTENDED_WRITABLE) assert(manifest.flow.actions.some(c=>c.id===id+'_set_true'));
+  for(const id of ext.EXTENDED_BOOLEAN_CONTROLS) assert(manifest.flow.actions.some(c=>c.id===id+'_set_true'));
+  for(const id of ext.EXTENDED_VALUE_CONTROLS) assert(manifest.flow.actions.some(c=>c.id===id+'_set'));
+});
+
+test('automatic feature manager probes reads with throttling and backs off failures',()=>{
+  const {FeatureManager}=require('../.homeybuild/drivers/airco/feature-manager');
+  const manager=new FeatureManager();
+  const first=manager.next({},caps({}),{},1000);
+  assert(first.key.startsWith('telemetry.'));
+  manager.record(first.key,null,1000);
+  assert.equal(manager.next({},caps({}),{},2000),undefined);
+  assert.notEqual(manager.next({},caps({}),{},31000).key,first.key);
+  assert.equal(manager.snapshot()[first.key].status,'unknown');
+  manager.record(first.key,[['measure_operating_hours',12]],32000);
+  manager.record(first.key,null,33000);
+  assert.equal(manager.snapshot()[first.key].status,'confirmed');
+  assert.equal(new FeatureManager().next({},caps({}),{midea_auto_telemetry:false},1000),undefined);
+});
+test('only advertised properties are queried, raw read-only properties cannot be written',async()=>{
+  const tasks=ext.extendedTasks({},caps({breezeless:true,jetCool:false,breezeControl:true}),{});
+  assert.deepEqual(tasks.map(t=>t.key),['thermostat_breezeless','midea_breeze_control_raw']);
+  await assert.rejects(ext.writeExtended({},caps({breezeControl:true}),{},'midea_breeze_control_raw',1),/not confirmed/);
+  await assert.rejects(ext.writeExtended({},caps({rateSelect2Level:true}),{},'thermostat_power_limit','20'),/Unsupported power limit/);
+  assert.deepEqual(ext.extendedOptions('thermostat_power_limit',caps({rateSelect2Level:true})).values.map(v=>v.id),['50','75','100']);
 });

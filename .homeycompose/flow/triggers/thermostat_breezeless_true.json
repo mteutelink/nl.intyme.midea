@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_breezeless_true",
+  "title": {
+    "en": "Breezeless is active",
+    "nl": "Windvrij is actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_breezeless"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "midea_follow_me_temperature",
+  "title": {
+    "en": "Send external temperature (Follow Me)",
+    "nl": "Externe temperatuur doorgeven (Follow Me)"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_follow_me"
+    },
+    {
+      "name": "temperature",
+      "type": "number",
+      "min": -25,
+      "max": 102
+    }
+  ],
+  "titleFormatted": {
+    "en": "Send [[temperature]] °C to Follow Me",
+    "nl": "Geef [[temperature]] °C door aan Follow Me"
+  },
+  "hint": {
+    "en": "Send a fresh reading periodically using your own Flow; no automatic replay of stale measurements.",
+    "nl": "Stuur periodiek een actuele meting via je eigen Flow; oude metingen worden niet automatisch herhaald."
+  }
+}

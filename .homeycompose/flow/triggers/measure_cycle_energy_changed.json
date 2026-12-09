@@ -1,0 +1,24 @@
+{
+  "id": "measure_cycle_energy_changed",
+  "title": {
+    "en": "Current cycle energy changed",
+    "nl": "Energie huidige cyclus gewijzigd"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_cycle_energy"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "measure_cycle_energy",
+      "type": "number",
+      "title": {
+        "en": "Current cycle energy",
+        "nl": "Energie huidige cyclus"
+      }
+    }
+  ]
+}

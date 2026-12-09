@@ -1,4 +1,5 @@
-import { EXTENDED_WRITABLE, basicExtendedReadings, extendedTasks, validReading, writeExtended, resetFilter } from './extended';
+import { FeatureManager } from './feature-manager';
+import { EXTENDED_WRITABLE, basicExtendedReadings, extendedTasks, validReading, writeExtended, resetFilter, extendedOptions, sendFollowMeTemperature } from './extended';
 import { supportedHomeyCapabilities, capabilityOptions, assertSupported, temperatureOptions } from './capabilities';
 import Homey from 'homey';
 import { Driver as MDriver, Device as MDevice, DeviceContext as MDeviceContext, GetStateCommand, GetCapabilitiesCommand, DeviceCapabilities, CapabilitySnapshot, DeviceState, LANSecurityContext, CloudSecurityContext, CONNECTION_TYPE, SetStateCommand, _LOGGER } from 'midea-msmarthome-ac-euosk105';
@@ -15,8 +16,8 @@ export class MideaDevice extends Homey.Device {
   private _addressRecovery?: Promise<boolean>;
   private _operationTail: Promise<void> = Promise.resolve();
   private _extendedListeners = new Set<string>();
-  private _extendedCursor = 0;
-  private _nextExtendedPollAt = 0;
+  private _featureManager = new FeatureManager();
+  private _coreListeners = new Set<string>();
 
   private _serial<T>(operation: () => Promise<T>): Promise<T> {
     const run = this._operationTail.then(operation, operation);
@@ -31,9 +32,11 @@ export class MideaDevice extends Homey.Device {
     }
   }
 
-  private async _publishExtended(id: string, value: boolean | number) {
+  private async _publishExtended(id: string, value: boolean | number | string) {
     if (!validReading(value)) return;
     if (!this.hasCapability(id)) await this.addCapability(id);
+    const options = extendedOptions(id,this._capabilities);
+    if (options) await this.setCapabilityOptions(id,{...this.getCapabilityOptions(id),...options});
     this._registerExtended(id);
     if (this.getCapabilityValue(id) !== value) await this.setCapabilityValue(id,value);
   }
@@ -44,17 +47,49 @@ export class MideaDevice extends Homey.Device {
       try { await this._publishExtended(id,value); }
       catch (error) { this.error('Optional state '+id, error); }
     }
-    if (initializing || Date.now() < this._nextExtendedPollAt) return;
-    const tasks = extendedTasks(this._device,this._capabilities,settings);
-    if (!tasks.length) return;
-    const task = tasks[this._extendedCursor++ % tasks.length];
-    this._nextExtendedPollAt = Date.now() + 30000;
+    if (initializing) return;
+    if (this._featureManager.shouldRefresh()) {
+      try { await this._loadCapabilities(); this._registerCore(); }
+      catch (error) { this.log('Feature refresh failed',String(error)); }
+    }
+    const task = this._featureManager.next(this._device,this._capabilities,settings);
+    if (!task) return;
     try {
-      for (const [id,value] of await task.read()) await this._publishExtended(id,value);
+      const readings = await task.read();
+      this._featureManager.record(task.key,readings);
+      for (const [id,value] of readings) await this._publishExtended(id,value);
     } catch (error) {
-      // An unsupported diagnostic or transient error must not make basic AC control unavailable.
+      this._featureManager.record(task.key,null);
       this.log('Optional query failed: '+task.key, error instanceof Error ? error.message : String(error));
     }
+    // Diagnostic evidence contains feature identifiers and probe outcomes only.
+    try { await this.setStoreValue('mideaFeatureDiagnostics',this._featureManager.snapshot()); }
+    catch (error) { this.log('Cannot persist feature diagnostics',String(error)); }
+  }
+
+  private _registerCore() {
+    for (const id of ['onoff','target_temperature','thermostat_mode','thermostat_boost','thermostat_fan_speed','thermostat_swing_mode','thermostat_eco','thermostat_freeze_protection']) {
+      if (this.hasCapability(id) && !this._coreListeners.has(id)) {
+        this.registerCapabilityListener(id,(value,opts)=>this.onCapability(id,value,opts));
+        this._coreListeners.add(id);
+      }
+    }
+  }
+
+  public refreshMideaFeatures() {
+    return this._serial(async () => {
+      this._featureManager.reset();
+      await this._loadCapabilities();
+      this._registerCore();
+      await this._refreshStateUnlocked(false,true);
+    });
+  }
+
+  public sendMideaFollowMeTemperature(value: number) {
+    return this._serial(async () => {
+      if (!this.hasCapability('thermostat_follow_me')) throw new Error('Follow Me unavailable');
+      await sendFollowMeTemperature(this._device,this._capabilities,value);
+    });
   }
 
   public resetMideaFilter() {
@@ -137,18 +172,10 @@ export class MideaDevice extends Homey.Device {
         }
       }
 
+      this._featureManager.reset();
       await this._loadCapabilities();
 
-      // REGISTER CAPABILITY LISTENERS
-      if (this.hasCapability("onoff")) this.registerCapabilityListener("onoff", async (value, opts) => { return this.onCapability("onoff", value, opts); });
-      if (this.hasCapability("target_temperature")) this.registerCapabilityListener("target_temperature", async (value, opts) => { return this.onCapability("target_temperature", value, opts); });
-      if (this.hasCapability("thermostat_mode")) this.registerCapabilityListener("thermostat_mode", async (value, opts) => { return this.onCapability("thermostat_mode", value, opts); });
-      if (this.hasCapability("thermostat_boost")) this.registerCapabilityListener("thermostat_boost", async (value, opts) => { return this.onCapability("thermostat_boost", value, opts); });
-      if (this.hasCapability("thermostat_fan_speed")) this.registerCapabilityListener("thermostat_fan_speed", async (value, opts) => { return this.onCapability("thermostat_fan_speed", value, opts); });
-      if (this.hasCapability("thermostat_swing_mode")) this.registerCapabilityListener("thermostat_swing_mode", async (value, opts) => { return this.onCapability("thermostat_swing_mode", value, opts); });
-      if (this.hasCapability("thermostat_eco")) this.registerCapabilityListener("thermostat_eco", async (value, opts) => { return this.onCapability("thermostat_eco", value, opts); });
-      if (this.hasCapability("thermostat_freeze_protection")) this.registerCapabilityListener("thermostat_freeze_protection", async (value, opts) => { return this.onCapability("thermostat_freeze_protection", value, opts); });
-
+      this._registerCore();
       for (const id of EXTENDED_WRITABLE) this._registerExtended(id);
       // INITIALLY UPDATE STATE AND SET DEVICE TO AVAILABLE
       await this._refreshState(true);
