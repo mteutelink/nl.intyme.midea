@@ -1,0 +1,44 @@
+{
+  "id": "midea_flow_measure_temperature_above",
+  "title": {
+    "en": "Indoor temperature rises above",
+    "nl": "Binnentemperatuur stijgt boven"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_temperature"
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value °C",
+        "nl": "Waarde °C"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "Indoor temperature rises above [[threshold]] °C",
+    "nl": "Binnentemperatuur stijgt boven [[threshold]] °C"
+  },
+  "tokens": [
+    {
+      "name": "value",
+      "type": "number",
+      "title": {
+        "en": "New value",
+        "nl": "Nieuwe waarde"
+      }
+    },
+    {
+      "name": "previous",
+      "type": "number",
+      "title": {
+        "en": "Previous value",
+        "nl": "Vorige waarde"
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_follow_me_false",
+  "title": {
+    "en": "Follow Me is inactive",
+    "nl": "Follow Me is niet actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_follow_me"
+    }
+  ]
+}

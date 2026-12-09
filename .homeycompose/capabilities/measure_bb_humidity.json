@@ -1,0 +1,17 @@
+{
+  "type": "number",
+  "title": {
+    "en": "BB indoor humidity",
+    "nl": "BB luchtvochtigheid"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "units": {
+    "en": "%",
+    "nl": "%"
+  },
+  "decimals": 1,
+  "icon": "/assets/capabilities/measure_bb_humidity.svg"
+}

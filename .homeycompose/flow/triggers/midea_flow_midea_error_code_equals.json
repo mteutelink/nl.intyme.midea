@@ -1,0 +1,44 @@
+{
+  "id": "midea_flow_midea_error_code_equals",
+  "title": {
+    "en": "Raw status / error code changes to",
+    "nl": "Ruwe status- / storingscode verandert naar"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=midea_error_code"
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value",
+        "nl": "Waarde"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "Raw status / error code changes to [[threshold]]",
+    "nl": "Ruwe status- / storingscode verandert naar [[threshold]]"
+  },
+  "tokens": [
+    {
+      "name": "value",
+      "type": "number",
+      "title": {
+        "en": "New value",
+        "nl": "Nieuwe waarde"
+      }
+    },
+    {
+      "name": "previous",
+      "type": "number",
+      "title": {
+        "en": "Previous value",
+        "nl": "Vorige waarde"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Quiet outdoor unit",
+    "nl": "Stille buitenunit"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "insights": true,
+  "icon": "/assets/capabilities/thermostat_silent.svg"
+}

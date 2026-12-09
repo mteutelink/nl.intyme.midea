@@ -1,0 +1,17 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Indoor coil temperature",
+    "nl": "Temperatuur binnenwarmtewisselaar"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 1,
+  "units": {
+    "en": "°C",
+    "nl": "°C"
+  },
+  "icon": "/assets/capabilities/measure_coil_temperature_indoor.svg"
+}

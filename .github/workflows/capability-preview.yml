@@ -1,0 +1,60 @@
+name: Capability preview validation
+
+on:
+  push:
+    branches:
+      - feature/capability-release-readiness
+  pull_request:
+    branches:
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  library:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: mteutelink/midea-msmarthome-ac-euosk105
+          ref: d3decb68d62e0b684c53b5be845331e0e0b7bb1a
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run test:all
+      - run: npm pack --dry-run
+      - name: Audit production dependencies (review before release)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
+
+  homey:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run test:capabilities
+      - name: Audit production dependencies (review before release)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
+
+  homey-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Validate Homey Compose and dashboard packages
+        run: npm exec --yes --package=homey -- homey app validate --level debug

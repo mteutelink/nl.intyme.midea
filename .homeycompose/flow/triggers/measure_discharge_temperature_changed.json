@@ -1,0 +1,24 @@
+{
+  "id": "measure_discharge_temperature_changed",
+  "title": {
+    "en": "Discharge pipe temperature changed",
+    "nl": "Temperatuur persleiding gewijzigd"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_discharge_temperature"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "measure_discharge_temperature",
+      "type": "number",
+      "title": {
+        "en": "Discharge pipe temperature",
+        "nl": "Temperatuur persleiding"
+      }
+    }
+  ]
+}

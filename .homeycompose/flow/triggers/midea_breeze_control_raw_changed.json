@@ -1,0 +1,24 @@
+{
+  "id": "midea_breeze_control_raw_changed",
+  "title": {
+    "en": "Breeze control (raw) changed",
+    "nl": "Breeze Control (ruw) gewijzigd"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=midea_breeze_control_raw"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "midea_breeze_control_raw",
+      "type": "number",
+      "title": {
+        "en": "Breeze control (raw)",
+        "nl": "Breeze Control (ruw)"
+      }
+    }
+  ]
+}

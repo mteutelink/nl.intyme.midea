@@ -1,0 +1,24 @@
+{
+  "id": "measure_diagnostic_vertical_angle_changed",
+  "title": {
+    "en": "Diagnostic vertical angle (raw) changed",
+    "nl": "Diagnostische verticale positie (ruw) gewijzigd"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_diagnostic_vertical_angle"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "measure_diagnostic_vertical_angle",
+      "type": "number",
+      "title": {
+        "en": "Diagnostic vertical angle (raw)",
+        "nl": "Diagnostische verticale positie (ruw)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_power_saving_true",
+  "title": {
+    "en": "Power saving is active",
+    "nl": "Energiebesparing is actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_power_saving"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_display_false",
+  "title": {
+    "en": "Display is inactive",
+    "nl": "Display is niet actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_display"
+    }
+  ]
+}

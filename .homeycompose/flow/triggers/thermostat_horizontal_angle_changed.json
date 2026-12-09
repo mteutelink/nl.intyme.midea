@@ -1,0 +1,24 @@
+{
+  "id": "thermostat_horizontal_angle_changed",
+  "title": {
+    "en": "Horizontal louver position changed",
+    "nl": "Horizontale lamellenpositie gewijzigd"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_horizontal_angle"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "thermostat_horizontal_angle",
+      "type": "string",
+      "title": {
+        "en": "Horizontal louver position",
+        "nl": "Horizontale lamellenpositie"
+      }
+    }
+  ]
+}

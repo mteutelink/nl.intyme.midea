@@ -1,0 +1,24 @@
+{
+  "id": "thermostat_fresh_air_speed_set",
+  "title": {
+    "en": "Set Fresh air fan speed",
+    "nl": "Verse luchttoevoer instellen"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_fresh_air_speed"
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "titleFormatted": {
+    "en": "Set Fresh air fan speed to [[value]]",
+    "nl": "Verse luchttoevoer instellen op [[value]]"
+  }
+}

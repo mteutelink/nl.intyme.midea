@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_indirect_wind_set_true",
+  "title": {
+    "en": "Enable Indirect airflow",
+    "nl": "Indirecte luchtstroom inschakelen"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_indirect_wind"
+    }
+  ]
+}

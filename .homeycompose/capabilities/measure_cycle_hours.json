@@ -1,0 +1,17 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Current operating hours",
+    "nl": "Bedrijfsuren huidige cyclus"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 1,
+  "units": {
+    "en": "h",
+    "nl": "h"
+  },
+  "icon": "/assets/capabilities/measure_cycle_hours.svg"
+}

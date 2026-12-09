@@ -1,0 +1,12 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "JetCool",
+    "nl": "JetCool"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "insights": true,
+  "icon": "/assets/capabilities/thermostat_jet_cool.svg"
+}

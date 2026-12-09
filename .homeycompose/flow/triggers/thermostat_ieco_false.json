@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_ieco_false",
+  "title": {
+    "en": "iECO / ECOMaster is inactive",
+    "nl": "iECO / ECOMaster is niet actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_ieco"
+    }
+  ]
+}

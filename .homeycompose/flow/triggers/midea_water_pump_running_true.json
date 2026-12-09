@@ -1,0 +1,14 @@
+{
+  "id": "midea_water_pump_running_true",
+  "title": {
+    "en": "Condensate pump running is active",
+    "nl": "Condenswaterpomp actief is actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=midea_water_pump_running"
+    }
+  ]
+}

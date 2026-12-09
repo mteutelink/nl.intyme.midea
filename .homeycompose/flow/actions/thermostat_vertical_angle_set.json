@@ -1,0 +1,66 @@
+{
+  "id": "thermostat_vertical_angle_set",
+  "title": {
+    "en": "Set Vertical louver position",
+    "nl": "Verticale lamellenpositie instellen"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_vertical_angle"
+    },
+    {
+      "name": "value",
+      "type": "dropdown",
+      "values": [
+        {
+          "id": "0",
+          "label": {
+            "en": "0",
+            "nl": "0"
+          }
+        },
+        {
+          "id": "1",
+          "label": {
+            "en": "1",
+            "nl": "1"
+          }
+        },
+        {
+          "id": "25",
+          "label": {
+            "en": "25",
+            "nl": "25"
+          }
+        },
+        {
+          "id": "50",
+          "label": {
+            "en": "50",
+            "nl": "50"
+          }
+        },
+        {
+          "id": "75",
+          "label": {
+            "en": "75",
+            "nl": "75"
+          }
+        },
+        {
+          "id": "100",
+          "label": {
+            "en": "100",
+            "nl": "100"
+          }
+        }
+      ]
+    }
+  ],
+  "titleFormatted": {
+    "en": "Set Vertical louver position to [[value]]",
+    "nl": "Verticale lamellenpositie instellen op [[value]]"
+  }
+}

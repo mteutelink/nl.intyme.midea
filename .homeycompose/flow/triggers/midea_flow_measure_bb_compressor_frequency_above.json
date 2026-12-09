@@ -1,0 +1,44 @@
+{
+  "id": "midea_flow_measure_bb_compressor_frequency_above",
+  "title": {
+    "en": "BB compressor frequency rises above",
+    "nl": "BB compressorfrequentie stijgt boven"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_bb_compressor_frequency"
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value Hz",
+        "nl": "Waarde Hz"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "BB compressor frequency rises above [[threshold]] Hz",
+    "nl": "BB compressorfrequentie stijgt boven [[threshold]] Hz"
+  },
+  "tokens": [
+    {
+      "name": "value",
+      "type": "number",
+      "title": {
+        "en": "New value",
+        "nl": "Nieuwe waarde"
+      }
+    },
+    {
+      "name": "previous",
+      "type": "number",
+      "title": {
+        "en": "Previous value",
+        "nl": "Vorige waarde"
+      }
+    }
+  ]
+}

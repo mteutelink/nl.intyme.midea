@@ -1,0 +1,19 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Fan speed (0 = Auto)",
+    "nl": "Ventilatorsnelheid (0 = auto)"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "slider",
+  "min": 0,
+  "max": 1,
+  "step": 0.01,
+  "decimals": 2,
+  "icon": "/assets/capabilities/thermostat_fan_speed_percentage.svg",
+  "units": {
+    "en": "%",
+    "nl": "%"
+  }
+}

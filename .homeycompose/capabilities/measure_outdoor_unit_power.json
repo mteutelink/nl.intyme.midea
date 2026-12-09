@@ -1,0 +1,17 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Outdoor unit power",
+    "nl": "Vermogen buitenunit"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 0,
+  "units": {
+    "en": "W",
+    "nl": "W"
+  },
+  "icon": "/assets/capabilities/measure_outdoor_unit_power.svg"
+}

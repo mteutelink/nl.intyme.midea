@@ -1,0 +1,24 @@
+{
+  "id": "measure_bb_outdoor_temperature_changed",
+  "title": {
+    "en": "BB outdoor temperature changed",
+    "nl": "BB buitentemperatuur gewijzigd"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_bb_outdoor_temperature"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "measure_bb_outdoor_temperature",
+      "type": "number",
+      "title": {
+        "en": "BB outdoor temperature",
+        "nl": "BB buitentemperatuur"
+      }
+    }
+  ]
+}

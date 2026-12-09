@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_smart_eye_false",
+  "title": {
+    "en": "Smart Eye is inactive",
+    "nl": "Smart Eye is niet actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_smart_eye"
+    }
+  ]
+}

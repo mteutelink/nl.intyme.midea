@@ -1,0 +1,12 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "BB protocol detected",
+    "nl": "BB-protocol gedetecteerd"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "icon": "/assets/capabilities/midea_bb_detected.svg"
+}

@@ -1,0 +1,44 @@
+{
+  "id": "midea_flow_measure_fan_speed_outdoor_above",
+  "title": {
+    "en": "Outdoor fan speed rises above",
+    "nl": "Toerental buitenunit stijgt boven"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_fan_speed_outdoor"
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value rpm",
+        "nl": "Waarde rpm"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "Outdoor fan speed rises above [[threshold]] rpm",
+    "nl": "Toerental buitenunit stijgt boven [[threshold]] rpm"
+  },
+  "tokens": [
+    {
+      "name": "value",
+      "type": "number",
+      "title": {
+        "en": "New value",
+        "nl": "Nieuwe waarde"
+      }
+    },
+    {
+      "name": "previous",
+      "type": "number",
+      "title": {
+        "en": "Previous value",
+        "nl": "Vorige waarde"
+      }
+    }
+  ]
+}
