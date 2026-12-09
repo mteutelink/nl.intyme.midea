@@ -1,58 +1,59 @@
 {
-	"type": "enum",
-	"title": {
-		"en": "Fan speed",
-		"nl": "Ventilatorsnelheid"
-	},
-	"desc": {
-		"en": "Speed of the fan",
-		"nl": "De snelheid van de ventilator"
-	},
-	"values": [
-		{
-			"id": "silent",
-			"title": {
-				"en": "Silent (20%)",
-				"nl": "Stil (20%)"
-			}
-		},
-		{
-			"id": "low",
-			"title": {
-				"en": "Low (40%)",
-				"nl": "Langzaam (40%)"
-			}
-		},
-		{
-			"id": "medium",
-			"title": {
-				"en": "Medium (60%)",
-				"nl": "Gemiddeld (60%)"
-			}
-		},
-		{
-			"id": "high",
-			"title": {
-				"en": "High (80%)",
-				"nl": "Hoog (80%)"
-			}
-		},
-		{
-			"id": "full",
-			"title": {
-				"en": "Turbo (100%)",
-				"nl": "Turbo (100%)"
-			}
-		},
-		{
-			"id": "auto",
-			"title": {
-				"en": "Auto",
-				"nl": "Automatisch"
-			}
-		}
-	],
-	"getable": true,
-	"setable": true,
-	"uiComponent": "picker"
+  "type": "enum",
+  "title": {
+    "en": "Fan speed",
+    "nl": "Ventilatorsnelheid"
+  },
+  "desc": {
+    "en": "Speed of the fan",
+    "nl": "De snelheid van de ventilator"
+  },
+  "values": [
+    {
+      "id": "silent",
+      "title": {
+        "en": "Silent (20%)",
+        "nl": "Stil (20%)"
+      }
+    },
+    {
+      "id": "low",
+      "title": {
+        "en": "Low (40%)",
+        "nl": "Langzaam (40%)"
+      }
+    },
+    {
+      "id": "medium",
+      "title": {
+        "en": "Medium (60%)",
+        "nl": "Gemiddeld (60%)"
+      }
+    },
+    {
+      "id": "high",
+      "title": {
+        "en": "High (80%)",
+        "nl": "Hoog (80%)"
+      }
+    },
+    {
+      "id": "full",
+      "title": {
+        "en": "Turbo (100%)",
+        "nl": "Turbo (100%)"
+      }
+    },
+    {
+      "id": "auto",
+      "title": {
+        "en": "Auto",
+        "nl": "Automatisch"
+      }
+    }
+  ],
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "icon": "/assets/capabilities/thermostat_fan_speed.svg"
 }

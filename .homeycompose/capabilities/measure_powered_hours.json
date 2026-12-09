@@ -12,5 +12,6 @@
   "units": {
     "en": "h",
     "nl": "h"
-  }
+  },
+  "icon": "/assets/capabilities/measure_powered_hours.svg"
 }

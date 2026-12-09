@@ -14,5 +14,6 @@
   "units": {
     "en": "%",
     "nl": "%"
-  }
+  },
+  "icon": "/assets/capabilities/thermostat_fresh_air_speed.svg"
 }

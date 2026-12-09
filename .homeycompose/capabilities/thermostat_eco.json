@@ -1,11 +1,11 @@
 {
-	"type": "boolean",
-	"title": {
-		"en": "ECO Mode",
-		"nl": "ECO Modus"
-	},
-	"getable": true,
-	"setable": true,
-	"uiComponent": "button",
-	"icon": "/assets/images/thermostat_eco.svg"
+  "type": "boolean",
+  "title": {
+    "en": "ECO Mode",
+    "nl": "ECO Modus"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "icon": "/assets/capabilities/thermostat_eco.svg"
 }

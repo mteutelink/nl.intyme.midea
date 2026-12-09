@@ -12,5 +12,6 @@
   "units": {
     "en": "W",
     "nl": "W"
-  }
+  },
+  "icon": "/assets/capabilities/measure_outdoor_unit_power.svg"
 }

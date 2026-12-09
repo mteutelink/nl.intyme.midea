@@ -12,5 +12,6 @@
   "units": {
     "en": "kWh",
     "nl": "kWh"
-  }
+  },
+  "icon": "/assets/capabilities/measure_cycle_energy.svg"
 }

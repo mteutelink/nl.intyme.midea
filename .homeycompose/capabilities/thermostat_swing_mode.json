@@ -1,44 +1,45 @@
 {
-	"type": "enum",
-	"title": {
-		"en": "Swing mode",
-		"nl": "Schommel modus"
-	},
-	"desc": {
-		"en": "Mode of the swing",
-		"nl": "Schommel modus"
-	},
-	"values": [
-		{
-			"id": "off",
-			"title": {
-				"en": "Off",
-				"nl": "Uit"
-			}
-		},
-		{
-			"id": "vertical",
-			"title": {
-				"en": "Vertical",
-				"nl": "Verticaal"
-			}
-		},
-		{
-			"id": "horizontal",
-			"title": {
-				"en": "Horizontal",
-				"nl": "Horizontaal"
-			}
-		},
-		{
-			"id": "both",
-			"title": {
-				"en": "Both",
-				"nl": "Beide"
-			}
-		}
-	],
-	"getable": true,
-	"setable": true,
-	"uiComponent": "picker"
+  "type": "enum",
+  "title": {
+    "en": "Swing mode",
+    "nl": "Schommel modus"
+  },
+  "desc": {
+    "en": "Mode of the swing",
+    "nl": "Schommel modus"
+  },
+  "values": [
+    {
+      "id": "off",
+      "title": {
+        "en": "Off",
+        "nl": "Uit"
+      }
+    },
+    {
+      "id": "vertical",
+      "title": {
+        "en": "Vertical",
+        "nl": "Verticaal"
+      }
+    },
+    {
+      "id": "horizontal",
+      "title": {
+        "en": "Horizontal",
+        "nl": "Horizontaal"
+      }
+    },
+    {
+      "id": "both",
+      "title": {
+        "en": "Both",
+        "nl": "Beide"
+      }
+    }
+  ],
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "icon": "/assets/capabilities/thermostat_swing_mode.svg"
 }

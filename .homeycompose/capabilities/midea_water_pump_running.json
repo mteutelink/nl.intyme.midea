@@ -7,5 +7,6 @@
   "getable": true,
   "setable": false,
   "uiComponent": "sensor",
-  "insights": true
+  "insights": true,
+  "icon": "/assets/capabilities/midea_water_pump_running.svg"
 }

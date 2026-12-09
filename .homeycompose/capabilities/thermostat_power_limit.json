@@ -64,5 +64,6 @@
         "nl": "100"
       }
     }
-  ]
+  ],
+  "icon": "/assets/capabilities/thermostat_power_limit.svg"
 }

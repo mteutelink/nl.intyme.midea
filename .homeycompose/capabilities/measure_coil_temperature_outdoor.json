@@ -12,5 +12,6 @@
   "units": {
     "en": "°C",
     "nl": "°C"
-  }
+  },
+  "icon": "/assets/capabilities/measure_coil_temperature_outdoor.svg"
 }

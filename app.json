@@ -8770,7 +8770,7 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "icon": "/assets/images/thermostat_boost.svg"
+      "icon": "/assets/capabilities/thermostat_boost.svg"
     },
     "thermostat_eco": {
       "type": "boolean",
@@ -8781,7 +8781,7 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "icon": "/assets/images/thermostat_eco.svg"
+      "icon": "/assets/capabilities/thermostat_eco.svg"
     },
     "thermostat_fan_speed": {
       "type": "enum",
@@ -8839,7 +8839,8 @@
       ],
       "getable": true,
       "setable": true,
-      "uiComponent": "picker"
+      "uiComponent": "picker",
+      "icon": "/assets/capabilities/thermostat_fan_speed.svg"
     },
     "thermostat_freeze_protection": {
       "type": "boolean",
@@ -8850,7 +8851,7 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "icon": "/assets/images/thermostat_freeze_protection.svg"
+      "icon": "/assets/capabilities/thermostat_freeze_protection.svg"
     },
     "thermostat_mode": {
       "type": "enum",
@@ -8908,7 +8909,8 @@
       ],
       "getable": true,
       "setable": true,
-      "uiComponent": "picker"
+      "uiComponent": "picker",
+      "icon": "/assets/capabilities/thermostat_mode.svg"
     },
     "thermostat_swing_mode": {
       "type": "enum",
@@ -8952,7 +8954,8 @@
       ],
       "getable": true,
       "setable": true,
-      "uiComponent": "picker"
+      "uiComponent": "picker",
+      "icon": "/assets/capabilities/thermostat_swing_mode.svg"
     },
     "thermostat_sleep": {
       "type": "boolean",
@@ -8963,7 +8966,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_sleep.svg"
     },
     "thermostat_display": {
       "type": "boolean",
@@ -8974,7 +8978,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_display.svg"
     },
     "thermostat_ionizer": {
       "type": "boolean",
@@ -8985,7 +8990,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_ionizer.svg"
     },
     "thermostat_silent": {
       "type": "boolean",
@@ -8996,7 +9002,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_silent.svg"
     },
     "thermostat_follow_me": {
       "type": "boolean",
@@ -9007,7 +9014,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_follow_me.svg"
     },
     "thermostat_self_clean": {
       "type": "boolean",
@@ -9018,7 +9026,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_self_clean.svg"
     },
     "thermostat_ieco": {
       "type": "boolean",
@@ -9029,7 +9038,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_ieco.svg"
     },
     "alarm_filter": {
       "type": "boolean",
@@ -9040,7 +9050,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/alarm_filter.svg"
     },
     "alarm_defrost": {
       "type": "boolean",
@@ -9051,7 +9062,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/alarm_defrost.svg"
     },
     "measure_operating_hours": {
       "type": "number",
@@ -9067,7 +9079,8 @@
       "units": {
         "en": "h",
         "nl": "h"
-      }
+      },
+      "icon": "/assets/capabilities/measure_operating_hours.svg"
     },
     "measure_compressor_frequency": {
       "type": "number",
@@ -9083,7 +9096,8 @@
       "units": {
         "en": "Hz",
         "nl": "Hz"
-      }
+      },
+      "icon": "/assets/capabilities/measure_compressor_frequency.svg"
     },
     "measure_fan_speed_indoor": {
       "type": "number",
@@ -9099,7 +9113,8 @@
       "units": {
         "en": "rpm",
         "nl": "rpm"
-      }
+      },
+      "icon": "/assets/capabilities/measure_fan_speed_indoor.svg"
     },
     "measure_fan_speed_outdoor": {
       "type": "number",
@@ -9115,7 +9130,8 @@
       "units": {
         "en": "rpm",
         "nl": "rpm"
-      }
+      },
+      "icon": "/assets/capabilities/measure_fan_speed_outdoor.svg"
     },
     "midea_error_code": {
       "type": "number",
@@ -9127,7 +9143,8 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
-      "decimals": 0
+      "decimals": 0,
+      "icon": "/assets/capabilities/midea_error_code.svg"
     },
     "thermostat_breezeless": {
       "type": "boolean",
@@ -9138,7 +9155,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_breezeless.svg"
     },
     "thermostat_indirect_wind": {
       "type": "boolean",
@@ -9149,7 +9167,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_indirect_wind.svg"
     },
     "thermostat_jet_cool": {
       "type": "boolean",
@@ -9160,7 +9179,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_jet_cool.svg"
     },
     "thermostat_sound": {
       "type": "boolean",
@@ -9171,7 +9191,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_sound.svg"
     },
     "thermostat_fahrenheit": {
       "type": "boolean",
@@ -9182,7 +9203,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_fahrenheit.svg"
     },
     "midea_water_pump_running": {
       "type": "boolean",
@@ -9193,7 +9215,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/midea_water_pump_running.svg"
     },
     "thermostat_vertical_angle": {
       "type": "enum",
@@ -9247,7 +9270,8 @@
             "nl": "100"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/thermostat_vertical_angle.svg"
     },
     "thermostat_horizontal_angle": {
       "type": "enum",
@@ -9301,7 +9325,8 @@
             "nl": "100"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/thermostat_horizontal_angle.svg"
     },
     "thermostat_power_limit": {
       "type": "enum",
@@ -9369,7 +9394,8 @@
             "nl": "100"
           }
         }
-      ]
+      ],
+      "icon": "/assets/capabilities/thermostat_power_limit.svg"
     },
     "thermostat_fresh_air_speed": {
       "type": "number",
@@ -9387,7 +9413,8 @@
       "units": {
         "en": "%",
         "nl": "%"
-      }
+      },
+      "icon": "/assets/capabilities/thermostat_fresh_air_speed.svg"
     },
     "midea_target_humidity": {
       "type": "number",
@@ -9405,7 +9432,8 @@
       "units": {
         "en": "%",
         "nl": "%"
-      }
+      },
+      "icon": "/assets/capabilities/midea_target_humidity.svg"
     },
     "midea_breeze_control_raw": {
       "type": "number",
@@ -9417,7 +9445,8 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
-      "decimals": 0
+      "decimals": 0,
+      "icon": "/assets/capabilities/midea_breeze_control_raw.svg"
     },
     "midea_airflow_direction_raw": {
       "type": "number",
@@ -9429,7 +9458,8 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
-      "decimals": 0
+      "decimals": 0,
+      "icon": "/assets/capabilities/midea_airflow_direction_raw.svg"
     },
     "midea_cascade_raw": {
       "type": "number",
@@ -9441,7 +9471,8 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
-      "decimals": 0
+      "decimals": 0,
+      "icon": "/assets/capabilities/midea_cascade_raw.svg"
     },
     "measure_powered_hours": {
       "type": "number",
@@ -9457,7 +9488,8 @@
       "units": {
         "en": "h",
         "nl": "h"
-      }
+      },
+      "icon": "/assets/capabilities/measure_powered_hours.svg"
     },
     "measure_cycle_hours": {
       "type": "number",
@@ -9473,7 +9505,8 @@
       "units": {
         "en": "h",
         "nl": "h"
-      }
+      },
+      "icon": "/assets/capabilities/measure_cycle_hours.svg"
     },
     "measure_cycle_energy": {
       "type": "number",
@@ -9489,7 +9522,8 @@
       "units": {
         "en": "kWh",
         "nl": "kWh"
-      }
+      },
+      "icon": "/assets/capabilities/measure_cycle_energy.svg"
     },
     "measure_compressor_target_frequency": {
       "type": "number",
@@ -9505,7 +9539,8 @@
       "units": {
         "en": "Hz",
         "nl": "Hz"
-      }
+      },
+      "icon": "/assets/capabilities/measure_compressor_target_frequency.svg"
     },
     "measure_fan_target_speed": {
       "type": "number",
@@ -9521,7 +9556,8 @@
       "units": {
         "en": "rpm",
         "nl": "rpm"
-      }
+      },
+      "icon": "/assets/capabilities/measure_fan_target_speed.svg"
     },
     "measure_outdoor_unit_power": {
       "type": "number",
@@ -9537,7 +9573,8 @@
       "units": {
         "en": "W",
         "nl": "W"
-      }
+      },
+      "icon": "/assets/capabilities/measure_outdoor_unit_power.svg"
     },
     "measure_coil_temperature_indoor": {
       "type": "number",
@@ -9553,7 +9590,8 @@
       "units": {
         "en": "°C",
         "nl": "°C"
-      }
+      },
+      "icon": "/assets/capabilities/measure_coil_temperature_indoor.svg"
     },
     "measure_coil_temperature_outdoor": {
       "type": "number",
@@ -9569,7 +9607,8 @@
       "units": {
         "en": "°C",
         "nl": "°C"
-      }
+      },
+      "icon": "/assets/capabilities/measure_coil_temperature_outdoor.svg"
     },
     "measure_discharge_temperature": {
       "type": "number",
@@ -9585,7 +9624,8 @@
       "units": {
         "en": "°C",
         "nl": "°C"
-      }
+      },
+      "icon": "/assets/capabilities/measure_discharge_temperature.svg"
     },
     "measure_diagnostic_vertical_angle": {
       "type": "number",
@@ -9597,7 +9637,8 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
-      "decimals": 0
+      "decimals": 0,
+      "icon": "/assets/capabilities/measure_diagnostic_vertical_angle.svg"
     },
     "measure_diagnostic_horizontal_angle": {
       "type": "number",
@@ -9609,7 +9650,8 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true,
-      "decimals": 0
+      "decimals": 0,
+      "icon": "/assets/capabilities/measure_diagnostic_horizontal_angle.svg"
     },
     "thermostat_smart_eye": {
       "type": "boolean",
@@ -9620,7 +9662,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_smart_eye.svg"
     },
     "thermostat_aux_heat": {
       "type": "boolean",
@@ -9631,7 +9674,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_aux_heat.svg"
     },
     "thermostat_independent_aux_heat": {
       "type": "boolean",
@@ -9642,7 +9686,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_independent_aux_heat.svg"
     },
     "thermostat_natural_wind": {
       "type": "boolean",
@@ -9653,7 +9698,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_natural_wind.svg"
     },
     "thermostat_comfort": {
       "type": "boolean",
@@ -9664,7 +9710,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_comfort.svg"
     },
     "thermostat_internal_dry": {
       "type": "boolean",
@@ -9675,7 +9722,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_internal_dry.svg"
     },
     "thermostat_power_saving": {
       "type": "boolean",
@@ -9686,7 +9734,8 @@
       "getable": true,
       "setable": true,
       "uiComponent": "button",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/thermostat_power_saving.svg"
     },
     "midea_bb_detected": {
       "type": "boolean",
@@ -9697,7 +9746,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/capabilities/midea_bb_detected.svg"
     },
     "measure_bb_indoor_temperature": {
       "type": "number",
@@ -9713,7 +9763,8 @@
         "en": "°C",
         "nl": "°C"
       },
-      "decimals": 1
+      "decimals": 1,
+      "icon": "/assets/capabilities/measure_bb_indoor_temperature.svg"
     },
     "measure_bb_outdoor_temperature": {
       "type": "number",
@@ -9729,7 +9780,8 @@
         "en": "°C",
         "nl": "°C"
       },
-      "decimals": 1
+      "decimals": 1,
+      "icon": "/assets/capabilities/measure_bb_outdoor_temperature.svg"
     },
     "measure_bb_humidity": {
       "type": "number",
@@ -9745,7 +9797,8 @@
         "en": "%",
         "nl": "%"
       },
-      "decimals": 1
+      "decimals": 1,
+      "icon": "/assets/capabilities/measure_bb_humidity.svg"
     },
     "measure_bb_compressor_frequency": {
       "type": "number",
@@ -9761,7 +9814,8 @@
         "en": "Hz",
         "nl": "Hz"
       },
-      "decimals": 1
+      "decimals": 1,
+      "icon": "/assets/capabilities/measure_bb_compressor_frequency.svg"
     }
   },
   "widgets": {

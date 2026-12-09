@@ -102,3 +102,7 @@ Both widget picker themes include representative, illustrative PNG previews with
 ## Homey startup compatibility
 
 Existing devices may report a capability as present before its options can be accessed by the SDK. Capability configuration errors are isolated per capability and retried after a successful basic poll; listeners are retried without duplicate registration. State publication tolerates missing option metadata. Widget snapshots continue to show other capabilities and disable writes to a capability with unavailable options. No device re-pairing or automatic removal is required by this migration.
+
+## Capability icons
+
+All 55 app-defined capabilities have a dedicated, original monochrome SVG pictogram in `assets/capabilities`. The icons share a 24×24 viewBox, transparent background and consistent stroke styling. The Homey system capabilities retain their built-in icons. IDs, existing flows and capability semantics are unchanged. Manifest/Compose icon references are checked by a regression test. The actual appearance on physical Homey dashboards remains to be verified.

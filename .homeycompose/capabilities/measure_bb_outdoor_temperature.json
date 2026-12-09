@@ -12,5 +12,6 @@
     "en": "°C",
     "nl": "°C"
   },
-  "decimals": 1
+  "decimals": 1,
+  "icon": "/assets/capabilities/measure_bb_outdoor_temperature.svg"
 }

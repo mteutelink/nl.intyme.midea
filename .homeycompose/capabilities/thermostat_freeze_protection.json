@@ -1,11 +1,11 @@
 {
-	"type": "boolean",
-	"title": {
-		"en": "Freeze Protection Mode",
-		"nl": "Bescherming tegen bevriezen"
-	},
-	"getable": true,
-	"setable": true,
-	"uiComponent": "button",
-	"icon": "/assets/images/thermostat_freeze_protection.svg"
+  "type": "boolean",
+  "title": {
+    "en": "Freeze Protection Mode",
+    "nl": "Bescherming tegen bevriezen"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "icon": "/assets/capabilities/thermostat_freeze_protection.svg"
 }

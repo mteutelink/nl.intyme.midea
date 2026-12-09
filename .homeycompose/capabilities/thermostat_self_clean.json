@@ -7,5 +7,6 @@
   "getable": true,
   "setable": true,
   "uiComponent": "button",
-  "insights": true
+  "insights": true,
+  "icon": "/assets/capabilities/thermostat_self_clean.svg"
 }

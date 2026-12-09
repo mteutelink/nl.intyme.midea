@@ -8,5 +8,6 @@
   "setable": false,
   "uiComponent": "sensor",
   "insights": true,
-  "decimals": 0
+  "decimals": 0,
+  "icon": "/assets/capabilities/midea_cascade_raw.svg"
 }

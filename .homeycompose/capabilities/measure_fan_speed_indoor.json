@@ -12,5 +12,6 @@
   "units": {
     "en": "rpm",
     "nl": "rpm"
-  }
+  },
+  "icon": "/assets/capabilities/measure_fan_speed_indoor.svg"
 }

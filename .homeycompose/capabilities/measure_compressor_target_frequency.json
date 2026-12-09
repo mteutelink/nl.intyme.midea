@@ -12,5 +12,6 @@
   "units": {
     "en": "Hz",
     "nl": "Hz"
-  }
+  },
+  "icon": "/assets/capabilities/measure_compressor_target_frequency.svg"
 }
