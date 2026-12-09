@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_comfort_true",
+  "title": {
+    "en": "Comfort mode is active",
+    "nl": "Comfortmodus is actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_comfort"
+    }
+  ]
+}

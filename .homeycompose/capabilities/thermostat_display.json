@@ -1,0 +1,12 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Display",
+    "nl": "Display"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "insights": true,
+  "icon": "/assets/capabilities/thermostat_display.svg"
+}

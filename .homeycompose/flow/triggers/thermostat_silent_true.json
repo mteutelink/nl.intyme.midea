@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_silent_true",
+  "title": {
+    "en": "Quiet outdoor unit is active",
+    "nl": "Stille buitenunit is actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_silent"
+    }
+  ]
+}

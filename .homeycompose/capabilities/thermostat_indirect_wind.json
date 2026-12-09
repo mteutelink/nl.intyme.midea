@@ -1,0 +1,12 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Indirect airflow",
+    "nl": "Indirecte luchtstroom"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "insights": true,
+  "icon": "/assets/capabilities/thermostat_indirect_wind.svg"
+}

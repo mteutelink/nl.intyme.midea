@@ -1,0 +1,24 @@
+{
+  "id": "thermostat_fan_speed_percentage_set",
+  "title": {
+    "en": "Set Fan speed (0 = Auto)",
+    "nl": "Ventilatorsnelheid (0 = auto) instellen"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_fan_speed_percentage"
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "titleFormatted": {
+    "en": "Set Fan speed (0 = Auto) to [[value]]",
+    "nl": "Ventilatorsnelheid (0 = auto) instellen op [[value]]"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "midea_flow_measure_outdoor_unit_power_above",
+  "title": {
+    "en": "Outdoor unit power rises above",
+    "nl": "Vermogen buitenunit stijgt boven"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_outdoor_unit_power"
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value W",
+        "nl": "Waarde W"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "Outdoor unit power rises above [[threshold]] W",
+    "nl": "Vermogen buitenunit stijgt boven [[threshold]] W"
+  },
+  "tokens": [
+    {
+      "name": "value",
+      "type": "number",
+      "title": {
+        "en": "New value",
+        "nl": "Nieuwe waarde"
+      }
+    },
+    {
+      "name": "previous",
+      "type": "number",
+      "title": {
+        "en": "Previous value",
+        "nl": "Vorige waarde"
+      }
+    }
+  ]
+}

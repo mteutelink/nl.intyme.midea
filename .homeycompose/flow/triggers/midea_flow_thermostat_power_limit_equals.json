@@ -1,0 +1,98 @@
+{
+  "id": "midea_flow_thermostat_power_limit_equals",
+  "title": {
+    "en": "Power limit changes to",
+    "nl": "Vermogensbegrenzing verandert naar"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_power_limit"
+    },
+    {
+      "name": "value",
+      "type": "dropdown",
+      "values": [
+        {
+          "id": "1",
+          "label": {
+            "en": "1",
+            "nl": "1"
+          }
+        },
+        {
+          "id": "20",
+          "label": {
+            "en": "20",
+            "nl": "20"
+          }
+        },
+        {
+          "id": "40",
+          "label": {
+            "en": "40",
+            "nl": "40"
+          }
+        },
+        {
+          "id": "50",
+          "label": {
+            "en": "50",
+            "nl": "50"
+          }
+        },
+        {
+          "id": "60",
+          "label": {
+            "en": "60",
+            "nl": "60"
+          }
+        },
+        {
+          "id": "75",
+          "label": {
+            "en": "75",
+            "nl": "75"
+          }
+        },
+        {
+          "id": "80",
+          "label": {
+            "en": "80",
+            "nl": "80"
+          }
+        },
+        {
+          "id": "100",
+          "label": {
+            "en": "100",
+            "nl": "100"
+          }
+        }
+      ]
+    }
+  ],
+  "titleFormatted": {
+    "en": "Power limit changes to [[value]]",
+    "nl": "Vermogensbegrenzing verandert naar [[value]]"
+  },
+  "tokens": [
+    {
+      "name": "value",
+      "type": "string",
+      "title": {
+        "en": "New value",
+        "nl": "Nieuwe waarde"
+      }
+    },
+    {
+      "name": "previous",
+      "type": "string",
+      "title": {
+        "en": "Previous value",
+        "nl": "Vorige waarde"
+      }
+    }
+  ]
+}

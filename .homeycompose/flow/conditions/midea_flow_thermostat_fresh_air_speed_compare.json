@@ -1,0 +1,69 @@
+{
+  "id": "midea_flow_thermostat_fresh_air_speed_compare",
+  "title": {
+    "en": "Fresh air fan speed comparison",
+    "nl": "Verse luchttoevoer vergelijken"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_fresh_air_speed"
+    },
+    {
+      "name": "operator",
+      "type": "dropdown",
+      "values": [
+        {
+          "id": "gt",
+          "label": {
+            "en": "higher than",
+            "nl": "hoger dan"
+          }
+        },
+        {
+          "id": "lt",
+          "label": {
+            "en": "lower than",
+            "nl": "lager dan"
+          }
+        },
+        {
+          "id": "eq",
+          "label": {
+            "en": "equal to",
+            "nl": "gelijk aan"
+          }
+        },
+        {
+          "id": "gte",
+          "label": {
+            "en": "at least",
+            "nl": "minimaal"
+          }
+        },
+        {
+          "id": "lte",
+          "label": {
+            "en": "at most",
+            "nl": "maximaal"
+          }
+        }
+      ]
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value %",
+        "nl": "Waarde %"
+      },
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "titleFormatted": {
+    "en": "Fresh air fan speed !{{is|is not}} [[operator]] [[threshold]] %",
+    "nl": "Verse luchttoevoer !{{is|is niet}} [[operator]] [[threshold]] %"
+  }
+}

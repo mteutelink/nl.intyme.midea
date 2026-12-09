@@ -1,0 +1,12 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Follow Me",
+    "nl": "Follow Me"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "insights": true,
+  "icon": "/assets/capabilities/thermostat_follow_me.svg"
+}

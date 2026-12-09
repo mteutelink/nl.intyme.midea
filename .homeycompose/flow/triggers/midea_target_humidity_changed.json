@@ -1,0 +1,24 @@
+{
+  "id": "midea_target_humidity_changed",
+  "title": {
+    "en": "Target humidity changed",
+    "nl": "Gewenste luchtvochtigheid gewijzigd"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=midea_target_humidity"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "midea_target_humidity",
+      "type": "number",
+      "title": {
+        "en": "Target humidity",
+        "nl": "Gewenste luchtvochtigheid"
+      }
+    }
+  ]
+}

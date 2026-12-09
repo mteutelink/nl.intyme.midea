@@ -1,10 +1,13 @@
 {
   "name": "nl.intyme.midea",
-  "version": "1.0.19",
+  "version": "2.0.0",
   "main": "app.ts",
   "scripts": {
-    "build": "tsc",
-    "lint": "eslint --ext .js,.ts --ignore-path .gitignore ."
+    "build": "tsc && node scripts/build-widgets.cjs",
+    "lint": "eslint --ext .js,.ts --ignore-path .gitignore .",
+    "test:capabilities": "npm run build && node --test tests/*.test.cjs",
+    "format": "npm exec --yes --package=prettier@3.6.2 -- prettier --write \"app.ts\" \"scripts/**/*.cjs\" \"drivers/**/*.{ts,js}\" \"lib/**/*.{ts,js}\" \"tests/**/*.cjs\" \"widgets/**/*.{js,ts,html,css}\"",
+    "format:check": "npm exec --yes --package=prettier@3.6.2 -- prettier --check \"app.ts\" \"scripts/**/*.cjs\" \"drivers/**/*.{ts,js}\" \"lib/**/*.{ts,js}\" \"tests/**/*.cjs\" \"widgets/**/*.{js,ts,html,css}\""
   },
   "devDependencies": {
     "@tsconfig/node16": "^16.1.1",
@@ -18,6 +21,6 @@
   "dependencies": {
     "crypto-js": "^4.2.0",
     "dateformat": "^4.6.3",
-    "midea-msmarthome-ac-euosk105": "^1.1.10"
+    "midea-msmarthome-ac-euosk105": "^1.1.11" 
   }
 }

@@ -1,0 +1,12 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Natural wind",
+    "nl": "Natuurlijke wind"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "insights": true,
+  "icon": "/assets/capabilities/thermostat_natural_wind.svg"
+}

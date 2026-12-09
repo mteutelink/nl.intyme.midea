@@ -1,0 +1,24 @@
+{
+  "id": "measure_diagnostic_horizontal_angle_changed",
+  "title": {
+    "en": "Diagnostic horizontal angle (raw) changed",
+    "nl": "Diagnostische horizontale positie (ruw) gewijzigd"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_diagnostic_horizontal_angle"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "measure_diagnostic_horizontal_angle",
+      "type": "number",
+      "title": {
+        "en": "Diagnostic horizontal angle (raw)",
+        "nl": "Diagnostische horizontale positie (ruw)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.homeybuild/
+coverage/
+package-lock.json
+app.json

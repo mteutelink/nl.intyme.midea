@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_sleep_set_true",
+  "title": {
+    "en": "Enable Sleep mode",
+    "nl": "Slaapmodus inschakelen"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_sleep"
+    }
+  ]
+}

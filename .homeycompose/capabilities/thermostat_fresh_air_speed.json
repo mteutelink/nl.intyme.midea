@@ -1,0 +1,19 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Fresh air fan speed",
+    "nl": "Verse luchttoevoer"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "slider",
+  "min": 0,
+  "max": 100,
+  "step": 1,
+  "decimals": 0,
+  "units": {
+    "en": "%",
+    "nl": "%"
+  },
+  "icon": "/assets/capabilities/thermostat_fresh_air_speed.svg"
+}

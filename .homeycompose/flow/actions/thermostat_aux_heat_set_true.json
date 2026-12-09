@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_aux_heat_set_true",
+  "title": {
+    "en": "Enable Auxiliary heat",
+    "nl": "Elektrische bijverwarming inschakelen"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_aux_heat"
+    }
+  ]
+}

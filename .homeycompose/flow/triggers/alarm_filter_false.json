@@ -1,0 +1,14 @@
+{
+  "id": "alarm_filter_false",
+  "title": {
+    "en": "Filter service is inactive",
+    "nl": "Filteronderhoud is niet actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=alarm_filter"
+    }
+  ]
+}

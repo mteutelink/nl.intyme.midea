@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_indirect_wind_is_true",
+  "title": {
+    "en": "Indirect airflow !{{is|is not}} active",
+    "nl": "Indirecte luchtstroom !{{is|is niet}} actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_indirect_wind"
+    }
+  ]
+}

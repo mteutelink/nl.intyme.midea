@@ -1,0 +1,17 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Target compressor frequency",
+    "nl": "Gewenste compressorfrequentie"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 0,
+  "units": {
+    "en": "Hz",
+    "nl": "Hz"
+  },
+  "icon": "/assets/capabilities/measure_compressor_target_frequency.svg"
+}

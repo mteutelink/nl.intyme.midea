@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_fahrenheit_set_false",
+  "title": {
+    "en": "Disable Fahrenheit display",
+    "nl": "Fahrenheit-weergave uitschakelen"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_fahrenheit"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_internal_dry_true",
+  "title": {
+    "en": "Internal drying is active",
+    "nl": "Interne droogfunctie is actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_internal_dry"
+    }
+  ]
+}
