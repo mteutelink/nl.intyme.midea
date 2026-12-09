@@ -20,7 +20,7 @@ export class MideaDevice extends Homey.Device {
 
   private _serial<T>(operation: () => Promise<T>): Promise<T> {
     const run = this._operationTail.then(operation, operation);
-    this._operationTail = run.then(() => undefined, () => undefined);
+    this._operationTail = run.then((): undefined => undefined, (): undefined => undefined);
     return run;
   }
 
