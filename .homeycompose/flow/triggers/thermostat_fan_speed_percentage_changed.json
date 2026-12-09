@@ -16,8 +16,8 @@
       "name": "thermostat_fan_speed_percentage",
       "type": "number",
       "title": {
-        "en": "Fan speed (0 = Auto)",
-        "nl": "Ventilatorsnelheid (0 = auto)"
+        "en": "Fan speed (0–1; 0 = Auto)",
+        "nl": "Ventilatorsnelheid (0–1; 0 = auto)"
       }
     }
   ]

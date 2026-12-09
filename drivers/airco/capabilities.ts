@@ -9,11 +9,8 @@ import {
   SWING_MODE,
 } from 'midea-msmarthome-ac-euosk105/dist/DeviceState';
 
-/** Match exact presets; confirmed continuous models expose custom speeds. */
-export function fanModeFromSpeed(
-  speed: unknown,
-  customSupported = false,
-): string | undefined {
+/** Preserve the preset IDs while accepting the whole manual 1–100 range. */
+export function fanModeFromSpeed(speed: unknown): string | undefined {
   if (speed === FAN_SPEED.AUTO || speed === FAN_SPEED.FIXED) return 'auto';
   if (
     typeof speed !== 'number' ||
@@ -22,40 +19,11 @@ export function fanModeFromSpeed(
     speed > 100
   )
     return undefined;
-  if (
-    customSupported &&
-    ![
-      FAN_SPEED.SILENT,
-      FAN_SPEED.LOW,
-      FAN_SPEED.MEDIUM,
-      FAN_SPEED.HIGH,
-      FAN_SPEED.FULL,
-    ].includes(speed)
-  )
-    return 'custom';
   if (speed <= FAN_SPEED.SILENT) return 'silent';
   if (speed <= FAN_SPEED.LOW) return 'low';
   if (speed <= FAN_SPEED.MEDIUM) return 'medium';
   if (speed <= FAN_SPEED.HIGH) return 'high';
   return 'full';
-}
-
-/** Restore the last custom setting, or use 50% on first selection. */
-export function customFanPercentage(
-  reported: unknown,
-  previous: unknown,
-): number {
-  if (
-    typeof reported === 'number' &&
-    fanModeFromSpeed(reported, true) === 'custom'
-  )
-    return reported;
-  if (
-    typeof previous === 'number' &&
-    fanModeFromSpeed(previous, true) === 'custom'
-  )
-    return previous;
-  return 50;
 }
 
 /** The percentage control uses 0 as an explicit Auto sentinel, not 0 rpm. */
@@ -69,6 +37,22 @@ export function fanPercentageFromSpeed(speed: unknown): number | undefined {
   )
     return speed;
   return undefined;
+}
+
+/** Homey's native slider represents percentages on the 0–1 scale. */
+export function fanSliderFromPercentage(value: number): number {
+  return value / 100;
+}
+
+export function fanPercentageFromSlider(value: unknown): number {
+  if (
+    typeof value !== 'number' ||
+    !Number.isFinite(value) ||
+    value < 0 ||
+    value > 1
+  )
+    throw new Error('Fan slider must be between 0 and 1');
+  return Math.round(value * 100);
 }
 
 export function fanSpeedFromPercentage(
@@ -149,7 +133,6 @@ const FAN_TITLES: Record<string, {en: string; nl: string}> = {
   high: {en: 'High (80%)', nl: 'Hoog (80%)'},
   full: {en: 'Full (100%)', nl: 'Volledig (100%)'},
   auto: {en: 'Auto', nl: 'Automatisch'},
-  custom: {en: 'Custom', nl: 'Aangepast'},
 };
 const MODE_NAMES: Record<number, 'Auto' | 'Cool' | 'Heat'> = {
   1: 'Auto',
@@ -195,7 +178,6 @@ export function capabilityOptions(
     name => caps.getSupport(name) !== 'unknown',
   );
   const fan = Object.keys(FAN_TITLES).filter(id => {
-    if (id === 'custom') return caps.getSupport('fanCustom') === 'supported';
     if (id === 'full')
       return (
         caps.getSupport('fanCustom') === 'supported' || existing || !knownFan
@@ -211,6 +193,17 @@ export function capabilityOptions(
       ? {
           thermostat_fan_speed: {
             values: fan.map(id => ({id, title: FAN_TITLES[id]})),
+          },
+        }
+      : {}),
+    ...(caps.getSupport('fanCustom') === 'supported'
+      ? {
+          thermostat_fan_speed_percentage: {
+            title: {en: 'Fan speed (0 = Auto)', nl: 'Ventilatorsnelheid (0 = auto)'},
+            min: 0,
+            max: 1,
+            step: 0.01,
+            decimals: 2,
           },
         }
       : {}),
@@ -292,8 +285,6 @@ export function assertSupported(
       throw new Error('Turbo is unsupported in this mode');
   }
   if (id === 'thermostat_fan_speed') {
-    if (value === 'custom' && caps.getSupport('fanCustom') !== 'supported')
-      throw new Error('Continuous fan speed support not confirmed');
     const feature = FAN_FEATURES[String(value)];
     if (feature && caps.getSupport(feature) === 'unsupported')
       throw new Error('Unsupported fan speed: ' + String(value));

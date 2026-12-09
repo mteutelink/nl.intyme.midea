@@ -8,12 +8,8 @@
   "setable": true,
   "uiComponent": "slider",
   "min": 0,
-  "max": 100,
-  "step": 1,
-  "decimals": 0,
-  "units": {
-    "en": "%",
-    "nl": "%"
-  },
+  "max": 1,
+  "step": 0.01,
+  "decimals": 2,
   "icon": "/assets/capabilities/thermostat_fan_speed_percentage.svg"
 }

@@ -164,3 +164,26 @@ test('widget snapshot tolerates capability options not yet available', () => {
   assert.equal(s.devices[0].capabilities.thermostat_mode.writable, false);
   assert.equal(s.devices[0].capabilities.onoff.value, true);
 });
+
+test('fan widgets use 0–100 while Homey stores the slider value as 0–1', async () => {
+  const {homey, devices, commands} = fixture();
+  const id = 'thermostat_fan_speed_percentage';
+  const dev = devices[0];
+  const has = dev.hasCapability;
+  const get = dev.getCapabilityValue;
+  dev.hasCapability = key => key === id || has(key);
+  dev.getCapabilityValue = key => (key === id ? 0.49 : get(key));
+  const meta = service.capMeta(dev, id, 'nl');
+  assert.equal(meta.value, 49);
+  assert.equal(meta.max, 100);
+  assert.equal(meta.unit, '%');
+  assert.equal(meta.label, 'Ventilatorsnelheid (0 = auto)');
+  service.setSelection(homey, 'control', 'fan', ['a']);
+  await service.setValue(homey, 'control', {
+    instance: 'fan',
+    id: 'a',
+    capability: id,
+    value: 49,
+  });
+  assert.deepEqual(commands, [[id, 0.49, null]]);
+});

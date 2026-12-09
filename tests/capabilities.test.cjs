@@ -12,7 +12,8 @@ const {
   fanModeFromSpeed,
   fanPercentageFromSpeed,
   fanSpeedFromPercentage,
-  customFanPercentage,
+  fanSliderFromPercentage,
+  fanPercentageFromSlider,
 } = require('../.homeybuild/drivers/airco/capabilities');
 
 function caps(values) {
@@ -516,39 +517,19 @@ test('exact fan control is only enabled for confirmed continuous-speed models', 
   assert.throws(() => fanSpeedFromPercentage(c, 1.5, 4), /integer/);
 });
 
-test('confirmed custom fan speed uses exact preset matches only', () => {
-  const c = caps({fanCustom: true, fanSpeedControl: true});
-  assert(
-    capabilityOptions(c).thermostat_fan_speed.values.some(
-      v => v.id === 'custom',
-    ),
+test('native fan slider normalizes exact percentages without changing the preset ranges', () => {
+  for (const percent of [0, 1, 20, 49, 60, 100]) {
+    const slider = fanSliderFromPercentage(percent);
+    assert.equal(slider, percent / 100);
+    assert.equal(fanPercentageFromSlider(slider), percent);
+  }
+  assert.equal(fanModeFromSpeed(49), 'medium');
+  assert.equal(fanPercentageFromSlider(0.49), 49);
+  assert.throws(() => fanPercentageFromSlider(49), /between 0 and 1/);
+  assert.throws(() => fanPercentageFromSlider(NaN), /between 0 and 1/);
+  assert.equal(
+    capabilityOptions(caps({fanCustom: true}))
+      .thermostat_fan_speed_percentage.max,
+    1,
   );
-  for (const other of [caps({fanCustom: false}), new DeviceCapabilities()]) {
-    assert(
-      !capabilityOptions(other, true).thermostat_fan_speed.values.some(
-        v => v.id === 'custom',
-      ),
-    );
-    assert.throws(
-      () => assertSupported(other, 'thermostat_fan_speed', 'custom'),
-      /not confirmed/,
-    );
-  }
-  for (const speed of [1, 21, 35, 50, 81, 99])
-    assert.equal(fanModeFromSpeed(speed, true), 'custom');
-  for (const [speed, mode] of [
-    [20, 'silent'],
-    [40, 'low'],
-    [60, 'medium'],
-    [80, 'high'],
-    [100, 'full'],
-    [101, 'auto'],
-    [102, 'auto'],
-  ]) {
-    assert.equal(fanModeFromSpeed(speed, true), mode);
-  }
-  assert.equal(customFanPercentage(35, 75), 35);
-  assert.equal(customFanPercentage(40, 35), 35);
-  assert.equal(customFanPercentage(102, undefined), 50);
-  assert.equal(customFanPercentage(40, 80), 50);
 });

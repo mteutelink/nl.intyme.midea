@@ -8,6 +8,8 @@ import {
   supportedHomeyCapabilities,
   capabilityOptions,
   fanModeFromSpeed,
+  fanSliderFromPercentage,
+  fanPercentageFromSlider,
 } from './capabilities';
 import Homey from 'homey';
 import type {MideaDevice} from './device';
@@ -42,7 +44,11 @@ class MideaDriver extends Homey.Driver {
         .registerRunListener(async args => {
           if (!args.device.hasCapability(spec.capability))
             throw new Error('Capability not available');
-          const value = args.device.getCapabilityValue(spec.capability);
+          const raw = args.device.getCapabilityValue(spec.capability);
+          const value =
+            spec.capability === 'thermostat_fan_speed_percentage'
+              ? fanPercentageFromSlider(raw)
+              : raw;
           if (spec.kind === 'enum') {
             if (typeof value !== 'string' || typeof args.value !== 'string')
               throw new Error('No reported enum value');
@@ -206,10 +212,7 @@ class MideaDriver extends Homey.Driver {
       .getConditionCard('thermostat_fan_speed_is')
       .registerRunListener(async (args, state) => {
         let deviceState: DeviceState = await args.device.readMideaState();
-        const mode = fanModeFromSpeed(
-          deviceState.toStateSnapshot().fanSpeed,
-          args.device.supportsCustomFanSpeed(),
-        );
+        const mode = fanModeFromSpeed(deviceState.toStateSnapshot().fanSpeed);
         return mode !== undefined && args.fan_speed === mode;
       });
 
@@ -228,7 +231,7 @@ class MideaDriver extends Homey.Driver {
       .registerRunListener(async args => {
         await args.device.onCapability(
           'thermostat_fan_speed_percentage',
-          args.value,
+          fanSliderFromPercentage(args.value),
           null,
         );
         return true;

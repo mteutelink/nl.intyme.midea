@@ -21,7 +21,8 @@ import {
   fanModeFromSpeed,
   fanPercentageFromSpeed,
   fanSpeedFromPercentage,
-  customFanPercentage,
+  fanSliderFromPercentage,
+  fanPercentageFromSlider,
 } from './capabilities';
 import Homey from 'homey';
 import {
@@ -62,7 +63,6 @@ export class MideaDevice extends Homey.Device {
   private _capabilityWarnings = new Set<string>();
   private _pendingCapabilityConfiguration = false;
   private _reportedSwingMode?: SWING_MODE;
-  private _lastCustomFanPercentage?: number;
 
   private _warnCapabilityOnce(stage: string, id: string, error: unknown) {
     const key = stage + ':' + id;
@@ -116,7 +116,13 @@ export class MideaDevice extends Homey.Device {
   }
 
   private async _observeComparison(id: string, value: unknown): Promise<void> {
-    const event = this._comparisonTracker.observe(id, value);
+    const reading =
+      id === 'thermostat_fan_speed_percentage'
+        ? typeof value === 'number' && value >= 0 && value <= 1
+          ? fanPercentageFromSlider(value)
+          : undefined
+        : value;
+    const event = this._comparisonTracker.observe(id, reading);
     if (!event) return;
     for (const direction of event.directions) {
       try {
@@ -183,10 +189,6 @@ export class MideaDevice extends Homey.Device {
       : [];
     return {...this.getSettings(), midea_confirmed_basic: confirmed};
   }
-  public supportsCustomFanSpeed(): boolean {
-    return this._capabilities?.getSupport('fanCustom') === 'supported';
-  }
-
   public readMideaState() {
     return new GetStateCommand(
       this._device,
@@ -467,15 +469,7 @@ export class MideaDevice extends Homey.Device {
 
   private async _configureCapabilities() {
     this._pendingCapabilityConfiguration = false;
-    if (!this._capabilities) {
-      // Do not expose Custom from the static manifest without model evidence.
-      const options = capabilityOptions(new DeviceCapabilities(), true);
-      await this._applyCapabilityOptions(
-        'thermostat_fan_speed',
-        options.thermostat_fan_speed ?? {},
-      );
-      return;
-    }
+    if (!this._capabilities) return;
     for (const id of supportedHomeyCapabilities(this._capabilities)) {
       if (!this.hasCapability(id)) {
         try {
@@ -672,17 +666,15 @@ export class MideaDevice extends Homey.Device {
       );
     }
 
-    const fanMode = fanModeFromSpeed(
-      reported.fanSpeed,
-      this.supportsCustomFanSpeed(),
-    );
-    if (fanMode === 'custom' && typeof reported.fanSpeed === 'number')
-      this._lastCustomFanPercentage = reported.fanSpeed;
+    const fanMode = fanModeFromSpeed(reported.fanSpeed);
     if (fanMode !== undefined)
       this._setStateValue('thermostat_fan_speed', fanMode);
     const fanPercentage = fanPercentageFromSpeed(reported.fanSpeed);
     if (fanPercentage !== undefined)
-      this._setStateValue('thermostat_fan_speed_percentage', fanPercentage);
+      this._setStateValue(
+        'thermostat_fan_speed_percentage',
+        fanSliderFromPercentage(fanPercentage),
+      );
     switch (state.swingMode) {
       case SWING_MODE.OFF:
         this._setStateValue('thermostat_swing_mode', 'off');
@@ -894,22 +886,12 @@ export class MideaDevice extends Homey.Device {
             throw new Error('Capability not available');
           state.fanSpeed = fanSpeedFromPercentage(
             this._capabilities,
-            value,
+            fanPercentageFromSlider(value),
             state.operationalMode,
           );
           break;
         case 'thermostat_fan_speed': {
           switch (value) {
-            case 'custom':
-              state.fanSpeed = fanSpeedFromPercentage(
-                this._capabilities,
-                customFanPercentage(
-                  state.toStateSnapshot().fanSpeed,
-                  this._lastCustomFanPercentage,
-                ),
-                state.operationalMode,
-              );
-              break;
             case 'auto': {
               if (state.operationalMode == OPERATIONAL_MODE.AUTO) {
                 state.fanSpeed =
@@ -978,15 +960,10 @@ export class MideaDevice extends Homey.Device {
       this._updateState(state);
       if (
         capability === 'thermostat_fan_speed_percentage' &&
-        fanPercentageFromSpeed(state.toStateSnapshot().fanSpeed) !== value
+        fanPercentageFromSpeed(state.toStateSnapshot().fanSpeed) !==
+          fanPercentageFromSlider(value)
       )
         throw new Error('Fan percentage not confirmed by hardware');
-      if (
-        capability === 'thermostat_fan_speed' &&
-        value === 'custom' &&
-        fanModeFromSpeed(state.toStateSnapshot().fanSpeed, true) !== 'custom'
-      )
-        throw new Error('Custom fan speed not confirmed by hardware');
     } catch (err) {
       this.error(err);
       this._updatingState = false;
