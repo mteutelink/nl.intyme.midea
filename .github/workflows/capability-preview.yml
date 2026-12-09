@@ -1,0 +1,41 @@
+name: Capability preview validation
+
+on:
+  push:
+    branches:
+      - feature/capability-release-readiness
+  pull_request:
+    branches:
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  library:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: mteutelink/midea-msmarthome-ac-euosk105
+          ref: 51b442381f473f1dadf935c86b679366e8d4da7b
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run test:all
+      - run: npm pack --dry-run
+
+  homey:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run test:capabilities
