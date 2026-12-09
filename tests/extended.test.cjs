@@ -336,7 +336,6 @@ test('unknown advanced bits need positive observation, BB probes remain opt-in',
   );
 });
 
-
 test('status text preserves reported numeric codes and never guesses faults', () => {
   assert.equal(ext.errorDescription(0, 'nl'), 'Geen storing gemeld');
   assert.equal(ext.errorDescription(29, 'nl'), 'Onbekende statuscode (29)');
@@ -361,6 +360,8 @@ test('status text preserves reported numeric codes and never guesses faults', ()
   assert.equal(manifest.capabilities.midea_error_description.type, 'string');
   assert.equal(manifest.capabilities.midea_error_description.setable, false);
   assert(
-    manifest.flow.triggers.some(c => c.id === 'midea_error_description_changed'),
+    manifest.flow.triggers.some(
+      c => c.id === 'midea_error_description_changed',
+    ),
   );
 });

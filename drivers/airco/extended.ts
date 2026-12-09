@@ -269,8 +269,7 @@ export function errorDescription(
   )
     return undefined;
   const nl = language === 'nl';
-  if (code === 0)
-    return nl ? 'Geen storing gemeld' : 'No fault reported';
+  if (code === 0) return nl ? 'Geen storing gemeld' : 'No fault reported';
   return nl
     ? 'Onbekende statuscode (' + code + ')'
     : 'Unknown status code (' + code + ')';
