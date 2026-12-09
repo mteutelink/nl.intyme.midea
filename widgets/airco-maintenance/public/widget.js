@@ -100,6 +100,7 @@ function known(c) {
 }
 function fmt(c) {
   if (!known(c)) return '—';
+  if (c.type === 'string') return String(c.value);
   if (c.type === 'boolean') return tr(c.value ? 'on' : 'off');
   if (c.type === 'enum')
     return c.choices?.find(x => x.id === c.value)?.label || String(c.value);
@@ -596,6 +597,8 @@ function maintenance(d) {
     );
   if (cap(d, 'alarm_defrost')?.value === true)
     box.append(el('div', 'status warn', tr('defrost')));
+  const message = cap(d, 'midea_error_description');
+  if (known(message)) box.append(el('div', 'status', fmt(message)));
   const g = tiles(d, [
     'midea_error_code',
     'measure_operating_hours',

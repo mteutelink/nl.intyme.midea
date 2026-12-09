@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - feature/capability-release-readiness
+      - feature/status-and-diagnostics
+      - develop
+      - master
   pull_request:
     branches:
       - develop

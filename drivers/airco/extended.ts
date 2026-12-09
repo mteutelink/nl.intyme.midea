@@ -252,10 +252,34 @@ function basicSupported(
     ? settings.midea_sleep_control === true
     : Boolean(BASIC[id] && support(caps, ...BASIC[id].features));
 }
+/**
+ * C0 byte 16 is a raw device error code, not a universal display-code table.
+ * Only zero is confirmed as no reported fault for this protocol.
+ */
+export function errorDescription(
+  code: unknown,
+  language = 'en',
+): string | undefined {
+  if (
+    typeof code !== 'number' ||
+    !Number.isInteger(code) ||
+    code < 0 ||
+    code > 255
+  )
+    return undefined;
+  const nl = language === 'nl';
+  if (code === 0)
+    return nl ? 'Geen storing gemeld' : 'No fault reported';
+  return nl
+    ? 'Onbekende statuscode (' + code + ')'
+    : 'Unknown status code (' + code + ')';
+}
+
 export function basicExtendedReadings(
   state: DeviceState,
   caps: DeviceCapabilities | null,
   settings: Settings,
+  language = 'en',
 ): Reading[] {
   const reported = state.toStateSnapshot();
   const values: Reading[] = [];
@@ -286,8 +310,11 @@ export function basicExtendedReadings(
     reported.targetHumidity <= 100
   )
     values.push(['midea_target_humidity', reported.targetHumidity]);
-  if (numeric(reported.statusCode))
+  const description = errorDescription(reported.statusCode, language);
+  if (description !== undefined) {
     values.push(['midea_error_code', reported.statusCode]);
+    values.push(['midea_error_description', description]);
+  }
   return values;
 }
 export function propertyBoolean(

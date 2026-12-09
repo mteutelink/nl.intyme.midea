@@ -33,6 +33,7 @@ test('missing fields and unknown support do not create optional controls', () =>
   };
   assert.deepEqual(ext.basicExtendedReadings(state, caps({}), {}), [
     ['midea_error_code', 0],
+    ['midea_error_description', 'No fault reported'],
   ]);
   assert.deepEqual(
     ext.basicExtendedReadings(state, caps({lightControl: true}), {
@@ -42,6 +43,7 @@ test('missing fields and unknown support do not create optional controls', () =>
       ['thermostat_sleep', false],
       ['thermostat_display', false],
       ['midea_error_code', 0],
+      ['midea_error_description', 'No fault reported'],
     ],
   );
   assert.equal(ext.extendedTasks({}, caps({}), {}).length, 0);
@@ -331,5 +333,34 @@ test('unknown advanced bits need positive observation, BB probes remain opt-in',
       .extendedTasks({}, caps({}), {midea_probe_bb: true})
       .filter(t => t.key.startsWith('bb.')).length,
     3,
+  );
+});
+
+
+test('status text preserves reported numeric codes and never guesses faults', () => {
+  assert.equal(ext.errorDescription(0, 'nl'), 'Geen storing gemeld');
+  assert.equal(ext.errorDescription(29, 'nl'), 'Onbekende statuscode (29)');
+  assert.equal(ext.errorDescription(29), 'Unknown status code (29)');
+  for (const invalid of [undefined, null, NaN, -1, 256, 1.5, '29'])
+    assert.equal(ext.errorDescription(invalid), undefined);
+  const state = {toStateSnapshot: () => ({statusCode: 29})};
+  assert.deepEqual(ext.basicExtendedReadings(state, caps({}), {}, 'nl'), [
+    ['midea_error_code', 29],
+    ['midea_error_description', 'Onbekende statuscode (29)'],
+  ]);
+  assert.deepEqual(
+    ext.basicExtendedReadings(
+      {toStateSnapshot: () => ({})},
+      caps({}),
+      {},
+      'nl',
+    ),
+    [],
+  );
+  const manifest = require('../app.json');
+  assert.equal(manifest.capabilities.midea_error_description.type, 'string');
+  assert.equal(manifest.capabilities.midea_error_description.setable, false);
+  assert(
+    manifest.flow.triggers.some(c => c.id === 'midea_error_description_changed'),
   );
 });

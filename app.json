@@ -4629,6 +4629,30 @@
             }
           }
         ]
+      },
+      {
+        "id": "midea_error_description_changed",
+        "title": {
+          "en": "Status message changed",
+          "nl": "Statusmelding gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_error_description"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "midea_error_description",
+            "type": "string",
+            "title": {
+              "en": "Status message",
+              "nl": "Statusmelding"
+            }
+          }
+        ]
       }
     ],
     "conditions": [
@@ -10044,6 +10068,18 @@
         "en": "%",
         "nl": "%"
       }
+    },
+    "midea_error_description": {
+      "type": "string",
+      "title": {
+        "en": "Status message",
+        "nl": "Statusmelding"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/capabilities/midea_error_description.svg"
     }
   },
   "widgets": {

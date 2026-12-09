@@ -201,6 +201,7 @@ export class MideaDevice extends Homey.Device {
       state,
       this._capabilities,
       settings,
+      this.homey.i18n.getLanguage(),
     )) {
       if (
         value === true &&
