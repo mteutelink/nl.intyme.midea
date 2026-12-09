@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_self_clean_set_true",
+  "title": {
+    "en": "Enable Self-cleaning",
+    "nl": "Zelfreiniging inschakelen"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_self_clean"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "iECO / ECOMaster",
+    "nl": "iECO / ECOMaster"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "insights": true
+}

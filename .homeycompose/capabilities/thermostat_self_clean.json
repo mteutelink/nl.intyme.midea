@@ -1,0 +1,11 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Self-cleaning",
+    "nl": "Zelfreiniging"
+  },
+  "getable": true,
+  "setable": true,
+  "uiComponent": "button",
+  "insights": true
+}

@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_follow_me_set_false",
+  "title": {
+    "en": "Disable Follow Me",
+    "nl": "Follow Me uitschakelen"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_follow_me"
+    }
+  ]
+}

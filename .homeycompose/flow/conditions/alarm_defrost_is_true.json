@@ -1,0 +1,14 @@
+{
+  "id": "alarm_defrost_is_true",
+  "title": {
+    "en": "Defrosting !{{is|is not}} active",
+    "nl": "Ontdooien !{{is|is niet}} actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=alarm_defrost"
+    }
+  ]
+}

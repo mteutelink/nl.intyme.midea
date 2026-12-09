@@ -297,6 +297,378 @@
             "filter": "driver_id=airco&capabilities=thermostat_swing_mode"
           }
         ]
+      },
+      {
+        "id": "thermostat_sleep_true",
+        "title": {
+          "en": "Sleep mode is active",
+          "nl": "Slaapmodus is actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_sleep"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_sleep_false",
+        "title": {
+          "en": "Sleep mode is inactive",
+          "nl": "Slaapmodus is niet actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_sleep"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_display_true",
+        "title": {
+          "en": "Display is active",
+          "nl": "Display is actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_display"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_display_false",
+        "title": {
+          "en": "Display is inactive",
+          "nl": "Display is niet actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_display"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_ionizer_true",
+        "title": {
+          "en": "Ionisation is active",
+          "nl": "Ionisatie is actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_ionizer"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_ionizer_false",
+        "title": {
+          "en": "Ionisation is inactive",
+          "nl": "Ionisatie is niet actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_ionizer"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_silent_true",
+        "title": {
+          "en": "Quiet outdoor unit is active",
+          "nl": "Stille buitenunit is actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_silent"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_silent_false",
+        "title": {
+          "en": "Quiet outdoor unit is inactive",
+          "nl": "Stille buitenunit is niet actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_silent"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_follow_me_true",
+        "title": {
+          "en": "Follow Me is active",
+          "nl": "Follow Me is actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_follow_me"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_follow_me_false",
+        "title": {
+          "en": "Follow Me is inactive",
+          "nl": "Follow Me is niet actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_follow_me"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_self_clean_true",
+        "title": {
+          "en": "Self-cleaning is active",
+          "nl": "Zelfreiniging is actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_self_clean"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_self_clean_false",
+        "title": {
+          "en": "Self-cleaning is inactive",
+          "nl": "Zelfreiniging is niet actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_self_clean"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_ieco_true",
+        "title": {
+          "en": "iECO / ECOMaster is active",
+          "nl": "iECO / ECOMaster is actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_ieco"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_ieco_false",
+        "title": {
+          "en": "iECO / ECOMaster is inactive",
+          "nl": "iECO / ECOMaster is niet actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_ieco"
+          }
+        ]
+      },
+      {
+        "id": "alarm_filter_true",
+        "title": {
+          "en": "Filter service is active",
+          "nl": "Filteronderhoud is actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=alarm_filter"
+          }
+        ]
+      },
+      {
+        "id": "alarm_filter_false",
+        "title": {
+          "en": "Filter service is inactive",
+          "nl": "Filteronderhoud is niet actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=alarm_filter"
+          }
+        ]
+      },
+      {
+        "id": "alarm_defrost_true",
+        "title": {
+          "en": "Defrosting is active",
+          "nl": "Ontdooien is actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=alarm_defrost"
+          }
+        ]
+      },
+      {
+        "id": "alarm_defrost_false",
+        "title": {
+          "en": "Defrosting is inactive",
+          "nl": "Ontdooien is niet actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=alarm_defrost"
+          }
+        ]
+      },
+      {
+        "id": "measure_operating_hours_changed",
+        "title": {
+          "en": "Operating hours changed",
+          "nl": "Bedrijfsuren gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_operating_hours"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "measure_operating_hours",
+            "type": "number",
+            "title": {
+              "en": "Operating hours",
+              "nl": "Bedrijfsuren"
+            }
+          }
+        ]
+      },
+      {
+        "id": "measure_compressor_frequency_changed",
+        "title": {
+          "en": "Compressor frequency changed",
+          "nl": "Compressorfrequentie gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_compressor_frequency"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "measure_compressor_frequency",
+            "type": "number",
+            "title": {
+              "en": "Compressor frequency",
+              "nl": "Compressorfrequentie"
+            }
+          }
+        ]
+      },
+      {
+        "id": "measure_fan_speed_indoor_changed",
+        "title": {
+          "en": "Indoor fan speed changed",
+          "nl": "Toerental binnenunit gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_fan_speed_indoor"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "measure_fan_speed_indoor",
+            "type": "number",
+            "title": {
+              "en": "Indoor fan speed",
+              "nl": "Toerental binnenunit"
+            }
+          }
+        ]
+      },
+      {
+        "id": "measure_fan_speed_outdoor_changed",
+        "title": {
+          "en": "Outdoor fan speed changed",
+          "nl": "Toerental buitenunit gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_fan_speed_outdoor"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "measure_fan_speed_outdoor",
+            "type": "number",
+            "title": {
+              "en": "Outdoor fan speed",
+              "nl": "Toerental buitenunit"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_error_code_changed",
+        "title": {
+          "en": "Raw status / error code changed",
+          "nl": "Ruwe status- / storingscode gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_error_code"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "midea_error_code",
+            "type": "number",
+            "title": {
+              "en": "Raw status / error code",
+              "nl": "Ruwe status- / storingscode"
+            }
+          }
+        ]
       }
     ],
     "conditions": [
@@ -511,6 +883,132 @@
             "name": "device",
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_swing_mode"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_sleep_is_true",
+        "title": {
+          "en": "Sleep mode !{{is|is not}} active",
+          "nl": "Slaapmodus !{{is|is niet}} actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_sleep"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_display_is_true",
+        "title": {
+          "en": "Display !{{is|is not}} active",
+          "nl": "Display !{{is|is niet}} actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_display"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_ionizer_is_true",
+        "title": {
+          "en": "Ionisation !{{is|is not}} active",
+          "nl": "Ionisatie !{{is|is niet}} actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_ionizer"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_silent_is_true",
+        "title": {
+          "en": "Quiet outdoor unit !{{is|is not}} active",
+          "nl": "Stille buitenunit !{{is|is niet}} actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_silent"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_follow_me_is_true",
+        "title": {
+          "en": "Follow Me !{{is|is not}} active",
+          "nl": "Follow Me !{{is|is niet}} actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_follow_me"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_self_clean_is_true",
+        "title": {
+          "en": "Self-cleaning !{{is|is not}} active",
+          "nl": "Zelfreiniging !{{is|is niet}} actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_self_clean"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_ieco_is_true",
+        "title": {
+          "en": "iECO / ECOMaster !{{is|is not}} active",
+          "nl": "iECO / ECOMaster !{{is|is niet}} actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_ieco"
+          }
+        ]
+      },
+      {
+        "id": "alarm_filter_is_true",
+        "title": {
+          "en": "Filter service !{{is|is not}} active",
+          "nl": "Filteronderhoud !{{is|is niet}} actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=alarm_filter"
+          }
+        ]
+      },
+      {
+        "id": "alarm_defrost_is_true",
+        "title": {
+          "en": "Defrosting !{{is|is not}} active",
+          "nl": "Ontdooien !{{is|is niet}} actief"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=alarm_defrost"
           }
         ]
       }
@@ -771,6 +1269,220 @@
             "filter": "driver_id=airco&capabilities=thermostat_swing_mode"
           }
         ]
+      },
+      {
+        "id": "thermostat_sleep_set_true",
+        "title": {
+          "en": "Enable Sleep mode",
+          "nl": "Slaapmodus inschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_sleep"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_sleep_set_false",
+        "title": {
+          "en": "Disable Sleep mode",
+          "nl": "Slaapmodus uitschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_sleep"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_display_set_true",
+        "title": {
+          "en": "Enable Display",
+          "nl": "Display inschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_display"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_display_set_false",
+        "title": {
+          "en": "Disable Display",
+          "nl": "Display uitschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_display"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_ionizer_set_true",
+        "title": {
+          "en": "Enable Ionisation",
+          "nl": "Ionisatie inschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_ionizer"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_ionizer_set_false",
+        "title": {
+          "en": "Disable Ionisation",
+          "nl": "Ionisatie uitschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_ionizer"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_silent_set_true",
+        "title": {
+          "en": "Enable Quiet outdoor unit",
+          "nl": "Stille buitenunit inschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_silent"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_silent_set_false",
+        "title": {
+          "en": "Disable Quiet outdoor unit",
+          "nl": "Stille buitenunit uitschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_silent"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_follow_me_set_true",
+        "title": {
+          "en": "Enable Follow Me",
+          "nl": "Follow Me inschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_follow_me"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_follow_me_set_false",
+        "title": {
+          "en": "Disable Follow Me",
+          "nl": "Follow Me uitschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_follow_me"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_self_clean_set_true",
+        "title": {
+          "en": "Enable Self-cleaning",
+          "nl": "Zelfreiniging inschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_self_clean"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_self_clean_set_false",
+        "title": {
+          "en": "Disable Self-cleaning",
+          "nl": "Zelfreiniging uitschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_self_clean"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_ieco_set_true",
+        "title": {
+          "en": "Enable iECO / ECOMaster",
+          "nl": "iECO / ECOMaster inschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_ieco"
+          }
+        ]
+      },
+      {
+        "id": "thermostat_ieco_set_false",
+        "title": {
+          "en": "Disable iECO / ECOMaster",
+          "nl": "iECO / ECOMaster uitschakelen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=thermostat_ieco"
+          }
+        ]
+      },
+      {
+        "id": "midea_reset_filter",
+        "title": {
+          "en": "Reset filter reminder after servicing",
+          "nl": "Filtermelding resetten na onderhoud"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=alarm_filter"
+          }
+        ],
+        "hint": {
+          "en": "Only after cleaning the filter, with the confirmed standard protocol and filter reset enabled in settings.",
+          "nl": "Alleen na filterreiniging, met bevestigd standaardprotocol en filterreset ingeschakeld in instellingen."
+        }
       }
     ]
   },
@@ -941,6 +1653,113 @@
           "value": 5,
           "min": 0,
           "max": 20
+        },
+        {
+          "id": "midea_energy_format",
+          "type": "dropdown",
+          "label": {
+            "en": "Energy encoding (verify on your model)",
+            "nl": "Energieformaat (controleer voor jouw model)"
+          },
+          "value": "disabled",
+          "values": [
+            {
+              "id": "disabled",
+              "label": {
+                "en": "Disabled",
+                "nl": "Uitgeschakeld"
+              }
+            },
+            {
+              "id": "bcd",
+              "label": {
+                "en": "BCD",
+                "nl": "BCD"
+              }
+            },
+            {
+              "id": "binary",
+              "label": {
+                "en": "Binary /10",
+                "nl": "Binair /10"
+              }
+            },
+            {
+              "id": "binary100",
+              "label": {
+                "en": "Binary /100",
+                "nl": "Binair /100"
+              }
+            },
+            {
+              "id": "mixed",
+              "label": {
+                "en": "Mixed",
+                "nl": "Gemengd"
+              }
+            },
+            {
+              "id": "bcdEnergyBinaryPower",
+              "label": {
+                "en": "BCD energy / binary power",
+                "nl": "BCD energie / binair vermogen"
+              }
+            }
+          ]
+        },
+        {
+          "id": "midea_sleep_control",
+          "type": "checkbox",
+          "label": {
+            "en": "Enable sleep control on compatible C0 models",
+            "nl": "Slaapbediening op compatibele C0-modellen"
+          },
+          "value": false
+        },
+        {
+          "id": "midea_telemetry_hours",
+          "type": "checkbox",
+          "label": {
+            "en": "Probe operating hours (group 0)",
+            "nl": "Bedrijfsuren uitlezen (groep 0)"
+          },
+          "value": false
+        },
+        {
+          "id": "midea_telemetry_compressor",
+          "type": "checkbox",
+          "label": {
+            "en": "Probe compressor diagnostics (group 1)",
+            "nl": "Compressordiagnostiek uitlezen (groep 1)"
+          },
+          "value": false
+        },
+        {
+          "id": "midea_telemetry_indoor_fan",
+          "type": "checkbox",
+          "label": {
+            "en": "Probe indoor fan diagnostics (group 2)",
+            "nl": "Binnenventilator uitlezen (groep 2)"
+          },
+          "value": false
+        },
+        {
+          "id": "midea_telemetry_outdoor_fan",
+          "type": "checkbox",
+          "label": {
+            "en": "Probe alternate outdoor fan (group 3)",
+            "nl": "Alternatieve buitenventilator uitlezen (groep 3)"
+          },
+          "value": false
+        },
+        {
+          "id": "midea_filter_reset",
+          "type": "checkbox",
+          "label": {
+            "en": "Allow filter reset (confirmed standard profile only)",
+            "nl": "Filterreset toestaan (alleen bevestigd standaardprofiel)"
+          },
+          "value": false
         }
       ]
     }
@@ -1138,6 +1957,181 @@
       "getable": true,
       "setable": true,
       "uiComponent": "picker"
+    },
+    "thermostat_sleep": {
+      "type": "boolean",
+      "title": {
+        "en": "Sleep mode",
+        "nl": "Slaapmodus"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true
+    },
+    "thermostat_display": {
+      "type": "boolean",
+      "title": {
+        "en": "Display",
+        "nl": "Display"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true
+    },
+    "thermostat_ionizer": {
+      "type": "boolean",
+      "title": {
+        "en": "Ionisation",
+        "nl": "Ionisatie"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true
+    },
+    "thermostat_silent": {
+      "type": "boolean",
+      "title": {
+        "en": "Quiet outdoor unit",
+        "nl": "Stille buitenunit"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true
+    },
+    "thermostat_follow_me": {
+      "type": "boolean",
+      "title": {
+        "en": "Follow Me",
+        "nl": "Follow Me"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true
+    },
+    "thermostat_self_clean": {
+      "type": "boolean",
+      "title": {
+        "en": "Self-cleaning",
+        "nl": "Zelfreiniging"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true
+    },
+    "thermostat_ieco": {
+      "type": "boolean",
+      "title": {
+        "en": "iECO / ECOMaster",
+        "nl": "iECO / ECOMaster"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "button",
+      "insights": true
+    },
+    "alarm_filter": {
+      "type": "boolean",
+      "title": {
+        "en": "Filter service",
+        "nl": "Filteronderhoud"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "alarm_defrost": {
+      "type": "boolean",
+      "title": {
+        "en": "Defrosting",
+        "nl": "Ontdooien"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "measure_operating_hours": {
+      "type": "number",
+      "title": {
+        "en": "Operating hours",
+        "nl": "Bedrijfsuren"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 1,
+      "units": {
+        "en": "h",
+        "nl": "h"
+      }
+    },
+    "measure_compressor_frequency": {
+      "type": "number",
+      "title": {
+        "en": "Compressor frequency",
+        "nl": "Compressorfrequentie"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "Hz",
+        "nl": "Hz"
+      }
+    },
+    "measure_fan_speed_indoor": {
+      "type": "number",
+      "title": {
+        "en": "Indoor fan speed",
+        "nl": "Toerental binnenunit"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "rpm",
+        "nl": "rpm"
+      }
+    },
+    "measure_fan_speed_outdoor": {
+      "type": "number",
+      "title": {
+        "en": "Outdoor fan speed",
+        "nl": "Toerental buitenunit"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "rpm",
+        "nl": "rpm"
+      }
+    },
+    "midea_error_code": {
+      "type": "number",
+      "title": {
+        "en": "Raw status / error code",
+        "nl": "Ruwe status- / storingscode"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0
     }
   }
 }

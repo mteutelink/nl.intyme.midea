@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_sleep_false",
+  "title": {
+    "en": "Sleep mode is inactive",
+    "nl": "Slaapmodus is niet actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_sleep"
+    }
+  ]
+}

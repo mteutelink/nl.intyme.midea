@@ -1,3 +1,4 @@
+import { EXTENDED_WRITABLE, basicExtendedReadings, extendedTasks, validReading, writeExtended, resetFilter } from './extended';
 import { supportedHomeyCapabilities, capabilityOptions, assertSupported, temperatureOptions } from './capabilities';
 import Homey from 'homey';
 import { Driver as MDriver, Device as MDevice, DeviceContext as MDeviceContext, GetStateCommand, GetCapabilitiesCommand, DeviceCapabilities, CapabilitySnapshot, DeviceState, LANSecurityContext, CloudSecurityContext, CONNECTION_TYPE, SetStateCommand, _LOGGER } from 'midea-msmarthome-ac-euosk105';
@@ -12,6 +13,57 @@ export class MideaDevice extends Homey.Device {
   private _capabilities: DeviceCapabilities | null = null;
   
   private _addressRecovery?: Promise<boolean>;
+  private _operationTail: Promise<void> = Promise.resolve();
+  private _extendedListeners = new Set<string>();
+  private _extendedCursor = 0;
+  private _nextExtendedPollAt = 0;
+
+  private _serial<T>(operation: () => Promise<T>): Promise<T> {
+    const run = this._operationTail.then(operation, operation);
+    this._operationTail = run.then(() => undefined, () => undefined);
+    return run;
+  }
+
+  private _registerExtended(id: string) {
+    if (EXTENDED_WRITABLE.includes(id) && this.hasCapability(id) && !this._extendedListeners.has(id)) {
+      this.registerCapabilityListener(id, (value, opts) => this.onCapability(id, value, opts));
+      this._extendedListeners.add(id);
+    }
+  }
+
+  private async _publishExtended(id: string, value: boolean | number) {
+    if (!validReading(value)) return;
+    if (!this.hasCapability(id)) await this.addCapability(id);
+    this._registerExtended(id);
+    if (this.getCapabilityValue(id) !== value) await this.setCapabilityValue(id,value);
+  }
+
+  private async _pollExtended(state: DeviceState, initializing: boolean) {
+    const settings = this.getSettings();
+    for (const [id,value] of basicExtendedReadings(state,this._capabilities,settings)) {
+      try { await this._publishExtended(id,value); }
+      catch (error) { this.error('Optional state '+id, error); }
+    }
+    if (initializing || Date.now() < this._nextExtendedPollAt) return;
+    const tasks = extendedTasks(this._device,this._capabilities,settings);
+    if (!tasks.length) return;
+    const task = tasks[this._extendedCursor++ % tasks.length];
+    this._nextExtendedPollAt = Date.now() + 30000;
+    try {
+      for (const [id,value] of await task.read()) await this._publishExtended(id,value);
+    } catch (error) {
+      // An unsupported diagnostic or transient error must not make basic AC control unavailable.
+      this.log('Optional query failed: '+task.key, error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  public resetMideaFilter() {
+    return this._serial(async () => {
+      if (!this.hasCapability('alarm_filter')) throw new Error('Filter status is not available');
+      const [id,value] = await resetFilter(this._device,this._capabilities,this.getSettings());
+      await this._publishExtended(id,value);
+    });
+  }
 
   public recoverAddress(candidate?: MDevice): Promise<boolean> {
     if (!this._addressRecovery) {
@@ -97,6 +149,7 @@ export class MideaDevice extends Homey.Device {
       if (this.hasCapability("thermostat_eco")) this.registerCapabilityListener("thermostat_eco", async (value, opts) => { return this.onCapability("thermostat_eco", value, opts); });
       if (this.hasCapability("thermostat_freeze_protection")) this.registerCapabilityListener("thermostat_freeze_protection", async (value, opts) => { return this.onCapability("thermostat_freeze_protection", value, opts); });
 
+      for (const id of EXTENDED_WRITABLE) this._registerExtended(id);
       // INITIALLY UPDATE STATE AND SET DEVICE TO AVAILABLE
       await this._refreshState(true);
       await this.setAvailable();
@@ -167,6 +220,11 @@ export class MideaDevice extends Homey.Device {
    * _refreshState is called when the device state has to be updated.
    */
   private async _refreshState(initializing = false) {
+    if (!initializing && this._updatingState) return;
+    return this._serial(() => this._refreshStateUnlocked(initializing));
+  }
+
+  private async _refreshStateUnlocked(initializing = false, includeOptional = true) {
     if (this._updatingState) {
       this.log("Skipping state refresh because another update is in progress");
       return;
@@ -183,6 +241,7 @@ export class MideaDevice extends Homey.Device {
         state = await new GetStateCommand(this._device).execute();
       }
       this._updateState(state);
+      if (includeOptional) await this._pollExtended(state,initializing);
       if (this._failureCount >= this._maximumFailureCount) await this.setAvailable();
 
       // AT THS STAGE REFRESHING HAS BEEN SUCCESFUL, WHICH RESETS THE FAILURE COUNT
@@ -318,9 +377,19 @@ export class MideaDevice extends Homey.Device {
   }
 
   async onCapability(capability: string, value: any, opts: any) {
+    return this._serial(() => this._onCapabilityUnlocked(capability,value,opts));
+  }
+
+  private async _onCapabilityUnlocked(capability: string, value: any, opts: any) {
     this.log("Device::onCapability(capability='" + capability + "', value='", value, "')");
     try {
       this._updatingState = true;
+      if (EXTENDED_WRITABLE.includes(capability)) {
+        if (!this.hasCapability(capability)) throw new Error('Capability not available');
+        const [id,actual] = await writeExtended(this._device,this._capabilities,this.getSettings(),capability,value);
+        await this._publishExtended(id,actual);
+        return;
+      }
       let state: DeviceState = await new GetStateCommand(this._device).execute();
 
       if (this._capabilities) {
@@ -418,7 +487,8 @@ export class MideaDevice extends Homey.Device {
     } catch(err) {
       this.error(err);
       this._updatingState = false;
-      await this._refreshState(); // Read back actual device state after a failed write
+      try { await this._refreshStateUnlocked(false,false); }
+      catch (refreshError) { this.error(refreshError); } // No automatic write replay
       throw new Error("Error during adjustment of settings from device [" + this.getName() + "]"); 
     } finally {
       this._updatingState = false;

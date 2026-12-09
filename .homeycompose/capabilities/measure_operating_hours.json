@@ -1,0 +1,16 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Operating hours",
+    "nl": "Bedrijfsuren"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 1,
+  "units": {
+    "en": "h",
+    "nl": "h"
+  }
+}

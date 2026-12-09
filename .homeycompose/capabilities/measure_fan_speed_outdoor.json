@@ -1,0 +1,16 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Outdoor fan speed",
+    "nl": "Toerental buitenunit"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 0,
+  "units": {
+    "en": "rpm",
+    "nl": "rpm"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Raw status / error code",
+    "nl": "Ruwe status- / storingscode"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 0
+}

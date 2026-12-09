@@ -1,0 +1,14 @@
+{
+  "id": "thermostat_ionizer_true",
+  "title": {
+    "en": "Ionisation is active",
+    "nl": "Ionisatie is actief"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=thermostat_ionizer"
+    }
+  ]
+}

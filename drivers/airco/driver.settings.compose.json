@@ -1,80 +1,187 @@
 [
-	{
-		"id": "polling_interval",
-		"type": "number",
-		"label": {
-			"en": "Polling interval",
-			"nl": "Polling-interval"
-		},
-		"value": 15,
-		"min": 15,
-		"max": 600,
-		"units": {
-			"en": "seconds",
-			"nl": "seconden"
-		}
-	},
-	{
-		"id": "debug_level",
-		"type": "dropdown",
-		"label": {
-			"en": "Debug level"
-		},
-		"value": "info",
-		"values": [
-			{
-				"id": "error",
-				"label": {
-					"en": "Error"
-				}
-			},
-			{
-				"id": "warn",
-				"label": {
-					"en": "Warning"
-				}
-			},
-			{
-				"id": "info",
-				"label": {
-					"en": "Information"
-				}
-			},
-			{
-				"id": "http",
-				"label": {
-					"en": "HTTP"
-				}
-			},
-			{
-				"id": "verbose",
-				"label": {
-					"en": "Verbose"
-				}
-			},
-			{
-				"id": "debug",
-				"label": {
-					"en": "Debug"
-				}
-			},
-			{
-				"id": "silly",
-				"label": {
-					"en": "Silly"
-				}
-			}
-		]
-	},
-	{
-		"id": "max_number_of_errors_before_device_unavailable",
-		"type": "number",
-		"label": {
-		  "en": "Maximum number of errors before device becomes unavailable.",
-		  "nl": "Maximale aantal fouten voordat het apparaat onbeschikbaar wordt."
-		},
-		"value": 5,
-		"min": 0,
-		"max": 20
-	}
+  {
+    "id": "polling_interval",
+    "type": "number",
+    "label": {
+      "en": "Polling interval",
+      "nl": "Polling-interval"
+    },
+    "value": 15,
+    "min": 15,
+    "max": 600,
+    "units": {
+      "en": "seconds",
+      "nl": "seconden"
+    }
+  },
+  {
+    "id": "debug_level",
+    "type": "dropdown",
+    "label": {
+      "en": "Debug level"
+    },
+    "value": "info",
+    "values": [
+      {
+        "id": "error",
+        "label": {
+          "en": "Error"
+        }
+      },
+      {
+        "id": "warn",
+        "label": {
+          "en": "Warning"
+        }
+      },
+      {
+        "id": "info",
+        "label": {
+          "en": "Information"
+        }
+      },
+      {
+        "id": "http",
+        "label": {
+          "en": "HTTP"
+        }
+      },
+      {
+        "id": "verbose",
+        "label": {
+          "en": "Verbose"
+        }
+      },
+      {
+        "id": "debug",
+        "label": {
+          "en": "Debug"
+        }
+      },
+      {
+        "id": "silly",
+        "label": {
+          "en": "Silly"
+        }
+      }
+    ]
+  },
+  {
+    "id": "max_number_of_errors_before_device_unavailable",
+    "type": "number",
+    "label": {
+      "en": "Maximum number of errors before device becomes unavailable.",
+      "nl": "Maximale aantal fouten voordat het apparaat onbeschikbaar wordt."
+    },
+    "value": 5,
+    "min": 0,
+    "max": 20
+  },
+  {
+    "id": "midea_energy_format",
+    "type": "dropdown",
+    "label": {
+      "en": "Energy encoding (verify on your model)",
+      "nl": "Energieformaat (controleer voor jouw model)"
+    },
+    "value": "disabled",
+    "values": [
+      {
+        "id": "disabled",
+        "label": {
+          "en": "Disabled",
+          "nl": "Uitgeschakeld"
+        }
+      },
+      {
+        "id": "bcd",
+        "label": {
+          "en": "BCD",
+          "nl": "BCD"
+        }
+      },
+      {
+        "id": "binary",
+        "label": {
+          "en": "Binary /10",
+          "nl": "Binair /10"
+        }
+      },
+      {
+        "id": "binary100",
+        "label": {
+          "en": "Binary /100",
+          "nl": "Binair /100"
+        }
+      },
+      {
+        "id": "mixed",
+        "label": {
+          "en": "Mixed",
+          "nl": "Gemengd"
+        }
+      },
+      {
+        "id": "bcdEnergyBinaryPower",
+        "label": {
+          "en": "BCD energy / binary power",
+          "nl": "BCD energie / binair vermogen"
+        }
+      }
+    ]
+  },
+  {
+    "id": "midea_sleep_control",
+    "type": "checkbox",
+    "label": {
+      "en": "Enable sleep control on compatible C0 models",
+      "nl": "Slaapbediening op compatibele C0-modellen"
+    },
+    "value": false
+  },
+  {
+    "id": "midea_telemetry_hours",
+    "type": "checkbox",
+    "label": {
+      "en": "Probe operating hours (group 0)",
+      "nl": "Bedrijfsuren uitlezen (groep 0)"
+    },
+    "value": false
+  },
+  {
+    "id": "midea_telemetry_compressor",
+    "type": "checkbox",
+    "label": {
+      "en": "Probe compressor diagnostics (group 1)",
+      "nl": "Compressordiagnostiek uitlezen (groep 1)"
+    },
+    "value": false
+  },
+  {
+    "id": "midea_telemetry_indoor_fan",
+    "type": "checkbox",
+    "label": {
+      "en": "Probe indoor fan diagnostics (group 2)",
+      "nl": "Binnenventilator uitlezen (groep 2)"
+    },
+    "value": false
+  },
+  {
+    "id": "midea_telemetry_outdoor_fan",
+    "type": "checkbox",
+    "label": {
+      "en": "Probe alternate outdoor fan (group 3)",
+      "nl": "Alternatieve buitenventilator uitlezen (groep 3)"
+    },
+    "value": false
+  },
+  {
+    "id": "midea_filter_reset",
+    "type": "checkbox",
+    "label": {
+      "en": "Allow filter reset (confirmed standard profile only)",
+      "nl": "Filterreset toestaan (alleen bevestigd standaardprofiel)"
+    },
+    "value": false
+  }
 ]

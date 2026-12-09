@@ -1,0 +1,18 @@
+{
+  "id": "midea_reset_filter",
+  "title": {
+    "en": "Reset filter reminder after servicing",
+    "nl": "Filtermelding resetten na onderhoud"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=alarm_filter"
+    }
+  ],
+  "hint": {
+    "en": "Only after cleaning the filter, with the confirmed standard protocol and filter reset enabled in settings.",
+    "nl": "Alleen na filterreiniging, met bevestigd standaardprotocol en filterreset ingeschakeld in instellingen."
+  }
+}

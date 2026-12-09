@@ -1,3 +1,4 @@
+import { EXTENDED_WRITABLE, EXTENDED_ALARMS } from './extended';
 import { supportedHomeyCapabilities, capabilityOptions } from './capabilities';
 import Homey from 'homey';
 import type { MideaDevice } from './device';
@@ -10,6 +11,27 @@ class MideaDriver extends Homey.Driver {
    */
   async onInit() {
     this.log('MideaDriver has been initialized');
+
+    for (const id of [...EXTENDED_WRITABLE,...EXTENDED_ALARMS]) {
+      this.homey.flow.getConditionCard(id+'_is_true').registerRunListener(async args => {
+        if (!args.device.hasCapability(id)) throw new Error('Capability not available');
+        const value = args.device.getCapabilityValue(id);
+        if (typeof value !== 'boolean') throw new Error('No reported value');
+        return value;
+      });
+      if (EXTENDED_WRITABLE.includes(id)) {
+        for (const value of [true,false]) {
+          this.homey.flow.getActionCard(id+'_set_'+value).registerRunListener(async args => {
+            await args.device.onCapability(id,value,null);
+            return true;
+          });
+        }
+      }
+    }
+    this.homey.flow.getActionCard('midea_reset_filter').registerRunListener(async args => {
+      await args.device.resetMideaFilter();
+      return true;
+    });
 
     // THERMOSTAT BOOST
     this.homey.flow.getConditionCard('thermostat_boost_is_true').registerRunListener(async (args, state) => {

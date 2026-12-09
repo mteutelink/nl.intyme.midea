@@ -47,3 +47,30 @@ The test script runs both capability and address recovery tests. Git and npm net
 - Keep diagnostic controls and unsupported model/protocol families out of release claims.
 
 The previous audit reported 51 library tests and six Homey tests; four address recovery and two additional Homey regression cases are included in this branch. New results must be recorded before release; test definitions alone do not prove execution.
+
+## Extended Homey controls (experimental feature branch)
+
+Nineteen additional capability IDs are supported by this integration (not necessarily by every AC):
+- `thermostat_sleep`
+- `thermostat_display`
+- `thermostat_ionizer`
+- `thermostat_silent`
+- `thermostat_follow_me`
+- `thermostat_self_clean`
+- `thermostat_ieco`
+- `alarm_filter`
+- `alarm_defrost`
+- `measure_operating_hours`
+- `measure_compressor_frequency`
+- `measure_fan_speed_indoor`
+- `measure_fan_speed_outdoor`
+- `midea_error_code`
+- `measure_power`
+- `meter_power`
+- `measure_humidity`
+- `measure_current`
+- `measure_voltage`
+
+Controls are added after a valid reported value, with explicit B5 support where available. Sleep requires the compatible C0 setting because no reliable B5 sleep flag exists. Property writes use actual readback; display toggles only when its current reported state differs. Follow Me controls the reported mode bit, not external temperature scheduling. The filter reset Flow requires explicit opt-in after confirming the standard model profile; never run it automatically.
+
+Select the correct energy encoding in device settings (disabled by default). Telemetry groups 0/1/2/3 are opt-in independently and require actual returned readings. The raw status code is not a model-specific fault diagnosis. Optional polling rotates through one task every 30 seconds or longer and never marks the AC unavailable solely due to an optional query error. Previously added capabilities are not removed when settings are disabled; values retain the last reported reading. Existing standard capabilities keep their existing IDs. Custom fan RPM capabilities use separate indoor/outdoor IDs to avoid conflicts with existing fan controls. No model-specific BB commands or unverified diagnostic write functions are exposed. These changes still require Homey manifest validation and physical tests.
