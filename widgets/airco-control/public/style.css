@@ -394,3 +394,10 @@ summary { min-height: 25px; }
 .outside-reading { font-size:13px; white-space:nowrap; }
 .compact-readings { gap:4px; }
 @media (max-width: 290px) { .compact-readings { flex-wrap:wrap; } .compact-readings > .grow { flex-basis:100%; order:1; } .outside-reading { flex:1; } }
+/* Shared indoor/outdoor dial and collapsible airflow controls. */
+.compact-readings .gauge-inline .instrument { max-width:240px; }
+.gauge-inline { grid-template-columns:42px minmax(0,1fr) 42px; }
+.outside-reading { color:var(--blue); }
+.airflow-details { padding:3px 6px; }
+.airflow-details > summary { min-height:24px; line-height:24px; }
+.airflow-details > .controls { padding-top:4px; }

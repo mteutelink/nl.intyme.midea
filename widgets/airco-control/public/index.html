@@ -401,6 +401,13 @@
       .outside-reading { font-size:13px; white-space:nowrap; }
       .compact-readings { gap:4px; }
       @media (max-width: 290px) { .compact-readings { flex-wrap:wrap; } .compact-readings > .grow { flex-basis:100%; order:1; } .outside-reading { flex:1; } }
+      /* Shared indoor/outdoor dial and collapsible airflow controls. */
+      .compact-readings .gauge-inline .instrument { max-width:240px; }
+      .gauge-inline { grid-template-columns:42px minmax(0,1fr) 42px; }
+      .outside-reading { color:var(--blue); }
+      .airflow-details { padding:3px 6px; }
+      .airflow-details > summary { min-height:24px; line-height:24px; }
+      .airflow-details > .controls { padding-top:4px; }
     </style>
   </head>
   <body class="homey-widget">
@@ -829,6 +836,7 @@
         if (buttons.children.length) group.prepend(buttons);
         return group.children.length ? group : el('div', 'sub', tr('noFeature'));
       }
+      const controlAirflowExpanded = new Set();
       function control(d, compact = false) {
         const wrap = el('div', 'stack device' + (!d.available ? ' offline' : ''));
         const power = cap(d, 'onoff'),
@@ -847,26 +855,24 @@
         wrap.append(head);
         const readings=el('div','row compact-readings');
         const outside=cap(d,'measure_temperature.outside');
-        if(!compact && known(outside)) {
-          const outdoorReading=el('strong','value outside-reading',fmt(outside));
-          outdoorReading.title=outside.label;
-          outdoorReading.setAttribute('aria-label',outside.label+' '+fmt(outside));
-          readings.append(outdoorReading);
-        }
         const middle=el('div','stack grow');
         if(!compact && d.available && Number.isFinite(inside?.value) && Number.isFinite(target?.value) && Number.isFinite(target.min) && Number.isFinite(target.max) && target.max>target.min){
-          const gauge=instrument(tr('inside')+' '+fmt(inside)+'; '+tr('target')+' '+fmt(target),180,104);
-          const point=v=>{const a=Math.PI+(Math.max(target.min,Math.min(target.max,v))-target.min)/(target.max-target.min)*Math.PI;return [90+65*Math.cos(a),77+65*Math.sin(a)]};
-          draw(gauge,'path',{d:'M25 77 A65 65 0 0 1 155 77',fill:'none',stroke:'var(--line)','stroke-width':7,'stroke-linecap':'round'});
-          const [ix,iy]=point(inside.value),[tx,ty]=point(target.value);
-          const accent=power?.value===true?({heat:'#f3a14c',cool:'#498ff2',dry:'#36a9a2'})[mode?.value]||'var(--muted)':'var(--muted)';
-          draw(gauge,'circle',{cx:ix,cy:iy,r:4,fill:'var(--ink)'});
-          draw(gauge,'circle',{cx:tx,cy:ty,r:5,fill:'var(--panel)',stroke:accent,'stroke-width':2});
-          instrumentText(gauge,90,55,fmt(inside),23);
-          instrumentText(gauge,90,70,tr('inside'),10,'var(--muted)');
-          instrumentText(gauge,90,91,fmt(target),15,accent);
-          instrumentText(gauge,90,102,tr('target'),9,'var(--muted)');
-          
+          const outsideKnown=Number.isFinite(outside?.value);
+          const gauge=instrument(tr('inside')+' '+fmt(inside)+'; '+(outsideKnown?outside.label+' '+fmt(outside)+'; ':'')+tr('target')+' '+fmt(target),220,112);
+          // Shared Celsius scale encompasses outdoor temperatures and the full setpoint range.
+          const min=Math.floor(Math.min(-20,target.min,inside.value,outsideKnown?outside.value:inside.value)/10)*10;
+          const max=Math.ceil(Math.max(50,target.max,inside.value,outsideKnown?outside.value:inside.value)/10)*10;
+          const point=v=>{const a=Math.PI+(v-min)/(max-min)*Math.PI;return [110+86*Math.cos(a),99+86*Math.sin(a)]};
+          const indoorColor='var(--ink)',outdoorColor='#498ff2';
+          const accent=power?.value===true?({heat:'#f3a14c',cool:'#498ff2',dry:'#36a9a2',auto:'#32a576',fan:'#8494a8',fan_only:'#8494a8'})[mode?.value]||'var(--muted)':'var(--muted)';
+          draw(gauge,'path',{d:'M24 99 A86 86 0 0 1 196 99',fill:'none',stroke:'var(--line)','stroke-width':7,'stroke-linecap':'round'});
+          for(const [v,color,r] of [[inside.value,indoorColor,5],...(outsideKnown?[[outside.value,outdoorColor,5]]:[])]){
+            const [x,y]=point(v);draw(gauge,'circle',{cx:x,cy:y,r,fill:color,stroke:'var(--panel)','stroke-width':1});
+          }
+          const [tx,ty]=point(target.value);draw(gauge,'circle',{cx:tx,cy:ty,r:7,fill:'none',stroke:accent,'stroke-width':2});
+          instrumentText(gauge,outsideKnown?72:110,69,fmt(inside),23,indoorColor);
+          if(outsideKnown)instrumentText(gauge,148,69,fmt(outside),23,outdoorColor);
+          instrumentText(gauge,110,96,fmt(target),22,accent);
           const step=Number.isFinite(target.step)&&target.step>0?target.step:1;
           const change=delta=>Math.round((target.value+delta)*1000)/1000;
           const minus=btn('−',()=>command(d,target,change(-step)),!target.writable||change(-step)<target.min);
@@ -874,15 +880,16 @@
           minus.setAttribute('aria-label',tr('target')+' −');plus.setAttribute('aria-label',tr('target')+' +');
           middle.append(append(el('div','gauge-inline'),minus,gauge,plus));
         } else {
-          middle.append(el('strong','large',fmt(inside)));
+          middle.append(append(el('div','row spread'),el('strong','large',fmt(inside)),...(known(outside)?[el('strong','outside-reading',fmt(outside))]:[])));
           if(target)middle.append(append(el('div','row spread'),el('small','',tr('target')),adjustment(d,target)));
         }
         readings.append(middle);
-        readings.append(el('small','mode-'+(power?.value===true&&d.available?mode?.value:'off'),state));
+        if(!d.available || power?.value!==true) readings.append(el('small','sub',state));
         wrap.append(readings);
         const watts=cap(d,'measure_power');
         if(known(watts)&&d.available)wrap.append(append(el('div','row spread'),el('small','',watts.label),el('span','value',fmt(watts))));
         const ctr = el('div', 'controls');
+        const airflow = el('div','controls');
         for (const id of compact
           ? ['thermostat_mode']
           : ['thermostat_mode', ...(cap(d,'thermostat_fan_speed_percentage')?.writable ? [] : ['thermostat_fan_speed']), 'thermostat_swing_mode']) {
@@ -898,12 +905,12 @@
               modes.append(b);
             }
             ctr.append(modes);
-          } else if (c) ctr.append(selector(d, c));
+          } else if (c) (id==='thermostat_mode'?ctr:airflow).append(selector(d, c));
         }
         if (!compact) {
           const percentage = cap(d, 'thermostat_fan_speed_percentage');
           if (percentage?.writable) {
-            ctr.append(
+            airflow.append(
               append(
                 el('label'),
                 el('span', 'sub', percentage.label),
@@ -913,6 +920,13 @@
           }
         }
         if (ctr.children.length) wrap.append(ctr);
+        if(airflow.children.length){
+          const details=el('details','airflow-details');
+          details.open=controlAirflowExpanded.has(d.id);
+          details.append(el('summary','sub',data.language==='nl'?'Ventilator & swing':'Fan & swing'),airflow);
+          details.addEventListener('toggle',()=>{if(!details.isConnected)return;if(details.open)controlAirflowExpanded.add(d.id);else controlAirflowExpanded.delete(d.id);updateHeight();});
+          wrap.append(details);
+        }
         if (!compact) {
           const extras = tiles(d, [
             'measure_humidity',
