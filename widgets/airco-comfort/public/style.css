@@ -333,3 +333,45 @@ button[aria-pressed='true'] { background: var(--accent); border-color: var(--acc
 .comfort-grid button[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: #fff; }
 .comfort-symbol { font-size: 21px; line-height: 1; }
 .filter-panel input { width: 90px; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: transparent; }
+
+/* Compact dashboard density: retain touch targets, reduce passive spacing. */
+body { padding: 8px; line-height: 1.25; }
+#root { gap: 7px; }
+.row { gap: 6px; }
+.stack { gap: 3px; }
+.name { font-size: 14px; }
+.sub, small { font-size: 11px; line-height: 1.25; }
+.large { font-size: 30px; letter-spacing: -0.8px; }
+.hero { padding: 7px; gap: 6px; min-height: 0; border-radius: 12px; }
+.hero .unit { max-width: 190px; }
+.tiles, .toggles, .summary-grid { gap: 5px; }
+.tiles { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+.tile { padding: 6px 8px; gap: 2px; border-radius: 8px; }
+.tile .value { font-size: 17px; }
+.controls, .controls label { gap: 5px; }
+button, select { padding: 6px 8px; border-radius: 8px; }
+.mode-buttons { gap: 4px; }
+.mode-buttons button { padding: 4px; }
+.temp { gap: 4px; }
+.temp .value { font-size: 16px; }
+.device { gap: 5px; padding-bottom: 6px; }
+.section { font-size: 11px; letter-spacing: .04em; margin-top: 3px; }
+details { padding: 4px 6px; border-radius: 8px; }
+summary { min-height: 25px; }
+.status { padding: 6px 8px; border-radius: 8px; font-size: 12px; }
+#notice { margin-top: 4px; font-size: 11px; }
+.refresh { gap: 5px; }
+.overview-summary, .energy-distribution, .filter-panel { padding: 8px; gap: 5px; border-radius: 10px; }
+.overview-summary .value { font-size: 19px; }
+.overview-reading { gap: 6px; }
+.overview-reading .value { font-size: 21px; }
+.overview-modes { padding: 4px 6px; }
+.overview-modes .controls { padding-top: 4px; }
+.comfort-grid button { min-height: 48px; gap: 3px; }
+.comfort-symbol { font-size: 19px; }
+.instrument { max-width: 280px; }
+@media (max-width: 260px) {
+  .tiles { grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); }
+  .hero { grid-template-columns: 1fr; }
+  .hero .unit { max-width: 130px; }
+}

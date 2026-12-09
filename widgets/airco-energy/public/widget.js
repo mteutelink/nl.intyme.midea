@@ -132,7 +132,7 @@ function updateHeight() {
     Math.ceil(
       root.getBoundingClientRect().height +
         notice.getBoundingClientRect().height +
-        32,
+        24,
     ),
   );
   if (h !== lastHeight && H?.setHeight) {
