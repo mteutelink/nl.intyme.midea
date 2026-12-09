@@ -105,7 +105,7 @@ Existing devices may report a capability as present before its options can be ac
 
 ## Capability icons
 
-All 57 app-defined capabilities have a dedicated, original monochrome SVG pictogram in `assets/capabilities`. The icons share a 24×24 viewBox, transparent background and consistent stroke styling. The Homey system capabilities retain their built-in icons. IDs, existing flows and capability semantics are unchanged. Manifest/Compose icon references are checked by a regression test. The actual appearance on physical Homey dashboards remains to be verified.
+All 58 app-defined capabilities use filled Material Design Icons from Pictogrammers (version 7.4.47, pinned upstream commit `9e04201d4557e729822fb57f62a316c3dea1d4a8`), stored in `assets/capabilities`. The icons use a 24×24 viewBox, transparent background, one filled path and no SVG strokes, transforms or other shape elements. The previous stroke-based icons lost their lines in the Homey iOS client. The system capabilities retain their built-in icons. IDs, paths, existing Flows and capability semantics are unchanged. Regression tests enforce the filled-path format and manifest/Compose references. Physical mobile rendering still requires confirmation. See `assets/capabilities/NOTICE.md` for attribution and licenses.
 
 ## Swing and fixed louver positions
 

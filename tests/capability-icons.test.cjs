@@ -14,8 +14,12 @@ test('every custom capability has a matching monochrome SVG icon', () => {
     const svg = fs.readFileSync(path.join(root, capability.icon), 'utf8');
     assert.match(svg, /<svg[\s>]/);
     assert.match(svg, /viewBox="0 0 24 24"/);
-    assert.match(svg, /stroke="#000000"/);
-    assert.match(svg, /fill="none"/);
-    assert.doesNotMatch(svg, /<script|<image|<foreignObject|href=/i);
+    assert.match(svg, /<path fill="#000000" d="M[^"]+"/);
+    assert.equal((svg.match(/<path\b/g) || []).length, 1, id);
+    assert.doesNotMatch(
+      svg,
+      /\bstroke(?:-|=)|fill="none"|<script|<image|<foreignObject|href=/i,
+    );
+    assert.doesNotMatch(svg, /<(?:g|rect|circle|line|polyline|polygon)\b/i);
   }
 });
