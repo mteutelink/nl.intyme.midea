@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "nl.intyme.midea",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "bugs": {
     "url": "https://github.com/mteutelink/nl.intyme.midea/issues"
   },
@@ -4631,6 +4631,442 @@
         ]
       },
       {
+        "id": "alarm_filter_local_true",
+        "title": {
+          "en": "Local filter needs cleaning",
+          "nl": "Lokaal filter moet worden gereinigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=alarm_filter_local"
+          }
+        ]
+      },
+      {
+        "id": "alarm_filter_local_false",
+        "title": {
+          "en": "Local filter cleaning is not due",
+          "nl": "Lokale filterreiniging is niet nodig"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=alarm_filter_local"
+          }
+        ]
+      },
+      {
+        "id": "measure_filter_hours_changed",
+        "title": {
+          "en": "Estimated filter usage changed",
+          "nl": "Geschatte filtergebruiksduur gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_filter_hours"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "measure_filter_hours",
+            "type": "number",
+            "title": {
+              "en": "Estimated filter usage",
+              "nl": "Geschatte filtergebruiksduur"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_filter_hours_above",
+        "title": {
+          "en": "Estimated filter usage rises above",
+          "nl": "Geschatte filtergebruiksduur stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_filter_hours"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value h",
+              "nl": "Waarde h"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Estimated filter usage rises above [[threshold]] h",
+          "nl": "Geschatte filtergebruiksduur stijgt boven [[threshold]] h"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_filter_hours_below",
+        "title": {
+          "en": "Estimated filter usage falls below",
+          "nl": "Geschatte filtergebruiksduur daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_filter_hours"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value h",
+              "nl": "Waarde h"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Estimated filter usage falls below [[threshold]] h",
+          "nl": "Geschatte filtergebruiksduur daalt onder [[threshold]] h"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "measure_filter_remaining_hours_changed",
+        "title": {
+          "en": "Estimated hours until cleaning changed",
+          "nl": "Geschatte uren tot reiniging gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_filter_remaining_hours"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "measure_filter_remaining_hours",
+            "type": "number",
+            "title": {
+              "en": "Estimated hours until cleaning",
+              "nl": "Geschatte uren tot reiniging"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_filter_remaining_hours_above",
+        "title": {
+          "en": "Estimated hours until cleaning rises above",
+          "nl": "Geschatte uren tot reiniging stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_filter_remaining_hours"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value h",
+              "nl": "Waarde h"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Estimated hours until cleaning rises above [[threshold]] h",
+          "nl": "Geschatte uren tot reiniging stijgt boven [[threshold]] h"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_filter_remaining_hours_below",
+        "title": {
+          "en": "Estimated hours until cleaning falls below",
+          "nl": "Geschatte uren tot reiniging daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_filter_remaining_hours"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value h",
+              "nl": "Waarde h"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Estimated hours until cleaning falls below [[threshold]] h",
+          "nl": "Geschatte uren tot reiniging daalt onder [[threshold]] h"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "measure_filter_life_changed",
+        "title": {
+          "en": "Remaining filter interval changed",
+          "nl": "Resterend filterinterval gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_filter_life"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "measure_filter_life",
+            "type": "number",
+            "title": {
+              "en": "Remaining filter interval",
+              "nl": "Resterend filterinterval"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_filter_life_above",
+        "title": {
+          "en": "Remaining filter interval rises above",
+          "nl": "Resterend filterinterval stijgt boven"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_filter_life"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Remaining filter interval rises above [[threshold]] %",
+          "nl": "Resterend filterinterval stijgt boven [[threshold]] %"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_filter_life_below",
+        "title": {
+          "en": "Remaining filter interval falls below",
+          "nl": "Resterend filterinterval daalt onder"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_filter_life"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Remaining filter interval falls below [[threshold]] %",
+          "nl": "Resterend filterinterval daalt onder [[threshold]] %"
+        },
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "New value",
+              "nl": "Nieuwe waarde"
+            }
+          },
+          {
+            "name": "previous",
+            "type": "number",
+            "title": {
+              "en": "Previous value",
+              "nl": "Vorige waarde"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_filter_last_cleaned_changed",
+        "title": {
+          "en": "Last confirmed filter cleaning changed",
+          "nl": "Laatste bevestigde filterreiniging gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_filter_last_cleaned"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "midea_filter_last_cleaned",
+            "type": "string",
+            "title": {
+              "en": "Last confirmed filter cleaning",
+              "nl": "Laatste bevestigde filterreiniging"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_filter_status_changed",
+        "title": {
+          "en": "Local filter status changed",
+          "nl": "Lokale filterstatus gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_filter_status"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "midea_filter_status",
+            "type": "string",
+            "title": {
+              "en": "Local filter status",
+              "nl": "Lokale filterstatus"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_filter_cleaned",
+        "title": {
+          "en": "Filter cleaning confirmed",
+          "nl": "Filterreiniging bevestigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "cleaned_at",
+            "type": "string",
+            "title": {
+              "en": "Cleaning timestamp",
+              "nl": "Reinigingstijdstip"
+            }
+          }
+        ]
+      },
+      {
         "id": "midea_error_description_changed",
         "title": {
           "en": "Status message changed",
@@ -7519,6 +7955,248 @@
           "en": "Fan speed (0 = Auto) !{{is|is not}} [[operator]] [[threshold]] %",
           "nl": "Ventilatorsnelheid (0 = auto) !{{is|is niet}} [[operator]] [[threshold]] %"
         }
+      },
+      {
+        "id": "alarm_filter_local_is_true",
+        "title": {
+          "en": "Local filter cleaning !{{is|is not}} due",
+          "nl": "Lokale filterreiniging !{{is|is niet}} nodig"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=alarm_filter_local"
+          }
+        ]
+      },
+      {
+        "id": "midea_flow_measure_filter_hours_compare",
+        "title": {
+          "en": "Estimated filter usage comparison",
+          "nl": "Geschatte filtergebruiksduur vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_filter_hours"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value h",
+              "nl": "Waarde h"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Estimated filter usage !{{is|is not}} [[operator]] [[threshold]] h",
+          "nl": "Geschatte filtergebruiksduur !{{is|is niet}} [[operator]] [[threshold]] h"
+        }
+      },
+      {
+        "id": "midea_flow_measure_filter_remaining_hours_compare",
+        "title": {
+          "en": "Estimated hours until cleaning comparison",
+          "nl": "Geschatte uren tot reiniging vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_filter_remaining_hours"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value h",
+              "nl": "Waarde h"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Estimated hours until cleaning !{{is|is not}} [[operator]] [[threshold]] h",
+          "nl": "Geschatte uren tot reiniging !{{is|is niet}} [[operator]] [[threshold]] h"
+        }
+      },
+      {
+        "id": "midea_flow_measure_filter_life_compare",
+        "title": {
+          "en": "Remaining filter interval comparison",
+          "nl": "Resterend filterinterval vergelijken"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_filter_life"
+          },
+          {
+            "name": "operator",
+            "type": "dropdown",
+            "values": [
+              {
+                "id": "gt",
+                "label": {
+                  "en": "higher than",
+                  "nl": "hoger dan"
+                }
+              },
+              {
+                "id": "lt",
+                "label": {
+                  "en": "lower than",
+                  "nl": "lager dan"
+                }
+              },
+              {
+                "id": "eq",
+                "label": {
+                  "en": "equal to",
+                  "nl": "gelijk aan"
+                }
+              },
+              {
+                "id": "gte",
+                "label": {
+                  "en": "at least",
+                  "nl": "minimaal"
+                }
+              },
+              {
+                "id": "lte",
+                "label": {
+                  "en": "at most",
+                  "nl": "maximaal"
+                }
+              }
+            ]
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "placeholder": {
+              "en": "Value %",
+              "nl": "Waarde %"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Remaining filter interval !{{is|is not}} [[operator]] [[threshold]] %",
+          "nl": "Resterend filterinterval !{{is|is niet}} [[operator]] [[threshold]] %"
+        }
+      },
+      {
+        "id": "midea_filter_cleaned_ago",
+        "title": {
+          "en": "Filter was cleaned more than a number of days ago",
+          "nl": "Filter is langer dan een aantal dagen geleden gereinigd"
+        },
+        "titleFormatted": {
+          "en": "Filter was cleaned more than [[days]] days ago",
+          "nl": "Filter is langer dan [[days]] dagen geleden gereinigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_filter_last_cleaned"
+          },
+          {
+            "name": "days",
+            "type": "number",
+            "min": 0,
+            "placeholder": {
+              "en": "Days",
+              "nl": "Dagen"
+            }
+          }
+        ]
       }
     ],
     "actions": [
@@ -8653,6 +9331,66 @@
           "en": "Set Fan speed (0 = Auto) to [[value]]",
           "nl": "Ventilatorsnelheid (0 = auto) instellen op [[value]]"
         }
+      },
+      {
+        "id": "midea_filter_confirm_cleaning",
+        "title": {
+          "en": "Confirm filter cleaned (local counter)",
+          "nl": "Filter gereinigd bevestigen (lokale teller)"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco"
+          }
+        ],
+        "hint": {
+          "en": "Only run after actually cleaning the filter. Does not reset the air conditioner or cloud reminder.",
+          "nl": "Alleen na daadwerkelijke reiniging. Reset niet de airco of de cloudmelding."
+        }
+      },
+      {
+        "id": "midea_filter_set_interval",
+        "title": {
+          "en": "Set local filter interval",
+          "nl": "Lokaal filterinterval instellen"
+        },
+        "titleFormatted": {
+          "en": "Set local filter interval to [[hours]] hours",
+          "nl": "Stel lokaal filterinterval in op [[hours]] uur"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco"
+          },
+          {
+            "name": "hours",
+            "type": "number",
+            "min": 200,
+            "max": 2000,
+            "placeholder": {
+              "en": "200–2000 hours",
+              "nl": "200–2000 uur"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_filter_refresh",
+        "title": {
+          "en": "Refresh local filter status",
+          "nl": "Lokale filterstatus vernieuwen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco"
+          }
+        ]
       }
     ]
   },
@@ -8989,6 +9727,21 @@
             "nl": "BB-protocoldiagnostiek (alleen uitlezen)"
           },
           "value": false
+        },
+        {
+          "id": "midea_filter_interval",
+          "type": "number",
+          "label": {
+            "en": "Local filter cleaning interval",
+            "nl": "Lokaal filterreinigingsinterval"
+          },
+          "value": 240,
+          "min": 200,
+          "max": 2000,
+          "units": {
+            "en": "hours",
+            "nl": "uur"
+          }
         }
       ]
     }
@@ -10069,6 +10822,93 @@
         "nl": "%"
       }
     },
+    "alarm_filter_local": {
+      "type": "boolean",
+      "title": {
+        "en": "Local filter cleaning due",
+        "nl": "Lokale filterreiniging nodig"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "icon": "/assets/capabilities/alarm_filter_local.svg"
+    },
+    "measure_filter_hours": {
+      "type": "number",
+      "title": {
+        "en": "Estimated filter usage",
+        "nl": "Geschatte filtergebruiksduur"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 1,
+      "units": {
+        "en": "h",
+        "nl": "h"
+      },
+      "icon": "/assets/capabilities/measure_filter_hours.svg"
+    },
+    "measure_filter_remaining_hours": {
+      "type": "number",
+      "title": {
+        "en": "Estimated hours until cleaning",
+        "nl": "Geschatte uren tot reiniging"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 1,
+      "units": {
+        "en": "h",
+        "nl": "h"
+      },
+      "icon": "/assets/capabilities/measure_filter_remaining_hours.svg"
+    },
+    "measure_filter_life": {
+      "type": "number",
+      "title": {
+        "en": "Remaining filter interval",
+        "nl": "Resterend filterinterval"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "%",
+        "nl": "%"
+      },
+      "icon": "/assets/capabilities/measure_filter_life.svg"
+    },
+    "midea_filter_last_cleaned": {
+      "type": "string",
+      "title": {
+        "en": "Last confirmed filter cleaning",
+        "nl": "Laatste bevestigde filterreiniging"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/capabilities/midea_filter_last_cleaned.svg"
+    },
+    "midea_filter_status": {
+      "type": "string",
+      "title": {
+        "en": "Local filter status",
+        "nl": "Lokale filterstatus"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/capabilities/midea_filter_status.svg"
+    },
     "midea_error_description": {
       "type": "string",
       "title": {
@@ -10295,6 +11135,14 @@
         "rescan": {
           "method": "POST",
           "path": "/rescan"
+        },
+        "confirmCleaning": {
+          "method": "POST",
+          "path": "/filter-cleaned"
+        },
+        "filterInterval": {
+          "method": "POST",
+          "path": "/filter-interval"
         }
       },
       "id": "airco-maintenance"

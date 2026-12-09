@@ -1,0 +1,24 @@
+{
+  "id": "midea_filter_cleaned",
+  "title": {
+    "en": "Filter cleaning confirmed",
+    "nl": "Filterreiniging bevestigd"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "cleaned_at",
+      "type": "string",
+      "title": {
+        "en": "Cleaning timestamp",
+        "nl": "Reinigingstijdstip"
+      }
+    }
+  ]
+}

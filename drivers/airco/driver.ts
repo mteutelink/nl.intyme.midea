@@ -133,6 +133,40 @@ class MideaDriver extends Homey.Driver {
         return true;
       });
 
+    this.homey.flow
+      .getActionCard('midea_filter_confirm_cleaning')
+      .registerRunListener(async args => {
+        await args.device.confirmLocalFilterCleaning();
+        return true;
+      });
+    this.homey.flow
+      .getActionCard('midea_filter_set_interval')
+      .registerRunListener(async args => {
+        await args.device.setLocalFilterInterval(args.hours);
+        return true;
+      });
+    this.homey.flow
+      .getActionCard('midea_filter_refresh')
+      .registerRunListener(async args => {
+        await args.device.refreshLocalFilter();
+        return true;
+      });
+    this.homey.flow
+      .getConditionCard('midea_filter_cleaned_ago')
+      .registerRunListener(async args => {
+        const view = args.device.getLocalFilterMaintenance();
+        if (
+          !view.initialized ||
+          typeof args.days !== 'number' ||
+          !Number.isFinite(args.days) ||
+          args.days < 0
+        )
+          throw new Error(
+            'No confirmed cleaning date or invalid number of days',
+          );
+        return Date.now() - Date.parse(view.cleanedAt) > args.days * 86400000;
+      });
+
     // THERMOSTAT BOOST
     this.homey.flow
       .getConditionCard('thermostat_boost_is_true')

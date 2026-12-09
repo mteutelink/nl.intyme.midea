@@ -1,0 +1,14 @@
+{
+  "id": "midea_filter_refresh",
+  "title": {
+    "en": "Refresh local filter status",
+    "nl": "Lokale filterstatus vernieuwen"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco"
+    }
+  ]
+}

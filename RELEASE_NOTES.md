@@ -1,3 +1,25 @@
+# Midea for Homey — 2.0.1
+
+## Nederlands
+
+- Leesbare statusmeldingen in Nederlands en Engels, met behoud van de numerieke storingscode. Code 0 betekent geen storing gemeld. De betekenis van andere codes, waaronder 29, is nog niet modelafhankelijk bevestigd.
+- Smart Filter Management: lokale, permanente schatting van inschakeltijd per airco vanaf de eerste bevestigde reiniging. Instelbaar interval 200–2000 uur, standaard 240 uur, resterende uren en percentage, onderhoudswaarschuwingen en laatste reinigingsdatum.
+- Onderhoudswidget met selectie van meerdere airco's, lokaal interval en expliciete bevestiging van filterreiniging.
+- 23 nieuwe Flow-kaarten (293 in totaal). Bestaande kaart-ID's blijven behouden.
+- Oorspronkelijk Midea-filteralarm en optionele hardware-reset blijven gescheiden. Geen synchronisatie met de MSmartHome-cloudteller.
+
+## English
+
+- Localized readable status messages while preserving raw numeric codes. Zero means no fault reported; unverified codes, including 29, remain explicitly unknown.
+- Smart Filter Management: persistent per-device estimate of powered-on time after confirmed cleaning, configurable 200–2000 hour interval (default 240), remaining hours and percentage, warnings and last cleaning date.
+- Multi-device maintenance widget with local interval settings and explicit cleaning confirmation.
+- 23 additional Flow cards (293 total), preserving existing IDs.
+- The original Midea filter alert and optional hardware reset remain separate. No MSmartHome cloud counter synchronization.
+
+The local estimate is not measured fan runtime or actual filter dirt. Downtime and unknown sample gaps are not counted. Physical dashboard and upgrade validation remain required before publication. Library remains at 1.1.11; Homey firmware 12.3.0 or later is required.
+
+---
+
 # Midea for Homey — 2.0.0
 
 A major feature release based on library **1.1.11**. This document describes the changes relative to app version 1.0.19 on develop. This is a prepared release, not a claim that the app has been published or all models have been tested.

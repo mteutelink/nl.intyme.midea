@@ -28,6 +28,14 @@
     "rescan": {
       "method": "POST",
       "path": "/rescan"
+    },
+    "confirmCleaning": {
+      "method": "POST",
+      "path": "/filter-cleaned"
+    },
+    "filterInterval": {
+      "method": "POST",
+      "path": "/filter-interval"
     }
   }
 }

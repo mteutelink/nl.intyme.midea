@@ -302,7 +302,8 @@
     <script>
       'use strict';
       const KIND = 'maintenance';
-      const MULTI = ['overview', 'energy'].includes(KIND);
+      const MULTI = ['overview', 'energy', 'maintenance'].includes(KIND);
+      const confirmCleaning = new Set();
       let H,
         settings = {},
         data = null,
@@ -370,6 +371,29 @@
         last: ['Dashboard refreshed', 'Dashboard bijgewerkt'],
         filter: ['Filter maintenance needed', 'Filteronderhoud nodig'],
         filterOK: ['No filter alert reported', 'Geen filtermelding gerapporteerd'],
+        localFilter: ['Local filter maintenance', 'Lokaal filteronderhoud'],
+        filterStart: [
+          'Clean the filter and confirm cleaning to start the local estimate.',
+          'Reinig het filter en bevestig de reiniging om de lokale schatting te starten.',
+        ],
+        filterSoon: ['Clean filter soon', 'Filter binnenkort reinigen'],
+        filterLocalOK: ['Local cleaning not due', 'Lokale reiniging nog niet nodig'],
+        filterSaveInterval: ['Save interval', 'Interval opslaan'],
+        filterEstimate: [
+          'Estimate based on observed powered-on time; not the Midea cloud counter.',
+          'Schatting op basis van waargenomen inschakeltijd; niet de Midea-cloudteller.',
+        ],
+        filterUsed: ['Used', 'Gebruikt'],
+        filterRemaining: ['Remaining', 'Resterend'],
+        filterInterval: ['Cleaning interval (hours)', 'Reinigingsinterval (uur)'],
+        filterLastCleaned: ['Last cleaning', 'Laatste reiniging'],
+        filterCleaned: ['Filter cleaned', 'Filter gereinigd'],
+        filterConfirm: [
+          'Confirm that the filter has actually been cleaned. Only the local counter is reset.',
+          'Bevestig dat het filter echt gereinigd is. Alleen de lokale teller wordt gereset.',
+        ],
+        filterConfirmButton: ['Confirm cleaning', 'Reiniging bevestigen'],
+        cancel: ['Cancel', 'Annuleren'],
         defrost: ['Defrost active', 'Ontdooien actief'],
         code: ['Raw status code', 'Ruwe statuscode'],
         yes: ['Yes', 'Ja'],
@@ -886,8 +910,114 @@
           tiles(d, ids) || el('p', 'sub', tr('noFeature')),
         );
       }
+      function localFilterPanel(d) {
+        const view = d.localFilter;
+        if (!view) return null;
+        const panel = append(
+          el('div', 'stack'),
+          el('strong', '', tr('localFilter')),
+          el('small', 'sub', tr('filterEstimate')),
+        );
+        if (view.initialized) {
+          const due = view.status === 'due';
+          const soon = view.status === 'soon';
+          panel.append(
+            el(
+              'div',
+              'status' + (due || soon ? ' warn' : ''),
+              tr(due ? 'filter' : soon ? 'filterSoon' : 'filterLocalOK'),
+            ),
+          );
+          const track = el('div', 'progress');
+          const fill = el('div');
+          track.style.height = '8px';
+          track.style.borderRadius = '6px';
+          track.style.background = 'rgba(128,128,128,.25)';
+          track.style.overflow = 'hidden';
+          fill.style.height = '100%';
+          fill.style.width = Math.max(0, Math.min(100, view.percent)) + '%';
+          fill.style.background = due ? '#d97706' : '#16a34a';
+          track.append(fill);
+          panel.append(
+            append(
+              el('div', 'row spread'),
+              el('small', '', tr('filterRemaining')),
+              el('strong', '', number(view.percent, '%', 0)),
+            ),
+            track,
+            append(
+              el('div', 'row spread'),
+              el('small', '', tr('filterUsed')),
+              el('span', '', number(view.usedHours, 'h', 1)),
+            ),
+            append(
+              el('div', 'row spread'),
+              el('small', '', tr('filterRemaining')),
+              el('span', '', number(view.remainingHours, 'h', 1)),
+            ),
+            append(
+              el('div', 'row spread'),
+              el('small', '', tr('filterLastCleaned')),
+              el(
+                'span',
+                '',
+                new Date(view.cleanedAt).toLocaleDateString(data.language),
+              ),
+            ),
+          );
+        } else {
+          panel.append(el('div', 'status', tr('filterStart')));
+        }
+        const interval = el('input');
+        interval.type = 'number';
+        interval.min = 200;
+        interval.max = 2000;
+        interval.step = 1;
+        interval.value = String(view.interval);
+        interval.setAttribute('aria-label', tr('filterInterval'));
+        interval.disabled = busy;
+        panel.append(
+          el('small', '', tr('filterInterval')),
+          append(
+            el('div', 'row spread'),
+            interval,
+            btn(tr('filterSaveInterval'), () =>
+              runAction('/filter-interval', {
+                id: d.id,
+                hours: Number(interval.value),
+              }),
+            ),
+          ),
+        );
+        if (confirmCleaning.has(d.id)) {
+          panel.append(
+            el('div', 'status warn', tr('filterConfirm')),
+            append(
+              el('div', 'row spread'),
+              btn(tr('cancel'), () => {
+                confirmCleaning.delete(d.id);
+                render();
+              }),
+              btn(tr('filterConfirmButton'), () => {
+                confirmCleaning.delete(d.id);
+                runAction('/filter-cleaned', {id: d.id, confirmed: true});
+              }),
+            ),
+          );
+        } else {
+          panel.append(
+            btn(tr('filterCleaned'), () => {
+              confirmCleaning.add(d.id);
+              render();
+            }),
+          );
+        }
+        return panel;
+      }
       function maintenance(d) {
         const box = append(el('div', 'stack'), heading(d));
+        const local = localFilterPanel(d);
+        if (local) box.append(local);
         const filter = cap(d, 'alarm_filter');
         if (known(filter))
           box.append(
@@ -1032,7 +1162,12 @@
           return;
         }
         // Do not discard an open picker or a native dropdown interaction.
-        if (!force && (pickerOpen || document.activeElement?.tagName === 'SELECT'))
+        if (
+          !force &&
+          (pickerOpen ||
+            confirmCleaning.size ||
+            ['SELECT', 'INPUT'].includes(document.activeElement?.tagName))
+        )
           return;
         refreshing = true;
         try {

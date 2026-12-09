@@ -1,6 +1,6 @@
 {
   "name": "nl.intyme.midea",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "main": "app.ts",
   "scripts": {
     "build": "tsc && node scripts/build-widgets.cjs",
@@ -21,6 +21,6 @@
   "dependencies": {
     "crypto-js": "^4.2.0",
     "dateformat": "^4.6.3",
-    "midea-msmarthome-ac-euosk105": "^1.1.11" 
+    "midea-msmarthome-ac-euosk105": "^1.1.11"
   }
 }

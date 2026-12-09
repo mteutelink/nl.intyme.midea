@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - 'feature/capability-release-readiness'
+      - 'feature/smart-filter-management'
+      - 'feature/2.0.1'
       - develop
       - master
       - main
@@ -15,7 +17,7 @@ permissions:
 
 jobs:
   format-baseline:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/capability-release-readiness' && github.event.head_commit.message == 'Configure Google-style formatting and apply baseline'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/feature/capability-release-readiness' || github.ref == 'refs/heads/feature/smart-filter-management' || github.ref == 'refs/heads/feature/2.0.1') && github.event.head_commit.message == 'Configure Google-style formatting and apply baseline'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -31,18 +33,20 @@ jobs:
       - run: npm ci
       - run: npm run test:capabilities
       - run: npm exec --yes --package=homey -- homey app validate --level debug
-      - name: Commit only source-formatting changes
+      - name: Verify tests against generated manifest
+        run: npm run test:capabilities
+      - name: Commit formatted source and generated manifest
         run: |
-          git add -u -- app.ts drivers lib tests widgets
+          git add -u -- app.json app.ts drivers lib tests widgets
           if git diff --cached --quiet; then exit 0; fi
           git diff --cached --check
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "style: format source code using Google-style Prettier"
-          git push origin HEAD:refs/heads/feature/capability-release-readiness
+          git commit -m "style: format source and synchronize generated Homey manifest"
+          git push origin "HEAD:$GITHUB_REF"
 
   check-format:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/feature/capability-release-readiness' || github.event.head_commit.message != 'Configure Google-style formatting and apply baseline'
+    if: github.event_name != 'push' || (github.ref != 'refs/heads/feature/capability-release-readiness' && github.ref != 'refs/heads/feature/smart-filter-management' && github.ref != 'refs/heads/feature/2.0.1') || github.event.head_commit.message != 'Configure Google-style formatting and apply baseline'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

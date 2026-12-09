@@ -242,5 +242,20 @@
       "nl": "BB-protocoldiagnostiek (alleen uitlezen)"
     },
     "value": false
+  },
+  {
+    "id": "midea_filter_interval",
+    "type": "number",
+    "label": {
+      "en": "Local filter cleaning interval",
+      "nl": "Lokaal filterreinigingsinterval"
+    },
+    "value": 240,
+    "min": 200,
+    "max": 2000,
+    "units": {
+      "en": "hours",
+      "nl": "uur"
+    }
   }
 ]

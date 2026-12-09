@@ -4,7 +4,9 @@ on:
   push:
     branches:
       - feature/capability-release-readiness
+      - feature/smart-filter-management
       - feature/status-and-diagnostics
+      - feature/2.0.1
       - develop
       - master
   pull_request:
@@ -61,3 +63,5 @@ jobs:
       - run: npm ci
       - name: Validate Homey Compose and dashboard packages
         run: npm exec --yes --package=homey -- homey app validate --level debug
+      - name: Check generated manifest
+        run: git diff --exit-code -- app.json

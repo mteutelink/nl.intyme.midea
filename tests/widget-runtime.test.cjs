@@ -63,6 +63,7 @@ function createFixture(kind, fail = false) {
     getCapabilityValue: id => state[id],
     getCapabilityOptions: () => ({}),
     getStoreValue: () => undefined,
+    getLocalFilterMaintenance: () => ({initialized: false, interval: 240}),
   };
   const homey = {
     drivers: {getDriver: () => ({getDevices: () => [device]})},
@@ -114,6 +115,8 @@ for (const kind of [
     assert.deepEqual(calls[0], ['ready', 180]);
     assert.deepEqual(calls[1], ['POST', '/snapshot', 'dashboard:widget-123']);
     assert.match(flatten(root), /Test airco/);
+    if (kind === 'airco-maintenance')
+      assert.match(flatten(root), /Lokaal filteronderhoud/);
     assert.equal(notice.textContent, '');
     assert(calls.some(call => call[0] === 'height' && call[1] >= 120));
   });
