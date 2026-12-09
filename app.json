@@ -9747,40 +9747,6 @@
     }
   ],
   "widgets": {
-    "airco-comfort": {
-      "name": {
-        "en": "Comfort controls",
-        "nl": "Comfortbediening"
-      },
-      "settings": [
-        {
-          "id": "refresh_seconds",
-          "type": "number",
-          "title": {
-            "en": "Refresh interval (seconds)",
-            "nl": "Verversinterval (seconden)"
-          },
-          "value": 15,
-          "min": 5,
-          "max": 60
-        }
-      ],
-      "api": {
-        "snapshot": {
-          "method": "POST",
-          "path": "/snapshot"
-        },
-        "selection": {
-          "method": "POST",
-          "path": "/selection"
-        },
-        "value": {
-          "method": "POST",
-          "path": "/value"
-        }
-      },
-      "id": "airco-comfort"
-    },
     "airco-control": {
       "name": {
         "en": "Air conditioner",
