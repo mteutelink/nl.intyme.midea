@@ -324,3 +324,11 @@ button[aria-pressed='true'] { background: var(--accent); border-color: var(--acc
 @media (prefers-reduced-motion: reduce) {
   button, select { transition: none; }
 }
+/* 2.1 control hierarchy */
+.power-button { min-width: 42px; padding: 6px; border-radius: 50%; font-size: 23px; line-height: 1; }
+.power-button[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: #fff; }
+.overview-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+.overview-summary .value { font-size: 21px; }
+.overview-modes { padding: 6px 8px; }
+.overview-modes .controls { padding-top: 6px; }
+.overview-reading .value { font-size: 24px; }

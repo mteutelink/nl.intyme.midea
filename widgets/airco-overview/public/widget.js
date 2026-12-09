@@ -11,6 +11,7 @@ let H,
   pickerOpen = false,
   instance;
 const samples = new Map();
+const expandedModes = new Set();
 const root = document.getElementById('root'),
   notice = document.getElementById('notice');
 const dictionary = {
@@ -399,13 +400,22 @@ function control(d, compact = false) {
     mode = cap(d, 'thermostat_mode'),
     target = cap(d, 'target_temperature'),
     inside = cap(d, 'measure_temperature');
-  wrap.append(heading(d));
+  const state = !d.available ? tr('offline') : power?.value === false ? tr('off') : power?.value === true ? fmt(mode) : tr('unknown');
+  const head = heading(d);
+  if (power) {
+    const button = btn(power.value === true ? '⏻' : '⏻', () => command(d, power, !power.value), !d.available || !power.writable || typeof power.value !== 'boolean', power.value === true);
+    button.className = 'power-button';
+    button.setAttribute('aria-label', power.label);
+    button.title = power.label;
+    head.append(button);
+  }
+  wrap.append(head);
   if (!compact) {
     const left = append(
       el('div', 'stack'),
       el('small', '', tr('inside')),
       el('div', 'large', fmt(inside)),
-      el('small', 'mode-' + mode?.value, fmt(mode)),
+      el('small', power?.value === true && d.available ? 'mode-' + mode?.value : 'sub', state),
     );
     wrap.append(append(el('div', 'hero'), unitImage(d), left));
   } else {
@@ -413,7 +423,7 @@ function control(d, compact = false) {
       append(
         el('div', 'overview-reading'),
         unitImage(d),
-        append(el('div', 'stack'), el('span', 'value', fmt(inside)), el('small', 'mode-' + mode?.value, fmt(mode))),
+        append(el('div', 'stack'), el('span', 'value', fmt(inside)), el('small', power?.value === true && d.available ? 'mode-' + mode?.value : 'sub', state)),
       ),
     );
   }
@@ -426,8 +436,12 @@ function control(d, compact = false) {
         adjustment(d, target),
       ),
     );
-  if (power) powerRow.append(toggle(d, power));
+
   if (powerRow.children.length) wrap.append(powerRow);
+  if (compact) {
+    const watts = cap(d, 'measure_power');
+    if (known(watts) && d.available) wrap.append(append(el('div', 'row spread'), el('small', '', watts.label), el('span', 'value', fmt(watts))));
+  }
   const ctr = el('div', 'controls');
   for (const id of compact
     ? ['thermostat_mode']
@@ -436,7 +450,7 @@ function control(d, compact = false) {
     if (c && id === 'thermostat_mode' && c.choices?.length && d.available) {
       const modes = el('div', 'mode-buttons');
       for (const choice of c.choices) {
-        const b = btn(choice.label, () => command(d, c, choice.id), !c.writable, c.value === choice.id);
+        const b = btn(choice.label, () => command(d, c, choice.id), !d.available || !c.writable, c.value === choice.id);
         b.style.setProperty('--mode-color', ({heat: '#f3a14c', cool: '#83baff', dry: '#70d4cb', fan: '#aab6c6', fan_only: '#aab6c6'})[choice.id] || '#a5bfe5');
         modes.append(b);
       }
@@ -455,7 +469,17 @@ function control(d, compact = false) {
       );
     }
   }
-  if (ctr.children.length) wrap.append(ctr);
+  if (ctr.children.length) {
+    const details = el('details', 'overview-modes');
+    details.append(el('summary', 'sub', tr('mode')), ctr);
+    details.open = expandedModes.has(d.id);
+    details.addEventListener('toggle', () => {
+      if (!details.isConnected) return;
+      if (details.open) expandedModes.add(d.id); else expandedModes.delete(d.id);
+      updateHeight();
+    });
+    wrap.append(details);
+  }
   if (!compact) {
     const extras = tiles(d, [
       'measure_temperature.outside',
@@ -672,6 +696,16 @@ function render() {
     );
     updateHeight();
     return;
+  }
+  if (KIND === 'overview') {
+    const online = data.devices.filter(d => d.available);
+    const active = online.filter(d => cap(d, 'onoff')?.value === true).length;
+    const reporting = online.filter(d => Number.isFinite(cap(d, 'measure_power')?.value));
+    const total = reporting.length ? reporting.reduce((sum, d) => sum + cap(d, 'measure_power').value, 0) : null;
+    root.append(append(el('div', 'overview-summary'),
+      append(el('div', 'stack'), el('small', '', tr('on') + ' / ' + tr('online')), el('span', 'value', active + ' / ' + online.length)),
+      append(el('div', 'stack'), el('small', '', tr('total')), el('span', 'value', number(total, 'W', 0)), el('small', '', reporting.length + '/' + data.devices.length))
+    ));
   }
   if (KIND === 'energy') root.append(energy());
   else
