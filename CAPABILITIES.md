@@ -105,4 +105,4 @@ Existing devices may report a capability as present before its options can be ac
 
 ## Capability icons
 
-All 55 app-defined capabilities have a dedicated, original monochrome SVG pictogram in `assets/capabilities`. The icons share a 24×24 viewBox, transparent background and consistent stroke styling. The Homey system capabilities retain their built-in icons. IDs, existing flows and capability semantics are unchanged. Manifest/Compose icon references are checked by a regression test. The actual appearance on physical Homey dashboards remains to be verified.
+All 57 app-defined capabilities have a dedicated, original monochrome SVG pictogram in `assets/capabilities`. The icons share a 24×24 viewBox, transparent background and consistent stroke styling. The Homey system capabilities retain their built-in icons. IDs, existing flows and capability semantics are unchanged. Manifest/Compose icon references are checked by a regression test. The actual appearance on physical Homey dashboards remains to be verified.
