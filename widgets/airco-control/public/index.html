@@ -931,7 +931,7 @@
         const airflow = el('div','controls');
         for (const id of compact
           ? ['thermostat_mode']
-          : ['thermostat_mode', ...(cap(d,'thermostat_fan_speed_percentage')?.writable ? [] : ['thermostat_fan_speed']), 'thermostat_swing_mode']) {
+          : ['thermostat_mode', 'thermostat_swing_mode']) {
           const c = cap(d, id);
           if (c && id === 'thermostat_mode' && c.choices?.length && d.available) {
             const modes = el('div', 'mode-buttons');
@@ -947,15 +947,47 @@
           } else if (c) (id==='thermostat_mode'?ctr:airflow).append(selector(d, c));
         }
         if (!compact) {
+          const preset = cap(d, 'thermostat_fan_speed');
           const percentage = cap(d, 'thermostat_fan_speed_percentage');
-          if (percentage?.writable) {
-            airflow.append(
-              append(
-                el('label'),
-                el('span', 'sub', percentage.label),
-                adjustment(d, percentage),
-              ),
-            );
+          // Use model-specific presets when advertised; custom-only devices retain
+          // the same six choices via their validated numeric write path.
+          if (preset?.writable && preset.choices?.length) {
+            airflow.prepend(selector(d, preset));
+          } else if (percentage?.writable) {
+            const nl = data.language === 'nl';
+            const choices = [
+              [0, nl?'Automatisch':'Auto'],
+              [20, nl?'Stil (20%)':'Silent (20%)'],
+              [40, nl?'Laag (40%)':'Low (40%)'],
+              [60, nl?'Gemiddeld (60%)':'Medium (60%)'],
+              [80, nl?'Hoog (80%)':'High (80%)'],
+              [100, nl?'Turbo (100%)':'Turbo (100%)'],
+            ].filter(([value]) => value >= percentage.min && value <= percentage.max);
+            const select = el('select');
+            const label = nl?'Ventilatorsnelheid':'Fan speed';
+            select.setAttribute('aria-label', label);
+            const current = percentage.value;
+            const exact = choices.some(([value])=>value===current);
+            if (!exact) {
+              const option = el('option','',Number.isFinite(current)?String(current)+'%':tr('unknown'));
+              option.value = '';
+              option.disabled = true;
+              select.append(option);
+            }
+            for (const [value,name] of choices) {
+              const option=el('option','',name);
+              option.value=String(value);
+              select.append(option);
+            }
+            select.value=exact?String(current):'';
+            select.disabled=busy||!d.available||!choices.length;
+            select.addEventListener('change',()=>{
+              if (select.value !== '' && choices.some(([value])=>String(value)===select.value))
+                command(d,percentage,Number(select.value));
+            });
+            airflow.prepend(append(el('label'),el('span','sub',label),select));
+          } else if (preset) {
+            airflow.prepend(selector(d,preset));
           }
         }
         if(ctr.children.length || airflow.children.length){

@@ -56,6 +56,7 @@ const state = {
   measure_power: 400,
   measure_fan_speed_indoor: 1136,
   thermostat_eco: false,
+  thermostat_fan_speed_percentage: 0.6,
 };
 function createFixture(kind, fail = false) {
   const root = new Element('main');
@@ -134,6 +135,13 @@ for (const kind of [
     assert.equal(notice.textContent, '');
     const closed = node => (node.tagName !== 'DETAILS' || !node.open) && node.children.every(closed);
     assert(closed(root), 'all widget sections should start collapsed');
+    if (kind === 'airco-control') {
+      const find = node => [node,...node.children.flatMap(find)];
+      const fan = find(root).find(node => node.tagName === 'SELECT' && node['aria-label'] === 'Ventilatorsnelheid');
+      assert(fan, 'fan speed must use a dropdown');
+      assert.deepEqual(fan.children.map(option=>option.value),['0','20','40','60','80','100']);
+      assert.equal(fan.value,'60');
+    }
     assert(calls.some(call => call[0] === 'height' && call[1] >= 120));
   });
 }
