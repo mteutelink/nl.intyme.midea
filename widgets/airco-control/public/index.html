@@ -908,8 +908,8 @@
           const [tx,ty]=point(target.value);
           if(Number.isFinite(inside?.value)){const [ix,iy]=point(inside.value);draw(gauge,'circle',{cx:ix,cy:iy,r:5,fill:ink});}
           draw(gauge,'circle',{cx:tx,cy:ty,r:7,fill:'none',stroke:color,'stroke-width':3});
-          instrumentText(gauge,170,106,fmt(inside),39,ink);
-          instrumentText(gauge,170,137,fmt(target),24,color);
+          instrumentText(gauge,170,106,fmt(inside),35,ink);
+          instrumentText(gauge,170,137,fmt(target),22,color);
           instrumentText(gauge,170,151,data.language==='nl'?'Gewenst':'Target',10,weatherActive?'#e1e6eb':'var(--muted)');
           if(known(outside))draw(gauge,'text',{x:326,y:33,fill:ink,'font-size':21,'font-weight':600,'text-anchor':'end'},fmt(outside));
           const step=Number.isFinite(target.step)&&target.step>0?target.step:1;
