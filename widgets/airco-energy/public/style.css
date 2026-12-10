@@ -391,3 +391,6 @@ summary { min-height: 25px; }
 .energy-compact > .instrument { min-width:90px; }
 .refresh button { min-height:32px; padding:3px 8px; }
 .refresh small { font-size:11px; }
+
+.chart { height:32px; }
+.energy-history > summary { line-height:24px; }
