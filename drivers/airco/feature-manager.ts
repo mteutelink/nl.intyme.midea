@@ -7,6 +7,9 @@ export type DiscoveryResult = {
   nextAt: number;
   capabilities: string[];
 };
+// Dynamic confirmed groups get priority, but unknown probes retain a bounded
+// round-robin budget. All requests remain serialized by the device.
+const FAST_KEYS = new Set(['telemetry.1', 'telemetry.2', 'telemetry.3', 'telemetry.7', 'sensors', 'energy']);
 export class FeatureManager {
   private cursor = 0;
   private results: Record<string, DiscoveryResult> = {};
@@ -72,13 +75,42 @@ export class FeatureManager {
     }
     return undefined;
   }
+  public nextBatch(
+    device: Device,
+    caps: DeviceCapabilities | null,
+    settings: Record<string, unknown>,
+    now = Date.now(),
+  ): Task[] {
+    const tasks = extendedTasks(device, caps, {
+      ...settings,
+      midea_auto_telemetry: settings.midea_auto_telemetry !== false,
+      midea_confirmed_readings: Object.values(this.results).flatMap(result => result.capabilities),
+    });
+    const fast = tasks.filter(task =>
+      FAST_KEYS.has(task.key) && this.results[task.key]?.status === 'confirmed');
+    const due = fast.filter(task => (this.results[task.key]?.nextAt ?? 0) <= now);
+    const background = tasks.filter(task => !fast.includes(task));
+    // At most one background probe every 30 seconds; prioritize ongoing
+    // measurements without starving unknown or infrequently changing features.
+    if (now >= this.nextPollAt) {
+      for (let i = 0; i < background.length; i++) {
+        const task = background[this.cursor++ % background.length];
+        if ((this.results[task.key]?.nextAt ?? 0) > now) continue;
+        due.push(task);
+        this.nextPollAt = now + 30000;
+        break;
+      }
+    }
+    return due;
+  }
+
   public record(key: string, readings: Reading[] | null, now = Date.now()) {
     const previous = this.results[key];
     if (readings && readings.length) {
       this.results[key] = {
         status: 'confirmed',
         failures: 0,
-        nextAt: now + 30000,
+        nextAt: now + (FAST_KEYS.has(key) ? 14000 : key === 'telemetry.0' ? 300000 : 60000),
         capabilities: [
           ...new Set([
             ...(previous?.capabilities ?? []),

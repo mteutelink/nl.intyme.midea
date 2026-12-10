@@ -365,3 +365,23 @@ test('status text preserves reported numeric codes and never guesses faults', ()
     ),
   );
 });
+
+
+test('confirmed dynamic telemetry has priority while background probes are throttled', () => {
+  const {FeatureManager} = require('../.homeybuild/drivers/airco/feature-manager');
+  const manager = new FeatureManager();
+  for (const group of [1,2,3,7])
+    manager.record('telemetry.' + group, [['measure_compressor_frequency', 0]], 1000);
+  const keys = batch => batch.map(task => task.key);
+  const first = keys(manager.nextBatch({}, caps({}), {}, 16000));
+  for (const group of [1,2,3,7]) assert(first.includes('telemetry.' + group));
+  assert(first.length <= 5);
+  for (const key of first) manager.record(key, [['measure_compressor_frequency',0]], 16000);
+  assert.equal(manager.nextBatch({},caps({}),{},17000).length,0);
+  manager.record('telemetry.1',null,18000);
+  const next = keys(manager.nextBatch({},caps({}),{},32000));
+  assert(!next.includes('telemetry.1'));
+  assert(next.includes('telemetry.7'));
+  assert(next.includes('telemetry.2'));
+  assert.equal(manager.nextBatch({},caps({}),{midea_auto_telemetry:false},32000).length,0);
+});

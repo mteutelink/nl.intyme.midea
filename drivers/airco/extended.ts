@@ -490,6 +490,10 @@ export function extendedTasks(
           const values: Reading[] = [];
           for (const [field, id] of Object.entries(mapping)) {
             const value = result.values[field];
+            // AA70 reports zero voltage and discharge temperature after the outdoor unit sleeps.
+            // Keep genuine zero frequency, fan speed and temperature readings otherwise.
+            if (group === 1 && ((field === 'compressorVoltage' && value === 0) ||
+              (field === 'dischargePipeTemperature' && value === 0 && result.values.compressorVoltage === 0))) continue;
             if (
               typeof value === 'boolean' &&
               field === 'waterPumpRunning' &&

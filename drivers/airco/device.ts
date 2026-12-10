@@ -65,6 +65,24 @@ export class MideaDevice extends Homey.Device {
   private _operationTail: Promise<void> = Promise.resolve();
   private _extendedListeners = new Set<string>();
   private _featureManager = new FeatureManager();
+  private _telemetryReadAt = new Map<string, number>();
+  private static readonly DYNAMIC_TELEMETRY = new Set([
+    'measure_compressor_frequency', 'measure_compressor_target_frequency',
+    'measure_voltage', 'measure_current', 'measure_outdoor_unit_power',
+    'measure_fan_speed_indoor', 'measure_fan_speed_outdoor', 'measure_fan_target_speed',
+    'measure_coil_temperature_indoor', 'measure_coil_temperature_outdoor',
+    'measure_discharge_temperature', 'measure_power', 'alarm_defrost',
+  ]);
+
+  /** Widget freshness is based on successful samples, including unchanged values.
+   * Keep native capabilities and existing Flows intact. */
+  public isMideaTelemetryFresh(id: string, now = Date.now()): boolean {
+    if (!MideaDevice.DYNAMIC_TELEMETRY.has(id)) return true;
+    const sampled = this._telemetryReadAt.get(id);
+    const interval = Number(this.getSettings().polling_interval);
+    const ttl = Math.max(45000, Number.isFinite(interval) ? interval * 3000 : 45000);
+    return sampled !== undefined && now - sampled <= ttl;
+  }
   private _coreListeners = new Set<string>();
   private _comparisonTracker = new ComparisonTracker();
   private _capabilityWarnings = new Set<string>();
@@ -337,23 +355,30 @@ export class MideaDevice extends Homey.Device {
         this.log('Feature refresh failed', String(error));
       }
     }
-    const task = this._featureManager.next(
+    const tasks = this._featureManager.nextBatch(
       this._device,
       this._capabilities,
       settings,
     );
-    if (!task) return;
-    try {
-      const readings = await task.read();
-      this._featureManager.record(task.key, readings);
-      for (const [id, value] of readings)
-        await this._publishExtended(id, value);
-    } catch (error) {
-      this._featureManager.record(task.key, null);
-      this.log(
-        'Optional query failed: ' + task.key,
-        error instanceof Error ? error.message : String(error),
-      );
+    if (!tasks.length) return;
+    for (const task of tasks) {
+      try {
+        const readings = await task.read();
+        this._featureManager.record(task.key, readings);
+        for (const [id, value] of readings) {
+          await this._publishExtended(id, value);
+          this._telemetryReadAt.set(id, Date.now());
+        }
+      } catch (error) {
+        this._featureManager.record(task.key, null);
+        this.log(
+          'Optional query failed: ' + task.key,
+          error instanceof Error ? error.message : String(error),
+        );
+        // A transport failure can affect later groups, too. Do not send a
+        // burst of additional queries after a failed optional request.
+        break;
+      }
     }
     // Diagnostic evidence contains feature identifiers and probe outcomes only.
     try {
@@ -555,6 +580,7 @@ export class MideaDevice extends Homey.Device {
     this._stopTelemetryValidation('device-reinitializing');
     this._discoveryReady = false;
     this._failureCount = 0;
+    this._telemetryReadAt.clear();
     this._comparisonTracker.reset();
     this._filterTracker.breakContinuity();
     this._reportedSwingMode = undefined;
