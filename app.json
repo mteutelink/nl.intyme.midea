@@ -9744,6 +9744,147 @@
             "en": "hours",
             "nl": "uur"
           }
+        },
+        {
+          "id": "midea_discovery_enabled",
+          "type": "checkbox",
+          "label": {
+            "en": "Experimental telemetry discovery (one shot on save)",
+            "nl": "Experimenteel telemetrieonderzoek (eenmalig bij opslaan)"
+          },
+          "value": false
+        },
+        {
+          "id": "midea_discovery_group",
+          "type": "dropdown",
+          "label": {
+            "en": "Discovery protocol group",
+            "nl": "Protocolgroep voor onderzoek"
+          },
+          "value": "6",
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "00 – Known",
+                "nl": "00 – Bekend"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "01 – Known",
+                "nl": "01 – Bekend"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "02 – Known",
+                "nl": "02 – Bekend"
+              }
+            },
+            {
+              "id": "3",
+              "label": {
+                "en": "03 – Known",
+                "nl": "03 – Bekend"
+              }
+            },
+            {
+              "id": "4",
+              "label": {
+                "en": "04 – Known",
+                "nl": "04 – Bekend"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "05 – Known",
+                "nl": "05 – Bekend"
+              }
+            },
+            {
+              "id": "6",
+              "label": {
+                "en": "06 – Unknown",
+                "nl": "06 – Onbekend"
+              }
+            },
+            {
+              "id": "7",
+              "label": {
+                "en": "07 – Known",
+                "nl": "07 – Bekend"
+              }
+            },
+            {
+              "id": "8",
+              "label": {
+                "en": "08 – Unknown",
+                "nl": "08 – Onbekend"
+              }
+            },
+            {
+              "id": "9",
+              "label": {
+                "en": "09 – Unknown",
+                "nl": "09 – Onbekend"
+              }
+            },
+            {
+              "id": "10",
+              "label": {
+                "en": "10 – Unknown",
+                "nl": "10 – Onbekend"
+              }
+            },
+            {
+              "id": "11",
+              "label": {
+                "en": "11 – Known",
+                "nl": "11 – Bekend"
+              }
+            },
+            {
+              "id": "12",
+              "label": {
+                "en": "12 – Unknown",
+                "nl": "12 – Onbekend"
+              }
+            },
+            {
+              "id": "13",
+              "label": {
+                "en": "13 – Unknown",
+                "nl": "13 – Onbekend"
+              }
+            },
+            {
+              "id": "14",
+              "label": {
+                "en": "14 – Unknown",
+                "nl": "14 – Onbekend"
+              }
+            },
+            {
+              "id": "15",
+              "label": {
+                "en": "15 – Unknown",
+                "nl": "15 – Onbekend"
+              }
+            }
+          ]
+        },
+        {
+          "id": "midea_discovery_raw",
+          "type": "checkbox",
+          "label": {
+            "en": "Capture raw telemetry in console",
+            "nl": "Ruwe telemetrie in console loggen"
+          },
+          "value": false
         }
       ]
     }

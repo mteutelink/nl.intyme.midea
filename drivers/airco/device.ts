@@ -36,6 +36,7 @@ import {
   Device as MDevice,
   DeviceContext as MDeviceContext,
   GetStateCommand,
+  discoverTelemetry,
   GetCapabilitiesCommand,
   DeviceCapabilities,
   CapabilitySnapshot,
@@ -153,6 +154,39 @@ export class MideaDevice extends Homey.Device {
       (): undefined => undefined,
     );
     return run;
+  }
+
+  private _discoveryReady = false;
+  private _discoveryPending = false;
+
+  private async _runTelemetryDiscovery(group: number, raw: boolean): Promise<void> {
+    if (!this._discoveryReady || this._discoveryPending) {
+      this.log('[Telemetry Discovery] Device not ready or discovery already running');
+      return;
+    }
+    this._discoveryPending = true;
+    try {
+      await this._serial(async () => {
+        if (!this._discoveryReady) return;
+        this.log('[Telemetry Discovery] ' + this.getName() + ' group ' + group);
+        const results = await discoverTelemetry(this._device, [group]);
+        for (const result of results) {
+          this.log('[Telemetry Discovery] ' + this.getName() + ' ' + JSON.stringify({
+            at: result.at,
+            group: result.group,
+            status: result.status,
+            mode: this.getCapabilityValue('thermostat_mode'),
+            powerOn: this.getCapabilityValue('onoff'),
+            frames: result.frames.map(({payloadHex, ...frame}) =>
+              raw ? {...frame, payloadHex} : frame),
+          }));
+        }
+      });
+    } catch {
+      this.log('[Telemetry Discovery] Request failed');
+    } finally {
+      this._discoveryPending = false;
+    }
   }
 
   private _registerExtended(id: string) {
@@ -435,6 +469,7 @@ export class MideaDevice extends Homey.Device {
    */
   async onInit(connectedDevice?: MDevice) {
     this.log('Midea AC [' + this.getName() + '] initializing ...');
+    this._discoveryReady = false;
     this._failureCount = 0;
     this._comparisonTracker.reset();
     this._filterTracker.breakContinuity();
@@ -499,6 +534,7 @@ export class MideaDevice extends Homey.Device {
         +settings.max_number_of_errors_before_device_unavailable;
       this._initializePolling(settings.polling_interval);
 
+      this._discoveryReady = true;
       this.log('Midea AC [' + this.getName() + '] initialized successfully');
     } catch (err) {
       this.error(
@@ -805,6 +841,18 @@ export class MideaDevice extends Homey.Device {
     newSettings: {[key: string]: boolean | string | number | undefined | null};
     changedKeys: string[];
   }): Promise<string | void> {
+    if (
+      newSettings.midea_discovery_enabled === true &&
+      changedKeys.some(key => ['midea_discovery_enabled', 'midea_discovery_group', 'midea_discovery_raw'].includes(key))
+    ) {
+      const group = Number(newSettings.midea_discovery_group ?? '6');
+      if (!Number.isInteger(group) || group < 0 || group > 15)
+        throw new Error('Invalid telemetry discovery group');
+      if (!this._discoveryReady || this._discoveryPending)
+        throw new Error('Device not ready or telemetry discovery already running');
+      // Do not block the settings dialog on an experimental LAN timeout.
+      void this._runTelemetryDiscovery(group, newSettings.midea_discovery_raw === true);
+    }
     if (changedKeys.includes('midea_filter_interval'))
       assertFilterInterval(newSettings.midea_filter_interval);
     if (changedKeys.includes('polling_interval')) {
@@ -836,6 +884,7 @@ export class MideaDevice extends Homey.Device {
    * onDeleted is called when the user deleted the device.
    */
   async onDeleted() {
+    this._discoveryReady = false;
     this.homey.clearInterval(this._intervalId);
     this._device?.close();
     this.log('Midea AC [' + this.getName() + '] has been deleted');
