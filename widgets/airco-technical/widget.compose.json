@@ -3,19 +3,7 @@
     "en": "Technical monitoring",
     "nl": "Technische monitoring"
   },
-  "settings": [
-    {
-      "id": "refresh_seconds",
-      "type": "number",
-      "title": {
-        "en": "Refresh interval (seconds)",
-        "nl": "Verversinterval (seconden)"
-      },
-      "value": 15,
-      "min": 5,
-      "max": 60
-    }
-  ],
+  "settings": [],
   "api": {
     "snapshot": {
       "method": "POST",

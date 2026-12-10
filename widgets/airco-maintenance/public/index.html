@@ -479,7 +479,6 @@
         features: ['Detected features', 'Gedetecteerde functies'],
         probes: ['Read-only probes', 'Alleen-lezen detectie'],
         rescan: ['Detect features again', 'Functies opnieuw detecteren'],
-        last: ['Dashboard refreshed', 'Dashboard bijgewerkt'],
         filter: ['Filter maintenance needed', 'Filteronderhoud nodig'],
         filterOK: ['No filter alert reported', 'Geen filtermelding gerapporteerd'],
         localFilter: ['Local filter maintenance', 'Lokaal filteronderhoud'],
@@ -1230,22 +1229,6 @@
             else if (KIND === 'technical') root.append(technical(d));
             else if (KIND === 'maintenance') root.append(maintenance(d));
           }
-        root.append(
-          append(
-            el('div', 'refresh'),
-            el(
-              'small',
-              '',
-              tr('last') +
-                ' ' +
-                new Date().toLocaleTimeString(data.language, {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                }),
-            ),
-            btn('↻', () => refresh(true), busy),
-          ),
-        );
         updateHeight();
       }
       let refreshing = false,
@@ -1333,13 +1316,9 @@
         } catch (error) {
           snapshotError(error);
         }
-        const seconds = Math.max(
-          5,
-          Math.min(60, Number(settings.refresh_seconds) || 15),
-        );
         timer = setInterval(() => {
           if (!document.hidden) refresh();
-        }, seconds * 1000);
+        }, 5000);
         window.addEventListener('pagehide', () => {
           stopped = true;
           clearInterval(timer);
