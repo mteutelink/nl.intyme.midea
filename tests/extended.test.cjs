@@ -16,7 +16,9 @@ function mocked(overrides) {
     {
       module: mod,
       exports: mod.exports,
-      require: () => ({...lib, ...overrides}),
+      require: name => name === './energy-estimate'
+        ? require('../.homeybuild/drivers/airco/energy-estimate')
+        : ({...lib, ...overrides}),
       Error,
     },
   );

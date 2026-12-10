@@ -190,8 +190,8 @@ test('failed capability refresh keeps cached support and does not remove control
       require: name =>
         name === 'homey'
           ? {Device: HomeyDevice}
-          : name === '../../lib/widget-energy'
-            ? require('../.homeybuild/lib/widget-energy')
+          : name === './energy-estimate'
+          ? require('../.homeybuild/drivers/airco/energy-estimate')
             : name === './filter-maintenance'
               ? require('../.homeybuild/drivers/airco/filter-maintenance')
               : name === './flow-comparisons'
@@ -265,8 +265,8 @@ test('unreported temperature and frost fields never reset Homey readings to zero
       require: name =>
         name === 'homey'
           ? {Device: HomeyDevice}
-          : name === '../../lib/widget-energy'
-            ? require('../.homeybuild/lib/widget-energy')
+          : name === './energy-estimate'
+          ? require('../.homeybuild/drivers/airco/energy-estimate')
             : name === './filter-maintenance'
               ? require('../.homeybuild/drivers/airco/filter-maintenance')
               : name === './flow-comparisons'
@@ -411,8 +411,8 @@ test('optional controls never optimistically write missing Homey capabilities', 
         require: name =>
           name === 'homey'
             ? {Device: HomeyDevice}
-            : name === '../../lib/widget-energy'
-              ? require('../.homeybuild/lib/widget-energy')
+            : name === './energy-estimate'
+          ? require('../.homeybuild/drivers/airco/energy-estimate')
               : name === './filter-maintenance'
                 ? require('../.homeybuild/drivers/airco/filter-maintenance')
                 : name === './flow-comparisons'

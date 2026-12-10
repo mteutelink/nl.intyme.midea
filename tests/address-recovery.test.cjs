@@ -59,8 +59,8 @@ function fixture(id = 42, failure) {
     require: name =>
       name === 'homey'
         ? {default: {Device: HomeyDevice}}
-        : name === '../../lib/widget-energy'
-          ? require('../.homeybuild/lib/widget-energy')
+        : name === './energy-estimate'
+          ? require('../.homeybuild/drivers/airco/energy-estimate')
           : name === './filter-maintenance'
             ? require('../.homeybuild/drivers/airco/filter-maintenance')
             : name === './flow-comparisons'
