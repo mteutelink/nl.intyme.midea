@@ -949,8 +949,6 @@
         const daily = measured.length ? measured.reduce((s,d) => s + d.today.kwh, 0) : null;
         const summary = el('div', 'summary-grid');
         summary.append(append(el('div', 'tile'), el('small', '', data.language==='nl'?'Vandaag':'Today'), el('span', 'value', number(daily, 'kWh')), el('small', '', measured.length + '/' + ds.length)));
-        if (settings.cost_enabled === true && Number.isFinite(settings.tariff) && settings.tariff >= 0)
-          summary.append(append(el('div', 'tile'), el('small', '', tr('cost')), el('span', 'value', number(daily===null?null:daily * settings.tariff, '€'))));
 
         {
           const distribution = el('div', 'row energy-compact');

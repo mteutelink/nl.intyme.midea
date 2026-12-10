@@ -14,26 +14,6 @@
       "value": 15,
       "min": 5,
       "max": 60
-    },
-    {
-      "id": "cost_enabled",
-      "type": "checkbox",
-      "title": {
-        "en": "Show estimated cost",
-        "nl": "Geschatte kosten tonen"
-      },
-      "value": false
-    },
-    {
-      "id": "tariff",
-      "type": "number",
-      "title": {
-        "en": "Price per kWh (€)",
-        "nl": "Prijs per kWh (€)"
-      },
-      "value": 0,
-      "min": 0,
-      "max": 10
     }
   ],
   "api": {
