@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {OutdoorEnergyTracker,energySource}=require('../drivers/airco/energy-estimate');
+const {OutdoorEnergyTracker,energySource}=require('../.homeybuild/drivers/airco/energy-estimate');
 test('outdoor energy integrates trapezoids in kWh and preserves baseline',()=>{
   const t=new OutdoorEnergyTracker();
   t.load(2,3);
