@@ -489,8 +489,6 @@ function control(d, compact = false) {
   }
   readings.append(middle);
   wrap.append(readings);
-  const watts=cap(d,'measure_power');
-  if(known(watts)&&d.available)wrap.append(append(el('div','row spread'),el('small','',watts.label),el('span','value',fmt(watts))));
   const ctr = el('div', 'controls');
   const airflow = el('div','controls');
   for (const id of compact
