@@ -9,7 +9,13 @@ class Element {
     this.tagName = tagName.toUpperCase();
     this.textContent = text;
     this.children = [];
-    this.style = {};
+    this.style = {setProperty(name, value) {this[name] = String(value);}};
+    this.className = '';
+    this.classList = {
+      add: (...names) => {this.className = [...new Set([...this.className.split(/\s+/).filter(Boolean), ...names])].join(' ');},
+      contains: name => this.className.split(/\s+/).includes(name),
+    };
+    this.open = false;
     this.isConnected = true;
   }
   append(...nodes) {
@@ -22,7 +28,18 @@ class Element {
     this.children = nodes;
     this.textContent = '';
   }
-  setAttribute() {}
+  setAttribute(name, value) {
+    if (name === 'class') this.className = String(value);
+    else this[name] = String(value);
+  }
+  querySelector(selector) {
+    for (const child of this.children) {
+      if (selector.startsWith('.') && child.classList.contains(selector.slice(1))) return child;
+      const found = child.querySelector(selector);
+      if (found) return found;
+    }
+    return null;
+  }
   addEventListener() {}
   getBoundingClientRect() {
     return {height: 80};
@@ -61,7 +78,7 @@ function createFixture(kind, fail = false) {
     getCapabilities: () => Object.keys(state),
     hasCapability: id => Object.hasOwn(state, id),
     getCapabilityValue: id => state[id],
-    getCapabilityOptions: () => ({}),
+    getCapabilityOptions: id => id === 'target_temperature' ? {min:16,max:30,step:1} : ({}),
     getStoreValue: () => undefined,
     getLocalFilterMaintenance: () => ({initialized: false, interval: 240}),
   };
@@ -115,6 +132,8 @@ for (const kind of [
     if (kind === 'airco-maintenance')
       assert.match(flatten(root), /Teller niet gestart/);
     assert.equal(notice.textContent, '');
+    const closed = node => (node.tagName !== 'DETAILS' || !node.open) && node.children.every(closed);
+    assert(closed(root), 'all widget sections should start collapsed');
     assert(calls.some(call => call[0] === 'height' && call[1] >= 120));
   });
 }
