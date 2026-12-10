@@ -634,6 +634,7 @@ function technical(d) {
     tiles(d, ids) || el('p', 'sub', tr('noFeature')),
   );
 }
+const filterSettingsExpanded=new Set();
 function localFilterPanel(d) {
   const view = d.localFilter;
   if (!view) return null;
@@ -652,54 +653,26 @@ function localFilterPanel(d) {
         tr(due ? 'filter' : soon ? 'filterSoon' : 'filterLocalOK'),
       ),
     );
+    const color=due?'#dc6262':soon?'#d97706':'var(--green)';
+    const stats=el('div','row filter-compact');
+    const readings=el('div','stack grow filter-readings');
     if(Number.isFinite(view.percent)){
-      const gauge=instrument(tr('filterRemaining')+' '+number(view.percent,'%',0),240,144);
-      ring(gauge,120,68,51,1,'var(--line)');
-      ring(gauge,120,68,51,view.percent/100,due||soon?'#d97706':'var(--green)');
-      instrumentText(gauge,120,65,number(view.percent,'%',0),27);
-      instrumentText(gauge,120,84,tr('filterRemaining'),11,'var(--muted)');
-      panel.append(gauge);
+      const gauge=instrument(tr('filterRemaining')+' '+number(view.percent,'%',0),150,150);
+      ring(gauge,75,75,61,1,'var(--line)');
+      if(view.percent>0)ring(gauge,75,75,61,view.percent/100,color);
+      draw(gauge,'rect',{x:58,y:34,width:34,height:21,rx:3,fill:'none',stroke:'var(--muted)','stroke-width':1.4});
+      for(let x=64;x<=86;x+=5.5)draw(gauge,'path',{d:'M'+x+' 37 V52',stroke:'var(--muted)','stroke-width':1});
+      draw(gauge,'path',{d:'M61 41 H89 M61 48 H89',stroke:'var(--muted)','stroke-width':1});
+      instrumentText(gauge,75,87,number(view.percent,'%',0),32,color);
+      instrumentText(gauge,75,105,data.language==='nl'?'Filter':'Filter',11,'var(--muted)');
+      stats.append(gauge);
     }
-    const track = el('div', 'progress');
-    const fill = el('div');
-    track.style.height = '8px';
-    track.style.borderRadius = '6px';
-    track.style.background = 'rgba(128,128,128,.25)';
-    track.style.overflow = 'hidden';
-    fill.style.height = '100%';
-    fill.style.width = Math.max(0, Math.min(100, view.percent)) + '%';
-    fill.style.background = due || soon ? '#d97706' : 'var(--green)';
-    track.setAttribute('role', 'progressbar');
-    track.setAttribute('aria-label', tr('filterRemaining'));
-    if (Number.isFinite(view.percent)) track.setAttribute('aria-valuenow', String(Math.max(0, Math.min(100, view.percent))));
-    track.append(fill);
-    panel.append(
-      append(
-        el('div', 'row spread'),
-        el('small', '', tr('filterRemaining')),
-        el('strong', '', number(view.percent, '%', 0)),
-      ),
-      track,
-      append(
-        el('div', 'row spread'),
-        el('small', '', tr('filterUsed')),
-        el('span', '', number(view.usedHours, 'h', 1)),
-      ),
-      append(
-        el('div', 'row spread'),
-        el('small', '', tr('filterRemaining')),
-        el('span', '', number(view.remainingHours, 'h', 1)),
-      ),
-      append(
-        el('div', 'row spread'),
-        el('small', '', tr('filterLastCleaned')),
-        el(
-          'span',
-          '',
-          new Date(view.cleanedAt).toLocaleDateString(data.language),
-        ),
-      ),
-    );
+    const remaining=el('strong','filter-hours',number(view.remainingHours,'h',1));remaining.style.color=color;
+    readings.append(el('small','',tr('filterRemaining')),remaining,
+      append(el('div','row spread'),el('small','',tr('filterUsed')),el('span','value',number(view.usedHours,'h',1))),
+      append(el('div','row spread'),el('small','',tr('filterInterval')),el('span','value',number(view.interval,'h',0))));
+    if(view.cleanedAt && Number.isFinite(new Date(view.cleanedAt).getTime()))readings.append(append(el('div','row spread'),el('small','',tr('filterLastCleaned')),el('span','value',new Date(view.cleanedAt).toLocaleDateString(data.language))));
+    stats.append(readings);panel.append(stats);
   } else {
     panel.append(el('div', 'status', tr('filterStart')));
   }
@@ -711,7 +684,8 @@ function localFilterPanel(d) {
   interval.value = String(view.interval);
   interval.setAttribute('aria-label', tr('filterInterval'));
   interval.disabled = busy;
-  panel.append(
+  const settingsDetails=el('details','filter-settings');settingsDetails.open=filterSettingsExpanded.has(d.id);
+  settingsDetails.append(el('summary','sub',data.language==='nl'?'Filterinstellingen':'Filter settings'),
     el('small', '', tr('filterInterval')),
     append(
       el('div', 'row spread'),
@@ -724,6 +698,7 @@ function localFilterPanel(d) {
       ),
     ),
   );
+  settingsDetails.addEventListener('toggle',()=>{if(!settingsDetails.isConnected)return;if(settingsDetails.open)filterSettingsExpanded.add(d.id);else filterSettingsExpanded.delete(d.id);updateHeight();});
   if (confirmCleaning.has(d.id)) {
     panel.append(
       el('div', 'status warn', tr('filterConfirm')),
@@ -747,8 +722,10 @@ function localFilterPanel(d) {
       }),
     );
   }
+  panel.append(settingsDetails);
   return panel;
 }
+const maintenanceExpanded=new Set();
 function maintenance(d) {
   const box = append(el('div', 'stack'), heading(d));
   const local = localFilterPanel(d);
@@ -766,6 +743,8 @@ function maintenance(d) {
     box.append(el('div', 'status warn', tr('defrost')));
   const message = cap(d, 'midea_error_description');
   if (known(message)) box.append(el('div', 'status', fmt(message)));
+  const details=el('details','maintenance-details');details.open=maintenanceExpanded.has(d.id);
+  details.append(el('summary','sub',data.language==='nl'?'Diagnose & details':'Diagnostics & details'));
   const g = tiles(d, [
     'midea_error_code',
     'measure_operating_hours',
@@ -773,7 +752,7 @@ function maintenance(d) {
     'measure_cycle_hours',
     'midea_bb_detected',
   ]);
-  if (g) box.append(g);
+  if (g) details.append(g);
   if (d.features?.length) {
     const list = el('details');
     list.append(
@@ -800,7 +779,7 @@ function maintenance(d) {
         ),
       );
     }
-    box.append(list);
+    details.append(list);
   }
   if (d.probes?.length) {
     const list = el('details');
@@ -813,11 +792,12 @@ function maintenance(d) {
           el('small', '', tr(p.status)),
         ),
       );
-    box.append(list);
+    details.append(list);
   }
-  box.append(
+  details.append(
     btn(tr('rescan'), () => runAction('/rescan', {id: d.id}), !d.available),
   );
+  details.addEventListener('toggle',()=>{if(!details.isConnected)return;if(details.open)maintenanceExpanded.add(d.id);else maintenanceExpanded.delete(d.id);updateHeight();});box.append(details);
   return box;
 }
 function render() {

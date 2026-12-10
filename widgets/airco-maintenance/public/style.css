@@ -378,3 +378,13 @@ summary { min-height: 25px; }
   .hero { grid-template-columns: 1fr; }
   .hero .unit { max-width: 130px; }
 }
+
+.filter-compact { align-items:center; gap:6px; }
+.filter-compact > .instrument { width:46%; max-width:150px; flex-shrink:0; }
+.filter-readings .row { flex-wrap:wrap; gap:2px; }
+.filter-readings .value { font-size:12px; }
+.filter-hours { font-size:22px; font-variant-numeric:tabular-nums; }
+.filter-settings > summary,.maintenance-details > summary { line-height:24px; }
+.filter-settings > .row { margin-top:5px; }
+.maintenance-details > .tiles,.maintenance-details > details,.maintenance-details > button { margin-top:5px; }
+@media(max-width:250px){.filter-compact{flex-wrap:wrap;}.filter-compact > .instrument{width:100%;margin:auto;}.filter-compact > .grow{flex-basis:100%;}}
