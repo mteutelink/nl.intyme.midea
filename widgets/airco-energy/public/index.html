@@ -983,11 +983,6 @@
         if(!reporting.length)box.append(el('small','sub',data.language==='nl'?'Geen actuele vermogensmetingen beschikbaar':'No live power readings available'));
         const chart = trend('combined:' + ds.map(d => d.id).join(','), sum);
         if (chart) box.append(chart, el('small', '', tr('live')));
-        const history=el('div','stack energy-history');
-        history.append(el('div','section',data.language==='nl'?'Energiehistorie':'Energy history'));
-        const dates=new Map();for(const d of ds)for(const e of d.energyHistory||[]){if(!Number.isFinite(e.kwh))continue;dates.set(e.day,(dates.get(e.day)||0)+e.kwh);}
-        if(dates.size){const rows=Array.from(dates).sort(([a],[b])=>a.localeCompare(b));const latest=rows[rows.length-1][0];const day=new Date(latest+'T12:00:00Z');const monday=new Date(day);monday.setUTCDate(day.getUTCDate()-((day.getUTCDay()+6)%7));const week=monday.toISOString().slice(0,10);for(const [label,filter] of [[data.language==='nl'?'Week':'Week',k=>k>=week],[data.language==='nl'?'Maand':'Month',k=>k.slice(0,7)===latest.slice(0,7)],[data.language==='nl'?'Jaar':'Year',k=>k.slice(0,4)===latest.slice(0,4)]]){const matches=rows.filter(([k])=>filter(k));history.append(append(el('div','row spread'),el('small','',label),el('span','value',number(matches.length?matches.reduce((n,[,v])=>n+v,0):null,'kWh'))));}history.append(el('small','sub',data.language==='nl'?'Gedeeltelijke historie; alleen geregistreerde metingen.':'Partial history; recorded readings only.'));}else history.append(el('small','sub',data.language==='nl'?'Nog geen historie beschikbaar.':'No history available yet.'));
-        box.append(history);
         return box;
       }
       function technical(d) {
