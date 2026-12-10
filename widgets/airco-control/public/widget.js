@@ -803,6 +803,7 @@ function render() {
     }
   updateHeight();
 }
+let pointerActive = false;
 let refreshing = false,
   refreshAgain = false,
   snapshotFailed = false;
@@ -840,7 +841,7 @@ async function refresh(force = false) {
     return;
   }
   // Do not discard an open picker or a native dropdown interaction.
-  if (!force && (pickerOpen || document.activeElement?.tagName === 'SELECT'))
+  if (!force && (pointerActive || pickerOpen || document.activeElement?.tagName === 'SELECT'))
     return;
   refreshing = true;
   try {
@@ -852,7 +853,7 @@ async function refresh(force = false) {
       !Array.isArray(result.choices)
     )
       throw Error('Invalid snapshot response');
-    if (!busy) {
+    if (!busy && !pointerActive) {
       data = result;
       if (snapshotFailed) notice.textContent = '';
       snapshotFailed = false;
@@ -883,6 +884,11 @@ async function onHomeyReady(Homey) {
   } catch (error) {
     snapshotError(error);
   }
+  // Never replace a pressed button between pointerdown and its click.
+  document.addEventListener('pointerdown', () => { pointerActive = true; }, true);
+  for (const event of ['pointerup','pointercancel'])
+    document.addEventListener(event, () => { pointerActive = false; }, true);
+  window.addEventListener('blur', () => { pointerActive = false; });
   timer = setInterval(() => {
     if (!document.hidden) refresh();
   }, 5000);

@@ -425,3 +425,11 @@ summary { min-height: 25px; }
 
 .control-state { margin:0 2px; }
 .weather-scene > button:disabled { opacity:.35; }
+
+/* Keep the shortcut above decorative SVG/weather layers; its entire circle is a hit target. */
+.device { isolation: isolate; }
+.device-heading { position: relative; z-index: 3; }
+button.power-shortcut { position: relative; z-index: 4; pointer-events: auto; }
+.power-shortcut-icon, .power-shortcut-icon * { pointer-events: none; }
+.weather-scene { z-index: 0; isolation: isolate; }
+.weather-dial, .weather-dial * { pointer-events: none; }

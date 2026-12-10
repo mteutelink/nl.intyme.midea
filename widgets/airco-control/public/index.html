@@ -432,6 +432,14 @@
 
       .control-state { margin:0 2px; }
       .weather-scene > button:disabled { opacity:.35; }
+
+      /* Keep the shortcut above decorative SVG/weather layers; its entire circle is a hit target. */
+      .device { isolation: isolate; }
+      .device-heading { position: relative; z-index: 3; }
+      button.power-shortcut { position: relative; z-index: 4; pointer-events: auto; }
+      .power-shortcut-icon, .power-shortcut-icon * { pointer-events: none; }
+      .weather-scene { z-index: 0; isolation: isolate; }
+      .weather-dial, .weather-dial * { pointer-events: none; }
     </style>
   </head>
   <body class="homey-widget">
@@ -1246,6 +1254,7 @@
           }
         updateHeight();
       }
+      let pointerActive = false;
       let refreshing = false,
         refreshAgain = false,
         snapshotFailed = false;
@@ -1283,7 +1292,7 @@
           return;
         }
         // Do not discard an open picker or a native dropdown interaction.
-        if (!force && (pickerOpen || document.activeElement?.tagName === 'SELECT'))
+        if (!force && (pointerActive || pickerOpen || document.activeElement?.tagName === 'SELECT'))
           return;
         refreshing = true;
         try {
@@ -1295,7 +1304,7 @@
             !Array.isArray(result.choices)
           )
             throw Error('Invalid snapshot response');
-          if (!busy) {
+          if (!busy && !pointerActive) {
             data = result;
             if (snapshotFailed) notice.textContent = '';
             snapshotFailed = false;
@@ -1326,6 +1335,11 @@
         } catch (error) {
           snapshotError(error);
         }
+        // Never replace a pressed button between pointerdown and its click.
+        document.addEventListener('pointerdown', () => { pointerActive = true; }, true);
+        for (const event of ['pointerup','pointercancel'])
+          document.addEventListener(event, () => { pointerActive = false; }, true);
+        window.addEventListener('blur', () => { pointerActive = false; });
         timer = setInterval(() => {
           if (!document.hidden) refresh();
         }, 5000);

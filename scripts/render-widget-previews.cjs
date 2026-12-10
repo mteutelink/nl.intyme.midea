@@ -56,8 +56,13 @@ async function main() {
           await window.onHomeyReady({
             ready(){},setHeight(){},getSettings:()=>({weather_background:true}),
             getWidgetInstanceId:()=> 'preview',
-            api:async(method,endpoint)=>{
-              if(method!=='POST'||endpoint!=='/snapshot') throw Error('Unexpected preview API');
+            api:async(method,endpoint,body)=>{
+              if(method!=='POST') throw Error('Unexpected preview API');
+              if(endpoint==='/value' && body.capability==='onoff' && typeof body.value==='boolean'){
+                data.devices[0].capabilities.onoff.value=body.value;
+                return {accepted:true};
+              }
+              if(endpoint!=='/snapshot') throw Error('Unexpected preview API');
               return data;
             },
           });
@@ -78,6 +83,21 @@ async function main() {
           b.style.left=((480-380*scale)/2)+'px';
           b.style.top=((300-h*scale)/2)+'px';
         });
+        if(kind==='control'){
+          const shortcut=page.locator('button.power-shortcut');
+          const hit=await shortcut.evaluate(button=>{
+            const b=button.getBoundingClientRect();
+            const top=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+            return top===button || button.contains(top);
+          });
+          assert(hit,'Power shortcut must be the topmost clickable element');
+          await shortcut.click({timeout:5000});
+          await page.locator('button.power-shortcut[aria-pressed="false"]').waitFor({timeout:5000});
+          await shortcut.click({timeout:5000});
+          await page.locator('button.power-shortcut[aria-pressed="true"]').waitFor({timeout:5000});
+          console.log('Verified actual browser hit-testing and power off/on ('+theme+')');
+          await page.evaluate(()=>{document.getElementById('notice').textContent='';});
+        }
         await page.screenshot({path:path.join(dir,'preview-'+theme+'.png'),animations:'disabled'});
         console.log('Rendered '+kind+' '+theme+' (collapsed, 480x300)');
       } finally {await page.close();}
