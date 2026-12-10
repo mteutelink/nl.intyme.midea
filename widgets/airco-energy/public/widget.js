@@ -523,30 +523,24 @@ function energy() {
       ? reporting.reduce((s, d) => s + cap(d, 'measure_power').value, 0)
       : null;
   const box = el('div', 'stack');
-  if(!(sum>0)) box.append(
-    el('small', '', tr('total')),
-    append(
-      el('div', 'total'),
-      el('span', 'large', number(sum, 'W', 0)),
-      el('small', '', reporting.length + '/' + ds.length),
-    ),
-  );
   const measured = ds.filter(d => Number.isFinite(d.today?.kwh) && d.today.kwh >= 0);
   const daily = measured.length ? measured.reduce((s,d) => s + d.today.kwh, 0) : null;
   const summary = el('div', 'summary-grid');
   summary.append(append(el('div', 'tile'), el('small', '', tr('today')), el('span', 'value', number(daily, 'kWh')), el('small', '', measured.length + '/' + ds.length)));
-  if (daily !== null && settings.cost_enabled === true && Number.isFinite(settings.tariff) && settings.tariff >= 0)
-    summary.append(append(el('div', 'tile'), el('small', '', tr('cost')), el('span', 'value', number(daily * settings.tariff, '€'))));
+  if (settings.cost_enabled === true && Number.isFinite(settings.tariff) && settings.tariff >= 0)
+    summary.append(append(el('div', 'tile'), el('small', '', tr('cost')), el('span', 'value', number(daily===null?null:daily * settings.tariff, '€'))));
 
-  if (sum > 0) {
+  {
     const distribution = el('div', 'row energy-compact');
 
     const chart=instrument(tr('total')+' '+number(sum,'W',0),150,150);
     const palette=['#498ff2','#eaa34e','#32a576','#9c85d9','#36a9a2','#cf728b'];
     ring(chart,75,75,59,1,'var(--line)',0,16);
     let offset=0;
-    for(const [i,d] of reporting.entries()){
+    for(const [i,d] of ds.entries()){
+      if(!(sum>0) || !reporting.includes(d))continue;
       const fraction=cap(d,'measure_power').value/sum;
+      if(fraction<=0)continue;
       ring(chart,75,75,59,fraction,palette[i%palette.length],offset,16);
       offset+=fraction;
     }
@@ -554,14 +548,15 @@ function energy() {
     instrumentText(chart,75,90,reporting.length+'/'+ds.length,12,'var(--muted)');
     distribution.append(chart);
     const legend=el('div','stack grow');
-    for (const [i,d] of reporting.entries()) {
+    for (const [i,d] of ds.entries()) {
       const dot=el('span','energy-dot');dot.style.background=palette[i%palette.length];
-      legend.append(append(el('div','row'),dot,el('small','grow',d.name),el('span','value',fmt(cap(d,'measure_power')))));
+      legend.append(append(el('div','row'),dot,el('small','grow',d.name),el('span','value',reporting.includes(d)?fmt(cap(d,'measure_power')):'—')));
     }
     distribution.append(legend);box.append(distribution);
   }
   box.append(summary);
   if (measured.length) box.append(el('small', 'sub', tr('partial')));
+  if(!reporting.length)box.append(el('small','sub',data.language==='nl'?'Geen actuele vermogensmetingen beschikbaar':'No live power readings available'));
   const chart = trend('combined:' + ds.map(d => d.id).join(','), sum);
   if (chart) box.append(chart, el('small', '', tr('live')));
   const details=el('details','energy-details');details.open=energyExpanded;
@@ -742,9 +737,7 @@ function render() {
       el(
         'small',
         '',
-        tr('last') +
-          ' ' +
-          new Date().toLocaleTimeString(data.language, {
+        new Date().toLocaleTimeString(data.language, {
             hour: '2-digit',
             minute: '2-digit',
           }),

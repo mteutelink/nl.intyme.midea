@@ -387,3 +387,7 @@ summary { min-height: 25px; }
 .energy-details > summary { line-height:24px; }
 .energy-details > .device { padding-top:5px; }
 @media(max-width:250px){.energy-compact{flex-wrap:wrap;}.energy-compact > .instrument{width:100%;margin:auto;}.energy-compact > .grow{flex-basis:100%;}}
+
+.energy-compact > .instrument { min-width:90px; }
+.refresh button { min-height:32px; padding:3px 8px; }
+.refresh small { font-size:11px; }
