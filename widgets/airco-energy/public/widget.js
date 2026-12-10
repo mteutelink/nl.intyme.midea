@@ -516,11 +516,19 @@ function trend(key, value) {
   return svg;
 }
 let energyExpanded=false;
+function livePower(d) {
+  if(!d.available)return null;
+  for(const id of ['measure_power','measure_outdoor_unit_power']){
+    const c=cap(d,id);
+    if(Number.isFinite(c?.value)&&c.value>=0)return {id,value:c.value};
+  }
+  return null;
+}
 function energy() {
   const ds = data.devices,
-    reporting = ds.filter(d => d.available && Number.isFinite(cap(d, 'measure_power')?.value) && cap(d, 'measure_power').value >= 0),
+    reporting = ds.filter(d => livePower(d) !== null),
     sum = reporting.length
-      ? reporting.reduce((s, d) => s + cap(d, 'measure_power').value, 0)
+      ? reporting.reduce((s, d) => s + livePower(d).value, 0)
       : null;
   const box = el('div', 'stack');
   const measured = ds.filter(d => Number.isFinite(d.today?.kwh) && d.today.kwh >= 0);
@@ -539,7 +547,7 @@ function energy() {
     let offset=0;
     for(const [i,d] of ds.entries()){
       if(!(sum>0) || !reporting.includes(d))continue;
-      const fraction=cap(d,'measure_power').value/sum;
+      const fraction=livePower(d).value/sum;
       if(fraction<=0)continue;
       ring(chart,75,75,59,fraction,palette[i%palette.length],offset,16);
       offset+=fraction;
@@ -550,10 +558,11 @@ function energy() {
     const legend=el('div','stack grow');
     for (const [i,d] of ds.entries()) {
       const dot=el('span','energy-dot');dot.style.background=palette[i%palette.length];
-      legend.append(append(el('div','row'),dot,el('small','grow',d.name),el('span','value',reporting.includes(d)?fmt(cap(d,'measure_power')):'—')));
+      legend.append(append(el('div','row'),dot,el('small','grow',d.name),el('span','value',reporting.includes(d)?number(livePower(d).value,'W',0)+(livePower(d).id==='measure_outdoor_unit_power'?' *':''):'—')));
     }
     distribution.append(legend);box.append(distribution);
   }
+  if(reporting.some(d=>livePower(d).id==='measure_outdoor_unit_power'))box.append(el('small','sub',data.language==='nl'?'* Alleen vermogen buitenunit; totaal kan onvolledig zijn.':'* Outdoor unit power only; combined total may be incomplete.'));
   box.append(summary);
   if (measured.length) box.append(el('small', 'sub', tr('partial')));
   if(!reporting.length)box.append(el('small','sub',data.language==='nl'?'Geen actuele vermogensmetingen beschikbaar':'No live power readings available'));
