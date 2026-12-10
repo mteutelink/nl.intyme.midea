@@ -1,5 +1,7 @@
 # Midea for Homey — 2.1.0
 
+[Complete settings reference (NL/EN)](SETTINGS.md)
+
 ## Nederlands
 
 ### Dashboardwidgets
@@ -10,7 +12,7 @@
 - **Technical:** compacte technische visualisatie met compressorfrequentie, ventilatortoerentallen, temperaturen en beschikbare elektrische metingen. Aanvullende details standaard ingeklapt; verouderde dynamische metingen worden in deze widget verborgen.
 - **Maintenance:** compacte filterindicator met resterende uren, reinigingsbevestiging en onderhoudsdetails.
 - Widgets verversen hun Homey-snapshot elke vijf seconden; dit is geen extra fysieke uitlezing van de airco. Handmatige verversingsknop en sessietrends zijn verwijderd.
-- De eerdere afzonderlijke Overview-, Energy- en Comfort-widgets zijn vervallen. Bestaande dashboards met deze widgets moeten mogelijk worden aangepast. Gebruik de overgebleven widgets en Homey Energy.
+- De eerdere afzonderlijke Overview-, Energy- en Comfort-widgets zijn volledig verwijderd. Bestaande dashboards met deze widgets moeten mogelijk worden aangepast. Gebruik de overgebleven widgets en Homey Energy.
 
 ### Homey Energy
 
@@ -41,7 +43,7 @@ De schatting integreert opeenvolgende vermogensmetingen in kWh, bewaart de meter
 - **Technical:** compact animated technical display with compressor frequency, fan speeds, temperatures and available electrical readings. Additional details are collapsed by default; stale dynamic readings are hidden in this widget.
 - **Maintenance:** compact filter indicator, remaining hours, cleaning confirmation and maintenance details.
 - Five-second Homey snapshot refresh without additional physical device polling. Removed the manual refresh button and session trend displays.
-- The previous standalone Overview, Energy and Comfort widgets have been retired. Existing dashboards using them may require reconfiguration. Use the remaining widgets and Homey Energy.
+- The previous standalone Overview, Energy and Comfort widgets have been removed. Existing dashboards using them may require reconfiguration. Use the remaining widgets and Homey Energy.
 
 ### Homey Energy
 
