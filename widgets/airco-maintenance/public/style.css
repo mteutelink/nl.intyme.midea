@@ -388,3 +388,10 @@ summary { min-height: 25px; }
 .filter-settings > .row { margin-top:5px; }
 .maintenance-details > .tiles,.maintenance-details > details,.maintenance-details > button { margin-top:5px; }
 @media(max-width:250px){.filter-compact{flex-wrap:wrap;}.filter-compact > .instrument{width:100%;margin:auto;}.filter-compact > .grow{flex-basis:100%;}}
+
+.filter-compact > .instrument { width:38%; max-width:110px; }
+.filter-panel { padding:6px; gap:4px; }
+.filter-panel > button { min-height:36px; }
+.filter-readings { min-width:0; gap:3px; }
+.fault-clear { padding:1px 3px; }
+.filter-settings > small { display:block; margin-top:4px; }

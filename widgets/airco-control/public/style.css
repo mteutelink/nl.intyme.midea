@@ -417,3 +417,6 @@ summary { min-height: 25px; }
 @keyframes weather-snowfall { from { transform:translateY(-60px); } to { transform:translate(15px,70px); } }
 @keyframes weather-rainfall { from { transform:translate(15px,-60px); } to { transform:translate(-15px,60px); } }
 @media(prefers-reduced-motion:reduce){.weather-cloud,.weather-snow,.weather-rain{animation:none;}}
+
+.control-state { margin:0 2px; }
+.weather-scene > button:disabled { opacity:.35; }

@@ -451,10 +451,11 @@ function control(d, compact = false) {
     head.append(button);
   }
   wrap.append(head);
+  if(!d.available || power?.value!==true)wrap.append(el('small','sub control-state',state));
   const readings=el('div','row compact-readings');
   const outside=cap(d,'measure_temperature.outside');
   const middle=el('div','stack grow');
-  if(!compact && d.available && Number.isFinite(inside?.value) && Number.isFinite(target?.value) && Number.isFinite(target.min) && Number.isFinite(target.max) && target.max>target.min){
+  if(!compact && d.available && Number.isFinite(target?.value) && Number.isFinite(target.min) && Number.isFinite(target.max) && target.max>target.min){
     const gauge=instrument(tr('inside')+' '+fmt(inside)+'; '+tr('target')+' '+fmt(target),340,172);
     gauge.classList.add('weather-dial');
     const weather=settings.weather_background!==false ? data.weather : null;
@@ -466,12 +467,13 @@ function control(d, compact = false) {
     const min=target.min,max=target.max;
     const point=v=>{const a=Math.PI+(Math.max(min,Math.min(max,v))-min)/(max-min)*Math.PI;return [170+88*Math.cos(a),140+88*Math.sin(a)]};
     draw(gauge,'path',{d:'M82 140 A88 88 0 0 1 258 140',fill:'none',stroke:weatherActive?'rgba(255,255,255,.25)':'var(--line)','stroke-width':8,'stroke-linecap':'round'});
-    draw(gauge,'path',{d:'M82 140 A88 88 0 0 1 258 140',fill:'none',stroke:color,'stroke-width':8,'stroke-linecap':'round',pathLength:100,'stroke-dasharray':Math.max(0,Math.min(100,(inside.value-min)/(max-min)*100))+' 100'});
-    const [ix,iy]=point(inside.value),[tx,ty]=point(target.value);
-    draw(gauge,'circle',{cx:ix,cy:iy,r:5,fill:ink});
+    if(Number.isFinite(inside?.value))draw(gauge,'path',{d:'M82 140 A88 88 0 0 1 258 140',fill:'none',stroke:color,'stroke-width':8,'stroke-linecap':'round',pathLength:100,'stroke-dasharray':Math.max(0,Math.min(100,(inside.value-min)/(max-min)*100))+' 100'});
+    const [tx,ty]=point(target.value);
+    if(Number.isFinite(inside?.value)){const [ix,iy]=point(inside.value);draw(gauge,'circle',{cx:ix,cy:iy,r:5,fill:ink});}
     draw(gauge,'circle',{cx:tx,cy:ty,r:7,fill:'none',stroke:color,'stroke-width':3});
     instrumentText(gauge,170,106,fmt(inside),39,ink);
     instrumentText(gauge,170,137,fmt(target),24,color);
+    instrumentText(gauge,170,151,data.language==='nl'?'Gewenst':'Target',10,weatherActive?'#e1e6eb':'var(--muted)');
     if(known(outside))draw(gauge,'text',{x:326,y:33,fill:ink,'font-size':21,'font-weight':600,'text-anchor':'end'},fmt(outside));
     const step=Number.isFinite(target.step)&&target.step>0?target.step:1;
     const change=delta=>Math.round((target.value+delta)*1000)/1000;
@@ -487,7 +489,6 @@ function control(d, compact = false) {
     if(target)middle.append(append(el('div','row spread'),el('small','',tr('target')),adjustment(d,target)));
   }
   readings.append(middle);
-  if(!d.available || power?.value!==true) readings.append(el('small','sub',state));
   wrap.append(readings);
   const watts=cap(d,'measure_power');
   if(known(watts)&&d.available)wrap.append(append(el('div','row spread'),el('small','',watts.label),el('span','value',fmt(watts))));
@@ -525,7 +526,7 @@ function control(d, compact = false) {
   if(ctr.children.length || airflow.children.length){
     const details=el('details','airflow-details');
     details.open=controlAirflowExpanded.has(d.id);
-    const summary=el('summary','sub','Controls');
+    const summary=el('summary','sub',data.language==='nl'?'Bediening':'Controls');
     const modeIcons={auto:'↻',heat:'☀',cool:'❄',dry:'◈',fan:'✣',fan_only:'✣'};
     if(power?.value===true && modeIcons[mode?.value]){const symbol=el('span','controls-mode',modeIcons[mode.value]);symbol.title=fmt(mode);symbol.style.color=({heat:'#f3a14c',cool:'#83baff',dry:'#70d4cb',auto:'#7ac5a2'})[mode.value]||'var(--muted)';summary.append(symbol);}
     details.append(summary,ctr,airflow);

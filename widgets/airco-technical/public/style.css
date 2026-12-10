@@ -391,3 +391,6 @@ summary { min-height: 25px; }
 .technical-details { padding: 3px 6px; }
 .technical-details > summary { min-height: 24px; line-height: 24px; cursor:pointer; }
 .technical-details-body { padding-top: 4px; gap: 5px; }
+
+.unit-monitor { width:100%; max-width:420px; }
+.technical-details-body .chart { height:36px; }
