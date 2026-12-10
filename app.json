@@ -9792,36 +9792,6 @@
       },
       "id": "airco-control"
     },
-    "airco-energy": {
-      "name": {
-        "en": "Energy overview",
-        "nl": "Energieoverzicht"
-      },
-      "settings": [
-        {
-          "id": "refresh_seconds",
-          "type": "number",
-          "title": {
-            "en": "Refresh interval (seconds)",
-            "nl": "Verversinterval (seconden)"
-          },
-          "value": 15,
-          "min": 5,
-          "max": 60
-        }
-      ],
-      "api": {
-        "snapshot": {
-          "method": "POST",
-          "path": "/snapshot"
-        },
-        "selection": {
-          "method": "POST",
-          "path": "/selection"
-        }
-      },
-      "id": "airco-energy"
-    },
     "airco-maintenance": {
       "name": {
         "en": "Maintenance and diagnosis",

@@ -1,5 +1,3 @@
-import {sampleEnergy} from '../../lib/widget-energy';
-import {STORE as ENERGY_HISTORY_STORE, observe as observeEnergy} from '../../lib/widget-energy-history';
 import {
   FILTER_STORE,
   FilterTracker,
@@ -173,31 +171,6 @@ export class MideaDevice extends Homey.Device {
     if (this.getCapabilityValue(id) !== value)
       await this.setCapabilityValue(id, value);
     await this._observeComparison(id, value);
-    if ((id === 'measure_power' || id === 'meter_power') && typeof value === 'number') {
-      try {
-        const previous = this.getStoreValue(ENERGY_HISTORY_STORE);
-        const next = observeEnergy(previous,id,value,Date.now(),this.homey.clock.getTimezone(),String(this.getSettings().midea_energy_format ?? 'auto'));
-        if(next) await this.setStoreValue(ENERGY_HISTORY_STORE,next);
-      } catch(error) {
-        this.log('Energy history unavailable',String(error));
-      }
-    }
-    if (id === 'meter_power' && typeof value === 'number') {
-      try {
-        const previous = this.getStoreValue('mideaWidgetDailyEnergy');
-        const next = sampleEnergy(
-          previous,
-          value,
-          Date.now(),
-          this.homey.clock.getTimezone(),
-          String(this.getSettings().midea_energy_format ?? 'auto'),
-        );
-        if (next && next !== previous)
-          await this.setStoreValue('mideaWidgetDailyEnergy', next);
-      } catch (error) {
-        this.log('Widget energy history unavailable', String(error));
-      }
-    }
   }
 
   private _featureSettings() {

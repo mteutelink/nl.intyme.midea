@@ -102,9 +102,6 @@ function createFixture(kind, fail = false) {
 }
 for (const kind of [
   'airco-control',
-  'airco-overview',
-  'airco-energy',
-  'airco-comfort',
   'airco-technical',
   'airco-maintenance',
 ]) {
@@ -116,7 +113,7 @@ for (const kind of [
     assert.deepEqual(calls[1], ['POST', '/snapshot', 'dashboard:widget-123']);
     assert.match(flatten(root), /Test airco/);
     if (kind === 'airco-maintenance')
-      assert.match(flatten(root), /Lokaal filteronderhoud/);
+      assert.match(flatten(root), /Teller niet gestart/);
     assert.equal(notice.textContent, '');
     assert(calls.some(call => call[0] === 'height' && call[1] >= 120));
   });

@@ -3,7 +3,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'),
   path = require('node:path');
 const service = require('../lib/widget-service');
-const {sampleEnergy, dayReading} = require('../lib/widget-energy');
 const manifest = require('../app.json');
 function fixture() {
   const state = {
@@ -47,9 +46,9 @@ function fixture() {
   };
   return {homey, commands, devices};
 }
-test('all six widget manifests and scoped API handlers are present', () => {
+test('all three widget manifests and scoped API handlers are present', () => {
   assert.equal(manifest.compatibility, '>=12.3.0');
-  assert.equal(Object.keys(manifest.widgets).length, 6);
+  assert.deepEqual(Object.keys(manifest.widgets).sort(), ['airco-control','airco-maintenance','airco-technical']);
   for (const [id, widget] of Object.entries(manifest.widgets)) {
     const dir = path.join(__dirname, '..', 'widgets', id);
     const compose = require(path.join(dir, 'widget.compose.json'));
@@ -104,7 +103,7 @@ test('widget commands validate selected device, capability, allowed enum and ran
     call('control', 'a', 'target_temperature', 22.1),
     /Invalid/,
   );
-  await assert.rejects(call('energy', 'a', 'onoff', true), /not allowed/);
+  await assert.rejects(call('maintenance', 'a', 'onoff', true), /not allowed/);
   await call('control', 'a', 'target_temperature', 22.5);
   assert.deepEqual(commands, [['target_temperature', 22.5, null]]);
 });
@@ -131,31 +130,6 @@ test('multi device selection, offline rejection, maintenance rescan isolation', 
     /not available/,
   );
 });
-test('daily energy uses real meter deltas, handles resets and timezone rollover', () => {
-  const zone = 'Europe/Amsterdam',
-    t = Date.parse('2026-12-09T08:00:00Z');
-  let s = sampleEnergy(null, 100, t, zone, 'bcd');
-  assert.equal(dayReading(s, t, zone), null);
-  s = sampleEnergy(s, 102, t + 60000, zone, 'bcd');
-  assert.equal(dayReading(s, t + 60000, zone).kwh, 2);
-  s = sampleEnergy(s, 0, t + 120000, zone, 'bcd');
-  assert.equal(s.reset, true);
-  s = sampleEnergy(s, 1, t + 180000, zone, 'bcd');
-  assert.equal(dayReading(s, t + 180000, zone).kwh, 3);
-  assert.equal(dayReading(s, Date.parse('2026-12-09T23:01:00Z'), zone), null);
-  s = sampleEnergy(s, 200, t + 240000, zone, 'binary');
-  assert.equal(s.delta, 0);
-  assert.equal(sampleEnergy(s, NaN, t, zone, 'binary'), null);
-});
-
-test('unchanged daily meter reports zero after two observations', () => {
-  const t = Date.parse('2026-12-09T08:00:00Z'),
-    zone = 'Europe/Amsterdam';
-  const first = sampleEnergy(null, 100, t, zone, 'bcd');
-  const second = sampleEnergy(first, 100, t + 60000, zone, 'bcd');
-  assert.equal(dayReading(second, t + 60000, zone).kwh, 0);
-});
-
 test('widget snapshot tolerates capability options not yet available', () => {
   const {homey, devices} = fixture();
   service.setSelection(homey, 'control', 'i', ['a']);
