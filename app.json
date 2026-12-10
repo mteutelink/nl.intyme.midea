@@ -9885,6 +9885,15 @@
             "nl": "Ruwe telemetrie in console loggen"
           },
           "value": false
+        },
+        {
+          "id": "midea_validation_enabled",
+          "type": "checkbox",
+          "label": {
+            "en": "Start telemetry validation (15 minutes, raw logs; toggle off to stop)",
+            "nl": "Start telemetrievalidatie (15 minuten, ruwe logs; uit om te stoppen)"
+          },
+          "value": false
         }
       ]
     }
