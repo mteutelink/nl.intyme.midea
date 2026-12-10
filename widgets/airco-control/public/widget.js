@@ -140,7 +140,7 @@ function updateHeight() {
   }
 }
 function status(d) {
-  const s = el('small');
+  const s = el('small','connection-status');
   s.append(
     el('span', 'dot' + (d.available ? ' online' : '')),
     document.createTextNode(tr(d.available ? 'online' : 'offline')),
@@ -313,7 +313,7 @@ function unitImage(d) {
 }
 function heading(d) {
   return append(
-    el('div', 'row spread'),
+    el('div', 'row spread device-heading'),
     el('span', 'name grow', d.name),
     status(d),
   );
@@ -445,11 +445,19 @@ function control(d, compact = false) {
   if (power) {
     const isOn = power.value === true;
     const label = data.language === 'nl' ? (isOn ? 'Uitschakelen' : 'Inschakelen') : (isOn ? 'Turn off' : 'Turn on');
-    const button = btn('', () => command(d, power, !isOn), !d.available || !power.writable || typeof power.value !== 'boolean', isOn);
-    button.className = 'power-button';
+    const button = btn('', async event => {
+      event?.preventDefault?.();
+      event?.stopPropagation?.();
+      await command(d, power, !isOn);
+    }, !d.available || !power.writable || typeof power.value !== 'boolean', isOn);
+    button.className = 'power-shortcut';
     button.setAttribute('aria-label', label);
     button.title = label;
-    button.append(el('span','power-symbol','⏻'),el('span','power-label',tr(isOn?'on':'off')));
+    const glyph = instrument(label,24,24);
+    glyph.setAttribute('class','power-shortcut-icon');
+    glyph.setAttribute('aria-hidden','true');
+    draw(glyph,'path',{d:'M12 3 V12 M6.2 6.2 A8 8 0 1 0 17.8 6.2',fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round'});
+    button.append(glyph);
     head.append(button);
   }
   wrap.append(head);

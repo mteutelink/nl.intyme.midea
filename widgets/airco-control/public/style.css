@@ -325,10 +325,13 @@ button[aria-pressed='true'] { background: var(--accent); border-color: var(--acc
   button, select { transition: none; }
 }
 /* 2.1 control hierarchy */
-.power-button { min-width: 70px; min-height: 42px; padding: 6px 10px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; line-height: 1; cursor: pointer; touch-action: manipulation; }
-.power-symbol { font-size: 23px; }
-.power-label { font-size: 12px; font-weight: 650; }
-.power-button[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: #fff; }
+.device-heading { align-items: center; gap: 8px; }
+.device-heading .connection-status { display: inline-flex; align-items: center; flex-shrink: 0; gap: 4px; white-space: nowrap; line-height: 1; }
+.device-heading .connection-status .dot { flex-shrink: 0; margin-right: 0; width: 7px; height: 7px; }
+button.power-shortcut { box-sizing: border-box; width: 34px; height: 34px; min-width: 34px; min-height: 34px; max-width: 34px; max-height: 34px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 34px; align-self: center; line-height: 1; background: var(--panel); border: 1px solid var(--line); cursor: pointer; touch-action: manipulation; }
+.power-shortcut-icon { display: block; width: 19px; height: 19px; pointer-events: none; }
+button.power-shortcut[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: #fff; }
+button.power-shortcut:disabled { opacity: .45; cursor: default; }
 .overview-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
 .overview-summary .value { font-size: 21px; }
 .overview-modes { padding: 6px 8px; }

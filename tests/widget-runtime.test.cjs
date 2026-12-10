@@ -161,7 +161,11 @@ test('snapshot failure releases loading state and exposes error', async () => {
 test('collapsed control power shortcut sends off and on via widget API', async () => {
   const {root,notice,calls,window,sdk}=createFixture('airco-control');
   await window.onHomeyReady(sdk);
-  const power=()=>root.querySelector('.power-button');
+  const power=()=>root.querySelector('.power-shortcut');
+  const heading=root.querySelector('.device-heading');
+  assert(heading.children.includes(power()), 'shortcut shares the heading row');
+  assert(heading.children.includes(root.querySelector('.connection-status')), 'connection status shares the heading row');
+  assert.equal(power().children.length,1,'icon-only shortcut');
   assert.equal(power().disabled,false);
   assert.equal(power()['aria-pressed'],'true');
   await power().listeners.click();
