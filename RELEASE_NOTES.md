@@ -4,6 +4,10 @@
 
 ## Nederlands
 
+### Instellingen
+
+Alle 21 apparaatinstellingen zijn gegroepeerd in vijf categorieën met korte Nederlandse en Engelse toelichtingen. Bestaande instelling-ID's, standaardwaarden en keuzewaarden blijven ongewijzigd.
+
 ### Dashboardwidgets
 
 - **Air Conditioner:** compacte halve temperatuurcirkel met actuele en gewenste temperatuur, buitentemperatuur en optionele weersachtergrond via Open-Meteo. Dag/nachtweergave en licht/donkerstijlen.
@@ -34,6 +38,10 @@ De schatting integreert opeenvolgende vermogensmetingen in kWh, bewaart de meter
 - De ronde aan/uit-shortcut blijft bedienbaar bij een bekende booleanstatus, ook als het opvragen van native capability-opties mislukt. De apparaatselectie, beschikbaarheidscontrole en booleaanse validatie blijven intact.
 
 ## English
+
+### Settings
+
+All 21 device settings are grouped into five categories with short Dutch and English hints. Existing setting IDs, defaults and option values are unchanged.
 
 ### Dashboard widgets
 

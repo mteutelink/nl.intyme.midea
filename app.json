@@ -9583,458 +9583,587 @@
       "id": "airco",
       "settings": [
         {
-          "id": "polling_interval",
-          "type": "number",
+          "type": "group",
           "label": {
-            "en": "Polling interval",
-            "nl": "Polling-interval"
+            "en": "General",
+            "nl": "Algemeen"
           },
-          "value": 15,
-          "min": 15,
-          "max": 600,
-          "units": {
-            "en": "seconds",
-            "nl": "seconden"
-          }
-        },
-        {
-          "id": "debug_level",
-          "type": "dropdown",
-          "label": {
-            "en": "Debug level"
-          },
-          "value": "info",
-          "values": [
+          "children": [
             {
-              "id": "error",
+              "id": "polling_interval",
+              "type": "number",
               "label": {
-                "en": "Error"
+                "en": "Polling interval",
+                "nl": "Polling-interval"
+              },
+              "value": 15,
+              "min": 15,
+              "max": 600,
+              "units": {
+                "en": "seconds",
+                "nl": "seconden"
+              },
+              "hint": {
+                "en": "Interval for device state reads. Shorter intervals update faster but create more network traffic.",
+                "nl": "Interval voor statusuitlezing. Een korter interval geeft snellere updates, maar meer netwerkverkeer."
               }
             },
             {
-              "id": "warn",
+              "id": "debug_level",
+              "type": "dropdown",
               "label": {
-                "en": "Warning"
+                "en": "Debug level"
+              },
+              "value": "info",
+              "values": [
+                {
+                  "id": "error",
+                  "label": {
+                    "en": "Error"
+                  }
+                },
+                {
+                  "id": "warn",
+                  "label": {
+                    "en": "Warning"
+                  }
+                },
+                {
+                  "id": "info",
+                  "label": {
+                    "en": "Information"
+                  }
+                },
+                {
+                  "id": "http",
+                  "label": {
+                    "en": "HTTP"
+                  }
+                },
+                {
+                  "id": "verbose",
+                  "label": {
+                    "en": "Verbose"
+                  }
+                },
+                {
+                  "id": "debug",
+                  "label": {
+                    "en": "Debug"
+                  }
+                },
+                {
+                  "id": "silly",
+                  "label": {
+                    "en": "Silly"
+                  }
+                }
+              ],
+              "hint": {
+                "en": "Information is recommended for normal use. Increase temporarily for troubleshooting.",
+                "nl": "Information is geschikt voor dagelijks gebruik. Verhoog tijdelijk bij problemen."
               }
             },
             {
-              "id": "info",
+              "id": "max_number_of_errors_before_device_unavailable",
+              "type": "number",
               "label": {
-                "en": "Information"
-              }
-            },
-            {
-              "id": "http",
-              "label": {
-                "en": "HTTP"
-              }
-            },
-            {
-              "id": "verbose",
-              "label": {
-                "en": "Verbose"
-              }
-            },
-            {
-              "id": "debug",
-              "label": {
-                "en": "Debug"
-              }
-            },
-            {
-              "id": "silly",
-              "label": {
-                "en": "Silly"
+                "en": "Maximum number of errors before device becomes unavailable.",
+                "nl": "Maximale aantal fouten voordat het apparaat onbeschikbaar wordt."
+              },
+              "value": 5,
+              "min": 0,
+              "max": 20,
+              "hint": {
+                "en": "Consecutive failed state reads before marking the device unavailable. Successful reads reset the counter.",
+                "nl": "Opeenvolgende mislukte statusuitlezingen voordat de airco onbeschikbaar wordt. Een succesvolle uitlezing reset de teller."
               }
             }
           ]
         },
         {
-          "id": "max_number_of_errors_before_device_unavailable",
-          "type": "number",
+          "type": "group",
           "label": {
-            "en": "Maximum number of errors before device becomes unavailable.",
-            "nl": "Maximale aantal fouten voordat het apparaat onbeschikbaar wordt."
+            "en": "Energy",
+            "nl": "Energie"
           },
-          "value": 5,
-          "min": 0,
-          "max": 20
-        },
-        {
-          "id": "midea_energy_format",
-          "type": "dropdown",
-          "label": {
-            "en": "Energy encoding (verify on your model)",
-            "nl": "Energieformaat (controleer voor jouw model)"
-          },
-          "value": "auto",
-          "values": [
+          "children": [
             {
-              "id": "auto",
+              "id": "midea_energy_source",
+              "type": "dropdown",
               "label": {
-                "en": "Automatic (only confirmed BCD)",
-                "nl": "Automatisch (alleen bevestigd BCD)"
+                "en": "Energy measurement source",
+                "nl": "Bron energiemeting"
+              },
+              "value": "auto",
+              "values": [
+                {
+                  "id": "auto",
+                  "label": {
+                    "en": "Automatic (native only)",
+                    "nl": "Automatisch (alleen native)"
+                  }
+                },
+                {
+                  "id": "native",
+                  "label": {
+                    "en": "Native energy (group 04)",
+                    "nl": "Native energie (groep 04)"
+                  }
+                },
+                {
+                  "id": "outdoor",
+                  "label": {
+                    "en": "Outdoor unit power (group 07, estimated kWh)",
+                    "nl": "Buitenunitvermogen (groep 07, geschatte kWh)"
+                  }
+                },
+                {
+                  "id": "disabled",
+                  "label": {
+                    "en": "Disabled",
+                    "nl": "Uitgeschakeld"
+                  }
+                }
+              ],
+              "hint": {
+                "en": "Choose native readings or explicitly enable estimated outdoor-unit energy. The estimate is not calibrated for total appliance consumption.",
+                "nl": "Kies native metingen of schakel bewust geschatte buitenunitenergie in. De schatting is niet gekalibreerd voor het totale aircoverbruik."
               }
             },
             {
-              "id": "disabled",
+              "id": "midea_energy_format",
+              "type": "dropdown",
               "label": {
-                "en": "Disabled",
-                "nl": "Uitgeschakeld"
-              }
-            },
-            {
-              "id": "bcd",
-              "label": {
-                "en": "BCD",
-                "nl": "BCD"
-              }
-            },
-            {
-              "id": "binary",
-              "label": {
-                "en": "Binary /10",
-                "nl": "Binair /10"
-              }
-            },
-            {
-              "id": "binary100",
-              "label": {
-                "en": "Binary /100",
-                "nl": "Binair /100"
-              }
-            },
-            {
-              "id": "mixed",
-              "label": {
-                "en": "Mixed",
-                "nl": "Gemengd"
-              }
-            },
-            {
-              "id": "bcdEnergyBinaryPower",
-              "label": {
-                "en": "BCD energy / binary power",
-                "nl": "BCD energie / binair vermogen"
+                "en": "Energy encoding (verify on your model)",
+                "nl": "Energieformaat (controleer voor jouw model)"
+              },
+              "value": "auto",
+              "values": [
+                {
+                  "id": "auto",
+                  "label": {
+                    "en": "Automatic (only confirmed BCD)",
+                    "nl": "Automatisch (alleen bevestigd BCD)"
+                  }
+                },
+                {
+                  "id": "disabled",
+                  "label": {
+                    "en": "Disabled",
+                    "nl": "Uitgeschakeld"
+                  }
+                },
+                {
+                  "id": "bcd",
+                  "label": {
+                    "en": "BCD",
+                    "nl": "BCD"
+                  }
+                },
+                {
+                  "id": "binary",
+                  "label": {
+                    "en": "Binary /10",
+                    "nl": "Binair /10"
+                  }
+                },
+                {
+                  "id": "binary100",
+                  "label": {
+                    "en": "Binary /100",
+                    "nl": "Binair /100"
+                  }
+                },
+                {
+                  "id": "mixed",
+                  "label": {
+                    "en": "Mixed",
+                    "nl": "Gemengd"
+                  }
+                },
+                {
+                  "id": "bcdEnergyBinaryPower",
+                  "label": {
+                    "en": "BCD energy / binary power",
+                    "nl": "BCD energie / binair vermogen"
+                  }
+                }
+              ],
+              "hint": {
+                "en": "Decoding for native group 04 only. Leave on Automatic unless the model's format is verified. Does not affect group 07.",
+                "nl": "Decodering voor native groep 04. Laat op Automatisch tenzij het model is gecontroleerd. Heeft geen invloed op groep 07."
               }
             }
           ]
         },
         {
-          "id": "midea_sleep_control",
-          "type": "checkbox",
+          "type": "group",
           "label": {
-            "en": "Enable sleep control on compatible C0 models",
-            "nl": "Slaapbediening op compatibele C0-modellen"
+            "en": "Maintenance and controls",
+            "nl": "Onderhoud en bediening"
           },
-          "value": false
-        },
-        {
-          "id": "midea_telemetry_hours",
-          "type": "checkbox",
-          "label": {
-            "en": "Probe operating hours (group 0)",
-            "nl": "Bedrijfsuren uitlezen (groep 0)"
-          },
-          "value": false
-        },
-        {
-          "id": "midea_telemetry_compressor",
-          "type": "checkbox",
-          "label": {
-            "en": "Probe compressor diagnostics (group 1)",
-            "nl": "Compressordiagnostiek uitlezen (groep 1)"
-          },
-          "value": false
-        },
-        {
-          "id": "midea_telemetry_indoor_fan",
-          "type": "checkbox",
-          "label": {
-            "en": "Probe indoor fan diagnostics (group 2)",
-            "nl": "Binnenventilator uitlezen (groep 2)"
-          },
-          "value": false
-        },
-        {
-          "id": "midea_telemetry_outdoor_fan",
-          "type": "checkbox",
-          "label": {
-            "en": "Probe alternate outdoor fan (group 3)",
-            "nl": "Alternatieve buitenventilator uitlezen (groep 3)"
-          },
-          "value": false
-        },
-        {
-          "id": "midea_filter_reset",
-          "type": "checkbox",
-          "label": {
-            "en": "Allow filter reset (confirmed standard profile only)",
-            "nl": "Filterreset toestaan (alleen bevestigd standaardprofiel)"
-          },
-          "value": false
-        },
-        {
-          "id": "midea_auto_telemetry",
-          "type": "checkbox",
-          "label": {
-            "en": "Automatically discover read-only diagnostics",
-            "nl": "Automatisch alleen-lezen diagnostiek detecteren"
-          },
-          "value": true
-        },
-        {
-          "id": "midea_state_profile",
-          "type": "dropdown",
-          "label": {
-            "en": "State bit layout (confirmed model only)",
-            "nl": "Statusbitindeling (alleen bevestigd model)"
-          },
-          "value": "standard",
-          "values": [
+          "children": [
             {
-              "id": "standard",
+              "id": "midea_filter_interval",
+              "type": "number",
               "label": {
-                "en": "Standard C0",
-                "nl": "Standaard C0"
+                "en": "Local filter cleaning interval",
+                "nl": "Lokaal filterreinigingsinterval"
+              },
+              "value": 240,
+              "min": 200,
+              "max": 2000,
+              "units": {
+                "en": "hours",
+                "nl": "uur"
+              },
+              "hint": {
+                "en": "Estimated powered-on hours between filter cleanings. Counting starts after confirmed cleaning.",
+                "nl": "Geschatte ingeschakelde uren tussen filterreinigingen. De teller begint na bevestigde reiniging."
               }
             },
             {
-              "id": "msmartAuxHeat",
+              "id": "midea_filter_reset",
+              "type": "checkbox",
               "label": {
-                "en": "Independent auxiliary heat profile",
-                "nl": "Profiel onafhankelijke bijverwarming"
+                "en": "Allow filter reset (confirmed standard profile only)",
+                "nl": "Filterreset toestaan (alleen bevestigd standaardprofiel)"
+              },
+              "value": false,
+              "hint": {
+                "en": "Allows a supported hardware filter reset, but does not execute one. Separate from local cleaning confirmation.",
+                "nl": "Staat een ondersteunde hardwarefilterreset toe, maar voert deze niet uit. Staat los van de lokale reinigingsbevestiging."
+              }
+            },
+            {
+              "id": "midea_sleep_control",
+              "type": "checkbox",
+              "label": {
+                "en": "Enable sleep control on compatible C0 models",
+                "nl": "Slaapbediening op compatibele C0-modellen"
+              },
+              "value": false,
+              "hint": {
+                "en": "Enable only on compatible C0 models with a confirmed sleep-control layout.",
+                "nl": "Alleen inschakelen op compatibele C0-modellen met een bevestigde slaapbedieningsindeling."
+              }
+            },
+            {
+              "id": "midea_state_profile",
+              "type": "dropdown",
+              "label": {
+                "en": "State bit layout (confirmed model only)",
+                "nl": "Statusbitindeling (alleen bevestigd model)"
+              },
+              "value": "standard",
+              "values": [
+                {
+                  "id": "standard",
+                  "label": {
+                    "en": "Standard C0",
+                    "nl": "Standaard C0"
+                  }
+                },
+                {
+                  "id": "msmartAuxHeat",
+                  "label": {
+                    "en": "Independent auxiliary heat profile",
+                    "nl": "Profiel onafhankelijke bijverwarming"
+                  }
+                }
+              ],
+              "hint": {
+                "en": "Leave on Standard C0 unless the independent auxiliary heat layout is verified and the C0 profile is confirmed below.",
+                "nl": "Laat op Standaard C0 tenzij het profiel voor onafhankelijke bijverwarming is gevalideerd en hieronder bevestigd."
+              }
+            },
+            {
+              "id": "midea_confirm_c0_profile",
+              "type": "checkbox",
+              "label": {
+                "en": "Confirm C0 profile for advanced controls",
+                "nl": "C0-profiel bevestigen voor geavanceerde bediening"
+              },
+              "value": false,
+              "hint": {
+                "en": "Enable only after confirming the model's protocol layout. This is not an automatic discovery option.",
+                "nl": "Alleen inschakelen nadat de protocolindeling van het model is bevestigd. Dit is geen automatische detectie."
               }
             }
           ]
         },
         {
-          "id": "midea_confirm_c0_profile",
-          "type": "checkbox",
+          "type": "group",
           "label": {
-            "en": "Confirm C0 profile for advanced controls",
-            "nl": "C0-profiel bevestigen voor geavanceerde bediening"
+            "en": "Telemetry",
+            "nl": "Telemetrie"
           },
-          "value": false
-        },
-        {
-          "id": "midea_probe_bb",
-          "type": "checkbox",
-          "label": {
-            "en": "Read-only BB protocol diagnostics",
-            "nl": "BB-protocoldiagnostiek (alleen uitlezen)"
-          },
-          "value": false
-        },
-        {
-          "id": "midea_filter_interval",
-          "type": "number",
-          "label": {
-            "en": "Local filter cleaning interval",
-            "nl": "Lokaal filterreinigingsinterval"
-          },
-          "value": 240,
-          "min": 200,
-          "max": 2000,
-          "units": {
-            "en": "hours",
-            "nl": "uur"
-          }
-        },
-        {
-          "id": "midea_discovery_enabled",
-          "type": "checkbox",
-          "label": {
-            "en": "Experimental telemetry discovery (one shot on save)",
-            "nl": "Experimenteel telemetrieonderzoek (eenmalig bij opslaan)"
-          },
-          "value": false
-        },
-        {
-          "id": "midea_discovery_group",
-          "type": "dropdown",
-          "label": {
-            "en": "Discovery protocol group",
-            "nl": "Protocolgroep voor onderzoek"
-          },
-          "value": "6",
-          "values": [
+          "children": [
             {
-              "id": "0",
+              "id": "midea_auto_telemetry",
+              "type": "checkbox",
               "label": {
-                "en": "00 – Known",
-                "nl": "00 – Bekend"
+                "en": "Automatically discover read-only diagnostics",
+                "nl": "Automatisch alleen-lezen diagnostiek detecteren"
+              },
+              "value": true,
+              "hint": {
+                "en": "Automatically discover read-only diagnostics. Individual group probes are usually unnecessary when enabled.",
+                "nl": "Detecteert automatisch alleen-lezen diagnostiek. Afzonderlijke groepsprobes zijn dan meestal niet nodig."
               }
             },
             {
-              "id": "1",
+              "id": "midea_telemetry_hours",
+              "type": "checkbox",
               "label": {
-                "en": "01 – Known",
-                "nl": "01 – Bekend"
+                "en": "Probe operating hours (group 0)",
+                "nl": "Bedrijfsuren uitlezen (groep 0)"
+              },
+              "value": false,
+              "hint": {
+                "en": "Read powered-on, operating and current cycle hours, including when automatic discovery is disabled.",
+                "nl": "Leest ingeschakelde uren, bedrijfsuren en cyclusuren uit, ook wanneer automatische detectie uit staat."
               }
             },
             {
-              "id": "2",
+              "id": "midea_telemetry_compressor",
+              "type": "checkbox",
               "label": {
-                "en": "02 – Known",
-                "nl": "02 – Bekend"
+                "en": "Probe compressor diagnostics (group 1)",
+                "nl": "Compressordiagnostiek uitlezen (groep 1)"
+              },
+              "value": false,
+              "hint": {
+                "en": "Read compressor frequency, current, voltage and coil/discharge temperatures.",
+                "nl": "Leest compressorfrequentie, stroom, spanning en warmtewisselaar-/persleidingtemperaturen uit."
               }
             },
             {
-              "id": "3",
+              "id": "midea_telemetry_indoor_fan",
+              "type": "checkbox",
               "label": {
-                "en": "03 – Known",
-                "nl": "03 – Bekend"
+                "en": "Probe indoor fan diagnostics (group 2)",
+                "nl": "Binnenventilator uitlezen (groep 2)"
+              },
+              "value": false,
+              "hint": {
+                "en": "Read actual and target indoor fan speed and available pump status.",
+                "nl": "Leest werkelijk en gewenst binnenventilatortoerental en beschikbare waterpompstatus uit."
               }
             },
             {
-              "id": "4",
+              "id": "midea_telemetry_outdoor_fan",
+              "type": "checkbox",
               "label": {
-                "en": "04 – Known",
-                "nl": "04 – Bekend"
+                "en": "Probe alternate outdoor fan (group 3)",
+                "nl": "Alternatieve buitenventilator uitlezen (groep 3)"
+              },
+              "value": false,
+              "hint": {
+                "en": "Read actual outdoor fan speed using the alternative group 03 query.",
+                "nl": "Leest werkelijk buitenventilatortoerental uit via de alternatieve groep 03."
               }
             },
             {
-              "id": "5",
+              "id": "midea_experimental_group5",
+              "type": "checkbox",
               "label": {
-                "en": "05 – Known",
-                "nl": "05 – Bekend"
-              }
-            },
-            {
-              "id": "6",
-              "label": {
-                "en": "06 – Unknown",
-                "nl": "06 – Onbekend"
-              }
-            },
-            {
-              "id": "7",
-              "label": {
-                "en": "07 – Known",
-                "nl": "07 – Bekend"
-              }
-            },
-            {
-              "id": "8",
-              "label": {
-                "en": "08 – Unknown",
-                "nl": "08 – Onbekend"
-              }
-            },
-            {
-              "id": "9",
-              "label": {
-                "en": "09 – Unknown",
-                "nl": "09 – Onbekend"
-              }
-            },
-            {
-              "id": "10",
-              "label": {
-                "en": "10 – Unknown",
-                "nl": "10 – Onbekend"
-              }
-            },
-            {
-              "id": "11",
-              "label": {
-                "en": "11 – Known",
-                "nl": "11 – Bekend"
-              }
-            },
-            {
-              "id": "12",
-              "label": {
-                "en": "12 – Unknown",
-                "nl": "12 – Onbekend"
-              }
-            },
-            {
-              "id": "13",
-              "label": {
-                "en": "13 – Unknown",
-                "nl": "13 – Onbekend"
-              }
-            },
-            {
-              "id": "14",
-              "label": {
-                "en": "14 – Unknown",
-                "nl": "14 – Onbekend"
-              }
-            },
-            {
-              "id": "15",
-              "label": {
-                "en": "15 – Unknown",
-                "nl": "15 – Onbekend"
+                "en": "Enable extended Q11 group 5 diagnostics (validated layout only)",
+                "nl": "Uitgebreide Q11-groep 5-diagnostiek (alleen gevalideerd profiel)"
+              },
+              "value": false,
+              "hint": {
+                "en": "Experimental Q11 layout: compressor runtime/hours, target outdoor fan and defrost phase. Enable only on verified layouts.",
+                "nl": "Experimentele Q11-indeling: compressordraaitijd, compressoruren, gewenste buitenventilator en ontdooifase. Alleen voor gevalideerde indelingen."
               }
             }
           ]
         },
         {
-          "id": "midea_discovery_raw",
-          "type": "checkbox",
+          "type": "group",
           "label": {
-            "en": "Capture raw telemetry in console",
-            "nl": "Ruwe telemetrie in console loggen"
+            "en": "Experimental protocol diagnostics",
+            "nl": "Experimenteel protocolonderzoek"
           },
-          "value": false
-        },
-        {
-          "id": "midea_validation_enabled",
-          "type": "checkbox",
-          "label": {
-            "en": "Start telemetry validation (15 minutes, raw logs; toggle off to stop)",
-            "nl": "Start telemetrievalidatie (15 minuten, ruwe logs; uit om te stoppen)"
-          },
-          "value": false
-        },
-        {
-          "id": "midea_experimental_group5",
-          "type": "checkbox",
-          "label": {
-            "en": "Enable extended Q11 group 5 diagnostics (validated layout only)",
-            "nl": "Uitgebreide Q11-groep 5-diagnostiek (alleen gevalideerd profiel)"
-          },
-          "value": false
-        },
-        {
-          "id": "midea_energy_source",
-          "type": "dropdown",
-          "label": {
-            "en": "Energy measurement source",
-            "nl": "Bron energiemeting"
-          },
-          "value": "auto",
-          "values": [
+          "children": [
             {
-              "id": "auto",
+              "id": "midea_probe_bb",
+              "type": "checkbox",
               "label": {
-                "en": "Automatic (native only)",
-                "nl": "Automatisch (alleen native)"
+                "en": "Read-only BB protocol diagnostics",
+                "nl": "BB-protocoldiagnostiek (alleen uitlezen)"
+              },
+              "value": false,
+              "hint": {
+                "en": "Read-only BB queries for paired devices. Intended for diagnostics, not BB control.",
+                "nl": "Alleen-lezen BB-probes voor gekoppelde apparaten. Voor diagnostiek, niet voor BB-bediening."
               }
             },
             {
-              "id": "native",
+              "id": "midea_discovery_enabled",
+              "type": "checkbox",
               "label": {
-                "en": "Native energy (group 04)",
-                "nl": "Native energie (groep 04)"
+                "en": "Experimental telemetry discovery (one shot on save)",
+                "nl": "Experimenteel telemetrieonderzoek (eenmalig bij opslaan)"
+              },
+              "value": false,
+              "hint": {
+                "en": "Run a one-shot read-only probe when enabled and a discovery setting changes on save. Toggle off/on to repeat.",
+                "nl": "Eenmalige alleen-lezen probe bij opslaan van gewijzigde onderzoeksinstellingen. Zet uit en weer aan om te herhalen."
               }
             },
             {
-              "id": "outdoor",
+              "id": "midea_discovery_group",
+              "type": "dropdown",
               "label": {
-                "en": "Outdoor unit power (group 07, estimated kWh)",
-                "nl": "Buitenunitvermogen (groep 07, geschatte kWh)"
+                "en": "Discovery protocol group",
+                "nl": "Protocolgroep voor onderzoek"
+              },
+              "value": "6",
+              "values": [
+                {
+                  "id": "0",
+                  "label": {
+                    "en": "00 – Known",
+                    "nl": "00 – Bekend"
+                  }
+                },
+                {
+                  "id": "1",
+                  "label": {
+                    "en": "01 – Known",
+                    "nl": "01 – Bekend"
+                  }
+                },
+                {
+                  "id": "2",
+                  "label": {
+                    "en": "02 – Known",
+                    "nl": "02 – Bekend"
+                  }
+                },
+                {
+                  "id": "3",
+                  "label": {
+                    "en": "03 – Known",
+                    "nl": "03 – Bekend"
+                  }
+                },
+                {
+                  "id": "4",
+                  "label": {
+                    "en": "04 – Known",
+                    "nl": "04 – Bekend"
+                  }
+                },
+                {
+                  "id": "5",
+                  "label": {
+                    "en": "05 – Known",
+                    "nl": "05 – Bekend"
+                  }
+                },
+                {
+                  "id": "6",
+                  "label": {
+                    "en": "06 – Unknown",
+                    "nl": "06 – Onbekend"
+                  }
+                },
+                {
+                  "id": "7",
+                  "label": {
+                    "en": "07 – Known",
+                    "nl": "07 – Bekend"
+                  }
+                },
+                {
+                  "id": "8",
+                  "label": {
+                    "en": "08 – Unknown",
+                    "nl": "08 – Onbekend"
+                  }
+                },
+                {
+                  "id": "9",
+                  "label": {
+                    "en": "09 – Unknown",
+                    "nl": "09 – Onbekend"
+                  }
+                },
+                {
+                  "id": "10",
+                  "label": {
+                    "en": "10 – Unknown",
+                    "nl": "10 – Onbekend"
+                  }
+                },
+                {
+                  "id": "11",
+                  "label": {
+                    "en": "11 – Known",
+                    "nl": "11 – Bekend"
+                  }
+                },
+                {
+                  "id": "12",
+                  "label": {
+                    "en": "12 – Unknown",
+                    "nl": "12 – Onbekend"
+                  }
+                },
+                {
+                  "id": "13",
+                  "label": {
+                    "en": "13 – Unknown",
+                    "nl": "13 – Onbekend"
+                  }
+                },
+                {
+                  "id": "14",
+                  "label": {
+                    "en": "14 – Unknown",
+                    "nl": "14 – Onbekend"
+                  }
+                },
+                {
+                  "id": "15",
+                  "label": {
+                    "en": "15 – Unknown",
+                    "nl": "15 – Onbekend"
+                  }
+                }
+              ],
+              "hint": {
+                "en": "Choose protocol group 00–15 for the one-shot probe. A reply does not establish the meaning of its bytes.",
+                "nl": "Kies protocolgroep 00–15 voor de eenmalige probe. Een antwoord bewijst niet de betekenis van de bytes."
               }
             },
             {
-              "id": "disabled",
+              "id": "midea_discovery_raw",
+              "type": "checkbox",
               "label": {
-                "en": "Disabled",
-                "nl": "Uitgeschakeld"
+                "en": "Capture raw telemetry in console",
+                "nl": "Ruwe telemetrie in console loggen"
+              },
+              "value": false,
+              "hint": {
+                "en": "Include raw protocol data in the discovery console log. Enable temporarily for investigation.",
+                "nl": "Voeg ruwe protocoldata toe aan de onderzoekslogs. Alleen tijdelijk inschakelen voor onderzoek."
+              }
+            },
+            {
+              "id": "midea_validation_enabled",
+              "type": "checkbox",
+              "label": {
+                "en": "Start telemetry validation (15 minutes, raw logs; toggle off to stop)",
+                "nl": "Start telemetrievalidatie (15 minuten, ruwe logs; uit om te stoppen)"
+              },
+              "value": false,
+              "hint": {
+                "en": "Start up to 15 minutes of raw/decoded telemetry logs, nominally every 30 seconds. Toggle off to stop and off/on to repeat.",
+                "nl": "Start maximaal 15 minuten ruwe en gedecodeerde telemetrielogs, ongeveer elke 30 seconden. Uit om te stoppen; uit/aan om te herhalen."
               }
             }
           ]
@@ -10056,7 +10185,11 @@
             "en": "Dynamic weather background (approximate Homey location shared with Open-Meteo)",
             "nl": "Dynamische weerachtergrond (globale Homey-locatie gedeeld met Open-Meteo)"
           },
-          "value": true
+          "value": true,
+          "hint": {
+            "en": "Uses approximate Homey location for local weather and day/night appearance. Disable to avoid widget weather requests.",
+            "nl": "Gebruikt de globale Homey-locatie voor lokaal weer en dag-/nachtweergave. Zet uit om weeraanvragen vanuit de widget te voorkomen."
+          }
         }
       ],
       "api": {

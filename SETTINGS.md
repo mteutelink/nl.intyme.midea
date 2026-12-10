@@ -2,7 +2,7 @@
 
 ## Nederlands
 
-Via de geavanceerde apparaatinstellingen. Standaardwaarden zijn die van het manifest voor nieuwe apparaten; bestaande apparaten kunnen andere waarden hebben. De categorieën hieronder zijn documentatie, geen gewijzigde Homey-indeling.
+Via de geavanceerde apparaatinstellingen. Standaardwaarden zijn die van het manifest voor nieuwe apparaten; bestaande apparaten kunnen andere waarden hebben. De instellingen zijn in Homey gegroepeerd zoals hieronder, met korte Nederlandse en Engelse toelichtingen.
 
 ### Algemeen
 
@@ -40,7 +40,7 @@ Via de geavanceerde apparaatinstellingen. Standaardwaarden zijn die van het mani
 | Alternatieve buitenventilator uitlezen (groep 3) (`midea_telemetry_outdoor_fan`) | Uit | Groep 03: alternatieve uitlezing van werkelijk buitenventilatortoerental. Bij experimenteel Q11-profiel gescheiden van gewenste waarde uit groep 05. |
 | Uitgebreide Q11-groep 5-diagnostiek (alleen gevalideerd profiel) (`midea_experimental_group5`) | Uit | Experimentele Q11-indeling voor cyclusduur compressor, totale compressoruren, gewenste buitenventilator en ontdooifase. Alleen voor gevalideerde indeling. Cyclusduur in stappen van 64 s, kan omlopen; totale uren en ontdooifase nog niet volledig fysiek gevalideerd. |
 
-### Protocolonderzoek
+### Experimenteel protocolonderzoek
 
 | Instelling / ID | Standaard / bereik | Uitleg |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Via de geavanceerde apparaatinstellingen. Standaardwaarden zijn die van het mani
 
 ## English
 
-Available in advanced device settings. Defaults are manifest defaults for new devices; existing devices may have different values. Categories below are documentation, not a change to the Homey settings layout.
+Available in advanced device settings. Defaults are manifest defaults for new devices; existing devices may have different values. Settings are grouped in Homey as below, with short Dutch and English hints.
 
 ### General
 
@@ -96,7 +96,7 @@ Available in advanced device settings. Defaults are manifest defaults for new de
 | Probe alternate outdoor fan (group 3) (`midea_telemetry_outdoor_fan`) | Off | Group 03: alternate actual outdoor fan RPM. Separated from group 05 target RPM under the experimental Q11 profile. |
 | Enable extended Q11 group 5 diagnostics (validated layout only) (`midea_experimental_group5`) | Off | Experimental Q11 layout for compressor cycle runtime, cumulative compressor hours, target outdoor fan and defrost phase. Validated layout only. Runtime has 64 s steps and may wrap; cumulative hours and defrost phase require further physical validation. |
 
-### Protocol discovery
+### Experimental protocol diagnostics
 
 | Setting / ID | Default / range | Explanation |
 | --- | --- | --- |
