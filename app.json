@@ -5091,6 +5091,102 @@
             }
           }
         ]
+      },
+      {
+        "id": "measure_compressor_runtime_changed",
+        "title": {
+          "en": "Compressor cycle runtime changed",
+          "nl": "Compressordraaitijd huidige cyclus gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_compressor_runtime"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "measure_compressor_runtime",
+            "type": "number",
+            "title": {
+              "en": "Compressor cycle runtime",
+              "nl": "Compressordraaitijd huidige cyclus"
+            }
+          }
+        ]
+      },
+      {
+        "id": "measure_compressor_total_hours_changed",
+        "title": {
+          "en": "Compressor total hours (experimental) changed",
+          "nl": "Totale compressordraaitijd (experimenteel) gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_compressor_total_hours"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "measure_compressor_total_hours",
+            "type": "number",
+            "title": {
+              "en": "Compressor total hours (experimental)",
+              "nl": "Totale compressordraaitijd (experimenteel)"
+            }
+          }
+        ]
+      },
+      {
+        "id": "measure_outdoor_fan_target_speed_changed",
+        "title": {
+          "en": "Outdoor fan target speed changed",
+          "nl": "Gewenst buitenventilatortoerental gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=measure_outdoor_fan_target_speed"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "measure_outdoor_fan_target_speed",
+            "type": "number",
+            "title": {
+              "en": "Outdoor fan target speed",
+              "nl": "Gewenst buitenventilatortoerental"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_defrost_phase_changed",
+        "title": {
+          "en": "Defrost phase (experimental) changed",
+          "nl": "Ontdooifase (experimenteel) gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_defrost_phase"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "midea_defrost_phase",
+            "type": "number",
+            "title": {
+              "en": "Defrost phase (experimental)",
+              "nl": "Ontdooifase (experimenteel)"
+            }
+          }
+        ]
       }
     ],
     "conditions": [
@@ -9894,6 +9990,15 @@
             "nl": "Start telemetrievalidatie (15 minuten, ruwe logs; uit om te stoppen)"
           },
           "value": false
+        },
+        {
+          "id": "midea_experimental_group5",
+          "type": "checkbox",
+          "label": {
+            "en": "Enable extended Q11 group 5 diagnostics (validated layout only)",
+            "nl": "Uitgebreide Q11-groep 5-diagnostiek (alleen gevalideerd profiel)"
+          },
+          "value": false
         }
       ]
     }
@@ -11154,6 +11259,70 @@
         }
       ],
       "icon": "/assets/capabilities/thermostat_vertical_angle.svg"
+    },
+    "measure_compressor_runtime": {
+      "type": "number",
+      "title": {
+        "en": "Compressor cycle runtime",
+        "nl": "Compressordraaitijd huidige cyclus"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "s",
+        "nl": "s"
+      },
+      "icon": "/assets/capabilities/measure_compressor_runtime.svg"
+    },
+    "measure_compressor_total_hours": {
+      "type": "number",
+      "title": {
+        "en": "Compressor total hours (experimental)",
+        "nl": "Totale compressordraaitijd (experimenteel)"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "h",
+        "nl": "h"
+      },
+      "icon": "/assets/capabilities/measure_compressor_total_hours.svg"
+    },
+    "measure_outdoor_fan_target_speed": {
+      "type": "number",
+      "title": {
+        "en": "Outdoor fan target speed",
+        "nl": "Gewenst buitenventilatortoerental"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "rpm",
+        "nl": "rpm"
+      },
+      "icon": "/assets/capabilities/measure_outdoor_fan_target_speed.svg"
+    },
+    "midea_defrost_phase": {
+      "type": "number",
+      "title": {
+        "en": "Defrost phase (experimental)",
+        "nl": "Ontdooifase (experimenteel)"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "icon": "/assets/capabilities/midea_defrost_phase.svg"
     }
   }
 }

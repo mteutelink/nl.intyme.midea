@@ -66,12 +66,17 @@ export class MideaDevice extends Homey.Device {
   private _extendedListeners = new Set<string>();
   private _featureManager = new FeatureManager();
   private _telemetryReadAt = new Map<string, number>();
+  public isMideaOutdoorTemperatureFresh(): boolean {
+    const at=this._telemetryReadAt.get('measure_temperature.outside');
+    return at!==undefined && Date.now()-at<=Math.max(45000,Number(this.getSettings().polling_interval)*3000 || 45000);
+  }
   private static readonly DYNAMIC_TELEMETRY = new Set([
     'measure_compressor_frequency', 'measure_compressor_target_frequency',
     'measure_voltage', 'measure_current', 'measure_outdoor_unit_power',
     'measure_fan_speed_indoor', 'measure_fan_speed_outdoor', 'measure_fan_target_speed',
     'measure_coil_temperature_indoor', 'measure_coil_temperature_outdoor',
     'measure_discharge_temperature', 'measure_power', 'alarm_defrost',
+    'measure_compressor_runtime','measure_compressor_total_hours','measure_outdoor_fan_target_speed','midea_defrost_phase',
   ]);
 
   /** Widget freshness is based on successful samples, including unchanged values.
@@ -881,11 +886,13 @@ export class MideaDevice extends Homey.Device {
       reported.outdoorTemperature !== undefined &&
       state.outdoorTemperature < 60
     ) {
+      this._telemetryReadAt.set('measure_temperature.outside',Date.now());
       this._setStateValue(
         'measure_temperature.outside',
         state.outdoorTemperature,
       );
     } else {
+      this._telemetryReadAt.delete('measure_temperature.outside');
       this.log(
         'Ignoring invalid outdoor temperature:',
         state.outdoorTemperature,
@@ -965,6 +972,15 @@ export class MideaDevice extends Homey.Device {
     }
     if (changedKeys.includes('midea_filter_interval'))
       assertFilterInterval(newSettings.midea_filter_interval);
+    if (changedKeys.includes('midea_experimental_group5')) {
+      this._featureManager.reset();
+      for (const id of ['measure_fan_speed_outdoor','measure_compressor_runtime','measure_compressor_total_hours','measure_outdoor_fan_target_speed','midea_defrost_phase'])
+        this._telemetryReadAt.delete(id);
+      if (newSettings.midea_experimental_group5 !== true) {
+        for (const id of ['measure_compressor_runtime','measure_compressor_total_hours','measure_outdoor_fan_target_speed','midea_defrost_phase'])
+          if (this.hasCapability(id)) await this.removeCapability(id);
+      }
+    }
     if (changedKeys.includes('midea_validation_enabled')) {
       if (newSettings.midea_validation_enabled === true) this._startTelemetryValidation();
       else this._stopTelemetryValidation('user-disabled');

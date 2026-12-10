@@ -633,7 +633,13 @@ function technical(d) {
     for(const id of ['measure_discharge_temperature','measure_voltage','measure_current']){const c=read(id);if(known(c)){readings.append(append(el('div','row spread'),el('small','grow',c.label),el('span','value',fmt(c))));shown.add(id);}}
     row.append(readings);detailsBody.append(row);shown.add('measure_compressor_frequency');
   }
-  const groups=[[nl?'Elektriciteit':'Electricity',['measure_current','measure_voltage','measure_power','measure_outdoor_unit_power']],[nl?'Ventilatoren':'Fans',['measure_fan_speed_indoor','measure_fan_speed_outdoor']],[nl?'Temperaturen':'Temperatures',['measure_coil_temperature_indoor','measure_coil_temperature_outdoor','measure_discharge_temperature']],[nl?'Compressor':'Compressor',['measure_compressor_frequency']],['BB',['measure_bb_compressor_frequency','measure_bb_indoor_temperature','measure_bb_outdoor_temperature','measure_bb_humidity']],[nl?'Overige diagnose':'Other diagnostics',['midea_water_pump_running','midea_breeze_control_raw','midea_airflow_direction_raw','midea_cascade_raw']]];
+  const delta=el('div','row spread');
+  for(const [coil,ambient,label] of [['measure_coil_temperature_indoor','measure_temperature',nl?'ΔT binnen':'Indoor ΔT'],['measure_coil_temperature_outdoor','measure_temperature.outside',nl?'ΔT buiten':'Outdoor ΔT']]){
+    const a=val(coil),b=val(ambient);
+    if(d.available && Number.isFinite(a) && Number.isFinite(b) && (ambient!=='measure_temperature.outside'||d.outdoorTemperatureFresh===true))delta.append(append(el('div','stack grow'),el('small','sub',label),el('span','value',(a-b).toFixed(1)+' °C')));
+  }
+  if(delta.children.length)detailsBody.append(delta);
+  const groups=[[nl?'Elektriciteit':'Electricity',['measure_current','measure_voltage','measure_power','measure_outdoor_unit_power']],[nl?'Ventilatoren':'Fans',['measure_fan_speed_indoor','measure_fan_speed_outdoor','measure_outdoor_fan_target_speed']],[nl?'Temperaturen':'Temperatures',['measure_coil_temperature_indoor','measure_coil_temperature_outdoor','measure_discharge_temperature']],[nl?'Compressor':'Compressor',['measure_compressor_frequency','measure_compressor_runtime','measure_compressor_total_hours','midea_defrost_phase']],['BB',['measure_bb_compressor_frequency','measure_bb_indoor_temperature','measure_bb_outdoor_temperature','measure_bb_humidity']],[nl?'Overige diagnose':'Other diagnostics',['midea_water_pump_running','midea_breeze_control_raw','midea_airflow_direction_raw','midea_cascade_raw']]];
   for(const [label,ids] of groups){const grid=tiles(d,ids.filter(id=>!shown.has(id)));if(grid)detailsBody.append(el('div','section',label),grid);}
   if(detailsBody.children.length){
     const details=el('details','technical-details');

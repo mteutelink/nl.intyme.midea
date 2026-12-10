@@ -1,0 +1,17 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Compressor cycle runtime",
+    "nl": "Compressordraaitijd huidige cyclus"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 0,
+  "units": {
+    "en": "s",
+    "nl": "s"
+  },
+  "icon": "/assets/capabilities/measure_compressor_runtime.svg"
+}

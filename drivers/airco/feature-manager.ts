@@ -9,7 +9,7 @@ export type DiscoveryResult = {
 };
 // Dynamic confirmed groups get priority, but unknown probes retain a bounded
 // round-robin budget. All requests remain serialized by the device.
-const FAST_KEYS = new Set(['telemetry.1', 'telemetry.2', 'telemetry.3', 'telemetry.7', 'sensors', 'energy']);
+const FAST_KEYS = new Set(['telemetry.1', 'telemetry.2', 'telemetry.3', 'telemetry.5', 'telemetry.7', 'sensors', 'energy']);
 export class FeatureManager {
   private cursor = 0;
   private results: Record<string, DiscoveryResult> = {};

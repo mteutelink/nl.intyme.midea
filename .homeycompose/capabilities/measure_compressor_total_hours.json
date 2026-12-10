@@ -1,0 +1,17 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Compressor total hours (experimental)",
+    "nl": "Totale compressordraaitijd (experimenteel)"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 0,
+  "units": {
+    "en": "h",
+    "nl": "h"
+  },
+  "icon": "/assets/capabilities/measure_compressor_total_hours.svg"
+}

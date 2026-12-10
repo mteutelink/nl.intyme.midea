@@ -419,7 +419,7 @@ export function extendedTasks(
         )
           values.push(['alarm_defrost', r.defrost]);
         if (
-          numeric(r.outdoorFanSpeed) &&
+          settings.midea_experimental_group5 !== true && numeric(r.outdoorFanSpeed) &&
           mayRead(
             'outdoorFanSpeedSensor',
             'measure_fan_speed_outdoor',
@@ -506,6 +506,7 @@ export function extendedTasks(
               (value >= 0 || field.endsWith('Temperature')) &&
               !(
                 group === 3 &&
+                settings.midea_experimental_group5 !== true &&
                 (caps?.getSupport('outdoorFanSpeedSensor') === 'supported' ||
                   !mayRead(
                     'outdoorFanSpeedSensor',
@@ -519,6 +520,31 @@ export function extendedTasks(
           return values;
         },
       });
+  if (settings.midea_experimental_group5 === true) {
+    tasks.push({
+      key: 'telemetry.5',
+      read: async () => {
+        const {values} = await new GetTelemetryCommand(device, 5, {experimentalGroup5:true}).execute();
+        const mapping = {
+          compressorCurrentRuntime:'measure_compressor_runtime',
+          compressorCumulativeHours:'measure_compressor_total_hours',
+          targetOutdoorFanSpeed:'measure_outdoor_fan_target_speed',
+          defrostPhase:'midea_defrost_phase',
+        };
+        const readings: Reading[] = [];
+        for (const [field,id] of Object.entries(mapping)) {
+          const value = values[field];
+          if (typeof value === 'number' && Number.isFinite(value)) readings.push([id,value]);
+        }
+        return readings;
+      },
+    });
+    if (!tasks.some(task => task.key === 'telemetry.3'))
+      tasks.push({key:'telemetry.3',read:async () => {
+        const {values} = await new GetTelemetryCommand(device,3).execute();
+        return typeof values.outdoorFanSpeed === 'number' ? [['measure_fan_speed_outdoor',values.outdoorFanSpeed]] : [];
+      }});
+  }
   if (settings.midea_probe_bb === true) {
     const groups: BBGroup[] = [0x10, 0x30, 0x11];
     for (const group of groups)

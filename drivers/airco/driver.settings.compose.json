@@ -407,5 +407,14 @@
       "nl": "Start telemetrievalidatie (15 minuten, ruwe logs; uit om te stoppen)"
     },
     "value": false
+  },
+  {
+    "id": "midea_experimental_group5",
+    "type": "checkbox",
+    "label": {
+      "en": "Enable extended Q11 group 5 diagnostics (validated layout only)",
+      "nl": "Uitgebreide Q11-groep 5-diagnostiek (alleen gevalideerd profiel)"
+    },
+    "value": false
   }
 ]
