@@ -1,3 +1,73 @@
+# Midea for Homey — 2.1.0
+
+## Nederlands
+
+### Dashboardwidgets
+
+- **Air Conditioner:** compacte halve temperatuurcirkel met actuele en gewenste temperatuur, buitentemperatuur en optionele weersachtergrond via Open-Meteo. Dag/nachtweergave en licht/donkerstijlen.
+- Directe temperatuurregeling en een ronde aan/uit-shortcut (34 × 34 px), uitgelijnd met de Online-indicator. Verbeterde teruglezing van de fysieke aan/uit-status en foutmeldingen bij geweigerde commando's.
+- Ventilatorsnelheid via een keuzelijst met ondersteunde presets; procentuele regeling blijft beschikbaar via de bestaande apparaatcapability. Modus, ventilator, swing en comfortbediening standaard ingeklapt.
+- **Technical:** compacte technische visualisatie met compressorfrequentie, ventilatortoerentallen, temperaturen en beschikbare elektrische metingen. Aanvullende details standaard ingeklapt; verouderde dynamische metingen worden in deze widget verborgen.
+- **Maintenance:** compacte filterindicator met resterende uren, reinigingsbevestiging en onderhoudsdetails.
+- Widgets verversen hun Homey-snapshot elke vijf seconden; dit is geen extra fysieke uitlezing van de airco. Handmatige verversingsknop en sessietrends zijn verwijderd.
+- De eerdere afzonderlijke Overview-, Energy- en Comfort-widgets zijn vervallen. Bestaande dashboards met deze widgets moeten mogelijk worden aangepast. Gebruik de overgebleven widgets en Homey Energy.
+
+### Homey Energy
+
+Nieuwe instelling per apparaat:
+- Automatisch: uitsluitend native energiemetingen wanneer het energieformaat en ondersteuning bekend zijn.
+- Native: groep 04 met ondersteunde/geconfigureerde decodering.
+- Buitenunitvermogen: expliciete opt-in voor groep 07, gepubliceerd via `measure_power`, met lokaal geschat cumulatief verbruik via `meter_power`.
+- Uitgeschakeld: geen nieuwe native energiemetingen of geschatte energiepublicatie vanuit deze bronselectie.
+
+De schatting integreert opeenvolgende vermogensmetingen in kWh, bewaart de meterstand bij herstart en overbrugt geen langere meetgaten. Native en geschatte energie worden niet gelijktijdig verzameld voor dezelfde bronselectie. Groep 07 is niet onafhankelijk gekalibreerd en kan afwijken van het totale energieverbruik van de binnen- en buitenunit. De technische weergave onderscheidt de schatting van native metingen. Geen automatische overschakeling naar schattingen voor bestaande gebruikers.
+
+### Telemetrie en betrouwbaarheid
+
+- Dynamische, bevestigde metingen krijgen voorrang in geserialiseerde polling; onbekende en langzame functies worden met begrensde achtergrondprobes onderzocht. Foutafhandeling met backoff.
+- Optionele alleen-lezen protocolontdekking en tijdelijke validatiesessies voor ontwikkelaars en gevorderde gebruikers.
+- Experimentele Q11-groep 05, expliciet in te schakelen per apparaat: compressordraaitijd huidige cyclus, totale compressoruren, gewenst buitenventilatortoerental en ontdooifase. Vier nieuwe wijzigingstriggers. Werkelijk en gewenst buitenventilatortoerental worden bij dit profiel gescheiden.
+- De cyclustijd wordt gerapporteerd in stappen van 64 seconden en kan omlopen. Totale compressoruren en ontdooifase zijn nog niet volledig fysiek gevalideerd; beschikbaarheid hangt af van firmware en model.
+- Ongeldige nulmetingen voor slapende buitenunits worden niet zonder meer als geldige spannings- of persleidingtemperatuurmetingen gepubliceerd.
+- De ronde aan/uit-shortcut blijft bedienbaar bij een bekende booleanstatus, ook als het opvragen van native capability-opties mislukt. De apparaatselectie, beschikbaarheidscontrole en booleaanse validatie blijven intact.
+
+## English
+
+### Dashboard widgets
+
+- **Air Conditioner:** compact semicircular temperature dial, indoor/target/outdoor temperatures, optional Open-Meteo weather background, day/night appearance and light/dark styling.
+- Direct temperature adjustments and a 34 × 34 px circular power shortcut aligned with the Online indicator. Improved physical power readback and command error feedback.
+- Fan speed dropdown using supported presets; existing device-level percentage control remains available. Mode, fan, swing and comfort controls are collapsed by default.
+- **Technical:** compact animated technical display with compressor frequency, fan speeds, temperatures and available electrical readings. Additional details are collapsed by default; stale dynamic readings are hidden in this widget.
+- **Maintenance:** compact filter indicator, remaining hours, cleaning confirmation and maintenance details.
+- Five-second Homey snapshot refresh without additional physical device polling. Removed the manual refresh button and session trend displays.
+- The previous standalone Overview, Energy and Comfort widgets have been retired. Existing dashboards using them may require reconfiguration. Use the remaining widgets and Homey Energy.
+
+### Homey Energy
+
+A new per-device energy source selector supports automatic native-only readings, native group 04 readings with supported/configured decoding, explicit outdoor-unit group 07 power with estimated cumulative kWh, or disabled energy collection.
+
+The outdoor estimate publishes power through `measure_power` and cumulative energy through `meter_power`. It integrates successive power samples, persists the meter reading across restarts and does not bridge long measurement gaps. Native and estimated readings are not collected simultaneously by the selected energy source. The estimate is not a calibrated measurement of total appliance consumption; no automatic fallback to estimated energy is enabled for existing users.
+
+### Telemetry and reliability
+
+- Prioritized serialized polling of confirmed dynamic readings, bounded background discovery and failure backoff.
+- Optional read-only protocol discovery and temporary validation sessions.
+- Opt-in experimental Q11 group 05 diagnostics: current compressor cycle runtime, cumulative compressor hours, target outdoor fan speed and defrost phase. Four additional value-change triggers. Actual and target outdoor fan speeds are separated for this profile.
+- Cycle runtime advances in 64-second steps and may wrap. Cumulative compressor hours and defrost phase still require further physical validation. Availability depends on model and firmware.
+- Invalid sleeping-unit zero readings are not blindly published as valid voltage or discharge temperature.
+- Improved power shortcut behavior when native capability options cannot be retrieved but a readable boolean power state is available. Device selection, availability and boolean validation remain enforced.
+
+## Developer release checklist
+
+- App version 2.1.0, pinned Midea library revision `3bdc714782242b5e283ef1c8fd599ac3692dee02` (1.1.12).
+- CI covers library tests, Homey build, regression tests and generated manifest consistency. Chromium preview generation also checks power shortcut hit testing and simulated off/on operations.
+- Confirm CI on the exact release revision and inspect dependency audit results.
+- Confirm physical power shortcut on Homey, energy counter continuity and real-world energy accuracy, model compatibility, and existing dashboard migration.
+- Complete publish-level validation and library/app release process before store publication. This document does not signify publication.
+
+---
+
 # Midea for Homey — 2.0.1
 
 ## Nederlands
