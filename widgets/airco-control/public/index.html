@@ -332,7 +332,9 @@
         button, select { transition: none; }
       }
       /* 2.1 control hierarchy */
-      .power-button { min-width: 42px; padding: 6px; border-radius: 50%; font-size: 23px; line-height: 1; }
+      .power-button { min-width: 70px; min-height: 42px; padding: 6px 10px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; line-height: 1; cursor: pointer; touch-action: manipulation; }
+      .power-symbol { font-size: 23px; }
+      .power-label { font-size: 12px; font-weight: 650; }
       .power-button[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: #fff; }
       .overview-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
       .overview-summary .value { font-size: 21px; }
@@ -587,7 +589,7 @@
       }
       function command(d, c, value) {
         if (!d.available || !c?.writable || busy) return;
-        runAction('/value', {id: d.id, capability: c.id, value});
+        return runAction('/value', {id: d.id, capability: c.id, value});
       }
       async function runAction(path, body) {
         if (busy) return;
@@ -600,7 +602,7 @@
           notice.textContent = path === '/selection' ? '' : tr('saved');
         } catch (error) {
           console.error('Midea widget action failed', error);
-          notice.textContent = tr('writeFailed');
+          notice.textContent = tr('writeFailed') + (error?.message ? ' (' + String(error.message).slice(0,160) + ')' : '');
         } finally {
           busy = false;
           await refresh(true);
@@ -881,10 +883,13 @@
         const state = !d.available ? tr('offline') : power?.value === false ? tr('off') : power?.value === true ? fmt(mode) : tr('unknown');
         const head = heading(d);
         if (power) {
-          const button = btn(power.value === true ? '⏻' : '⏻', () => command(d, power, !power.value), !d.available || !power.writable || typeof power.value !== 'boolean', power.value === true);
+          const isOn = power.value === true;
+          const label = data.language === 'nl' ? (isOn ? 'Uitschakelen' : 'Inschakelen') : (isOn ? 'Turn off' : 'Turn on');
+          const button = btn('', () => command(d, power, !isOn), !d.available || !power.writable || typeof power.value !== 'boolean', isOn);
           button.className = 'power-button';
-          button.setAttribute('aria-label', power.label);
-          button.title = power.label;
+          button.setAttribute('aria-label', label);
+          button.title = label;
+          button.append(el('span','power-symbol','⏻'),el('span','power-label',tr(isOn?'on':'off')));
           head.append(button);
         }
         wrap.append(head);

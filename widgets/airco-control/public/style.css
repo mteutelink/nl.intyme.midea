@@ -325,7 +325,9 @@ button[aria-pressed='true'] { background: var(--accent); border-color: var(--acc
   button, select { transition: none; }
 }
 /* 2.1 control hierarchy */
-.power-button { min-width: 42px; padding: 6px; border-radius: 50%; font-size: 23px; line-height: 1; }
+.power-button { min-width: 70px; min-height: 42px; padding: 6px 10px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; line-height: 1; cursor: pointer; touch-action: manipulation; }
+.power-symbol { font-size: 23px; }
+.power-label { font-size: 12px; font-weight: 650; }
 .power-button[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: #fff; }
 .overview-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
 .overview-summary .value { font-size: 21px; }

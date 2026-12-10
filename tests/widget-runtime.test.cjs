@@ -16,6 +16,7 @@ class Element {
       contains: name => this.className.split(/\s+/).includes(name),
     };
     this.open = false;
+    this.listeners = {};
     this.isConnected = true;
   }
   append(...nodes) {
@@ -40,7 +41,7 @@ class Element {
     }
     return null;
   }
-  addEventListener() {}
+  addEventListener(name, fn) { this.listeners[name] = fn; }
   getBoundingClientRect() {
     return {height: 80};
   }
@@ -59,6 +60,7 @@ const state = {
   thermostat_fan_speed_percentage: 0.6,
 };
 function createFixture(kind, fail = false) {
+  const readings = {...state};
   const root = new Element('main');
   const notice = new Element('p');
   const document = {
@@ -76,11 +78,12 @@ function createFixture(kind, fail = false) {
     getData: () => ({id: 'device-a'}),
     getName: () => 'Test airco',
     getAvailable: () => true,
-    getCapabilities: () => Object.keys(state),
-    hasCapability: id => Object.hasOwn(state, id),
-    getCapabilityValue: id => state[id],
+    getCapabilities: () => Object.keys(readings),
+    hasCapability: id => Object.hasOwn(readings, id),
+    getCapabilityValue: id => readings[id],
     getCapabilityOptions: id => id === 'target_temperature' ? {min:16,max:30,step:1} : ({}),
     getStoreValue: () => undefined,
+    onCapability: async (id,value) => { calls.push(['capability',id,value]); readings[id]=value; },
     getLocalFilterMaintenance: () => ({initialized: false, interval: 240}),
   };
   const homey = {
@@ -99,6 +102,7 @@ function createFixture(kind, fail = false) {
     api: async (method, endpoint, body) => {
       calls.push([method, endpoint, body.instance]);
       if (fail) throw new Error('test API failure');
+      if (endpoint === '/value') return api.value({homey,body});
       assert.equal(endpoint, '/snapshot');
       return api.snapshot({homey, body});
     },
@@ -152,4 +156,19 @@ test('snapshot failure releases loading state and exposes error', async () => {
   assert.deepEqual(calls[0], ['ready', 180]);
   assert.match(notice.textContent, /test API failure/);
   assert.match(flatten(root), /Refresh|Vernieuwen/);
+});
+
+test('collapsed control power shortcut sends off and on via widget API', async () => {
+  const {root,notice,calls,window,sdk}=createFixture('airco-control');
+  await window.onHomeyReady(sdk);
+  const power=()=>root.querySelector('.power-button');
+  assert.equal(power().disabled,false);
+  assert.equal(power()['aria-pressed'],'true');
+  await power().listeners.click();
+  assert(calls.some(c=>c[0]==='capability'&&c[1]==='onoff'&&c[2]===false));
+  assert.equal(power()['aria-pressed'],'false');
+  await power().listeners.click();
+  assert(calls.some(c=>c[0]==='capability'&&c[1]==='onoff'&&c[2]===true));
+  assert.equal(power()['aria-pressed'],'true');
+  assert.doesNotMatch(notice.textContent,/geweigerd|mislukt/i);
 });

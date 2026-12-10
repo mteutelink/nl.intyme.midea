@@ -1270,7 +1270,17 @@ export class MideaDevice extends Homey.Device {
       }
 
       state = await new SetStateCommand(this._device, state).execute();
+      if (capability === 'onoff') {
+        // A widget calls the driver directly, so it must wait for the real
+        // device readback and Homey state publication, not just SET acceptance.
+        state = await this.readMideaState();
+        const actual = state.toStateSnapshot().powerOn;
+        if (typeof actual !== 'boolean' || actual !== value)
+          throw new Error('Power state not confirmed by hardware');
+      }
       this._updateState(state);
+      if (capability === 'onoff' && this.hasCapability('onoff'))
+        await this.setCapabilityValue('onoff', value);
       if (
         capability === 'thermostat_fan_speed_percentage' &&
         fanPercentageFromSpeed(state.toStateSnapshot().fanSpeed) !==

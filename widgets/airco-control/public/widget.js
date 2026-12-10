@@ -149,7 +149,7 @@ function status(d) {
 }
 function command(d, c, value) {
   if (!d.available || !c?.writable || busy) return;
-  runAction('/value', {id: d.id, capability: c.id, value});
+  return runAction('/value', {id: d.id, capability: c.id, value});
 }
 async function runAction(path, body) {
   if (busy) return;
@@ -162,7 +162,7 @@ async function runAction(path, body) {
     notice.textContent = path === '/selection' ? '' : tr('saved');
   } catch (error) {
     console.error('Midea widget action failed', error);
-    notice.textContent = tr('writeFailed');
+    notice.textContent = tr('writeFailed') + (error?.message ? ' (' + String(error.message).slice(0,160) + ')' : '');
   } finally {
     busy = false;
     await refresh(true);
@@ -443,10 +443,13 @@ function control(d, compact = false) {
   const state = !d.available ? tr('offline') : power?.value === false ? tr('off') : power?.value === true ? fmt(mode) : tr('unknown');
   const head = heading(d);
   if (power) {
-    const button = btn(power.value === true ? '⏻' : '⏻', () => command(d, power, !power.value), !d.available || !power.writable || typeof power.value !== 'boolean', power.value === true);
+    const isOn = power.value === true;
+    const label = data.language === 'nl' ? (isOn ? 'Uitschakelen' : 'Inschakelen') : (isOn ? 'Turn off' : 'Turn on');
+    const button = btn('', () => command(d, power, !isOn), !d.available || !power.writable || typeof power.value !== 'boolean', isOn);
     button.className = 'power-button';
-    button.setAttribute('aria-label', power.label);
-    button.title = power.label;
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    button.append(el('span','power-symbol','⏻'),el('span','power-label',tr(isOn?'on':'off')));
     head.append(button);
   }
   wrap.append(head);
