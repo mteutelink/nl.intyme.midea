@@ -81,7 +81,10 @@ function createFixture(kind, fail = false) {
     getCapabilities: () => Object.keys(readings),
     hasCapability: id => Object.hasOwn(readings, id),
     getCapabilityValue: id => readings[id],
-    getCapabilityOptions: id => id === 'target_temperature' ? {min:16,max:30,step:1} : ({}),
+    getCapabilityOptions: id => {
+      if (id === 'onoff') throw new Error('Invalid Capability');
+      return id === 'target_temperature' ? {min:16,max:30,step:1} : {};
+    },
     getStoreValue: () => undefined,
     onCapability: async (id,value) => { calls.push(['capability',id,value]); readings[id]=value; },
     getLocalFilterMaintenance: () => ({initialized: false, interval: 240}),
