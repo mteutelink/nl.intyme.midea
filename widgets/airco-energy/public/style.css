@@ -394,3 +394,6 @@ summary { min-height: 25px; }
 
 .chart { height:32px; }
 .energy-history > summary { line-height:24px; }
+
+.energy-history { border-top:1px solid var(--line); padding-top:5px; gap:4px; }
+.energy-history .value { font-size:14px; }
