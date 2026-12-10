@@ -1,3 +1,4 @@
+import {energySource} from './energy-estimate';
 import {
   BooleanCapability,
   DeviceCapabilities,
@@ -370,9 +371,10 @@ export function extendedTasks(
       },
     });
   }
+  const source = energySource(settings.midea_energy_source);
   const format = energyFormat(settings, caps);
   // Never infer energy scaling from a missing or ambiguous B5 feature.
-  if (format && support(caps, 'energyStats', 'powerCal'))
+  if ((source === 'auto' || source === 'native') && format && support(caps, 'energyStats', 'powerCal'))
     tasks.push({
       key: 'energy',
       read: async () => {
@@ -482,7 +484,7 @@ export function extendedTasks(
     ],
   ];
   for (const [setting, group, mapping] of groups)
-    if (settings[setting] === true || settings.midea_auto_telemetry === true)
+    if (settings[setting] === true || settings.midea_auto_telemetry === true || (group === 7 && source === 'outdoor'))
       tasks.push({
         key: 'telemetry.' + group,
         read: async () => {

@@ -9999,6 +9999,45 @@
             "nl": "Uitgebreide Q11-groep 5-diagnostiek (alleen gevalideerd profiel)"
           },
           "value": false
+        },
+        {
+          "id": "midea_energy_source",
+          "type": "dropdown",
+          "label": {
+            "en": "Energy measurement source",
+            "nl": "Bron energiemeting"
+          },
+          "value": "auto",
+          "values": [
+            {
+              "id": "auto",
+              "label": {
+                "en": "Automatic (native only)",
+                "nl": "Automatisch (alleen native)"
+              }
+            },
+            {
+              "id": "native",
+              "label": {
+                "en": "Native energy (group 04)",
+                "nl": "Native energie (groep 04)"
+              }
+            },
+            {
+              "id": "outdoor",
+              "label": {
+                "en": "Outdoor unit power (group 07, estimated kWh)",
+                "nl": "Buitenunitvermogen (groep 07, geschatte kWh)"
+              }
+            },
+            {
+              "id": "disabled",
+              "label": {
+                "en": "Disabled",
+                "nl": "Uitgeschakeld"
+              }
+            }
+          ]
         }
       ]
     }

@@ -385,3 +385,14 @@ test('confirmed dynamic telemetry has priority while background probes are throt
   assert(next.includes('telemetry.2'));
   assert.equal(manager.nextBatch({},caps({}),{midea_auto_telemetry:false},32000).length,0);
 });
+
+ test('explicit outdoor and disabled energy modes never query native group 04', () => {
+  const c = caps({energyStats:true,energyBcd:true});
+  const base = {midea_energy_format:'bcd',midea_auto_telemetry:false};
+  for (const mode of ['outdoor','disabled']) {
+    const keys = ext.extendedTasks({},c,{...base,midea_energy_source:mode}).map(t=>t.key);
+    assert(!keys.includes('energy'));
+    assert.equal(keys.includes('telemetry.7'),mode==='outdoor');
+  }
+  assert(ext.extendedTasks({},c,{...base,midea_energy_source:'native'}).some(t=>t.key==='energy'));
+});

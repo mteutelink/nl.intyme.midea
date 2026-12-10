@@ -1,3 +1,4 @@
+import {ENERGY_STORE, OutdoorEnergyTracker, energySource} from './energy-estimate';
 import {
   FILTER_STORE,
   FilterTracker,
@@ -94,6 +95,8 @@ export class MideaDevice extends Homey.Device {
   private _pendingCapabilityConfiguration = false;
   private _reportedSwingMode?: SWING_MODE;
   private _filterTracker = new FilterTracker();
+  private _outdoorEnergy = new OutdoorEnergyTracker();
+  private _energyEpoch = 0;
 
   private _warnCapabilityOnce(stage: string, id: string, error: unknown) {
     const key = stage + ':' + id;
@@ -328,6 +331,8 @@ export class MideaDevice extends Homey.Device {
   }
   private async _pollExtended(state: DeviceState, initializing: boolean) {
     const settings = this._featureSettings();
+    const source = energySource(settings.midea_energy_source);
+    const energyEpoch = this._energyEpoch;
     for (const [id, value] of basicExtendedReadings(
       state,
       this._capabilities,
@@ -365,16 +370,25 @@ export class MideaDevice extends Homey.Device {
       this._capabilities,
       settings,
     );
+    if (source === 'outdoor' && this.hasCapability('measure_power') && !this.isMideaTelemetryFresh('measure_power')) await this._invalidateOutdoorEnergy();
     if (!tasks.length) return;
     for (const task of tasks) {
       try {
         const readings = await task.read();
+        if (energyEpoch !== this._energyEpoch) break;
         this._featureManager.record(task.key, readings);
         for (const [id, value] of readings) {
           await this._publishExtended(id, value);
           this._telemetryReadAt.set(id, Date.now());
+          if (source === 'outdoor' && task.key === 'telemetry.7' && id === 'measure_outdoor_unit_power' && typeof value === 'number') {
+            await this._publishOutdoorEnergy(value, energyEpoch);
+          }
+        }
+        if (source === 'outdoor' && task.key === 'telemetry.7' && !readings.some(([id]) => id === 'measure_outdoor_unit_power')) {
+          await this._invalidateOutdoorEnergy();
         }
       } catch (error) {
+        if (source === 'outdoor') await this._invalidateOutdoorEnergy();
         this._featureManager.record(task.key, null);
         this.log(
           'Optional query failed: ' + task.key,
@@ -394,6 +408,29 @@ export class MideaDevice extends Homey.Device {
     } catch (error) {
       this.log('Cannot persist feature diagnostics', String(error));
     }
+  }
+
+  private async _invalidateOutdoorEnergy() {
+    this._outdoorEnergy.breakContinuity();
+    this._telemetryReadAt.delete('measure_power');
+    if (this.hasCapability('measure_power')) {
+      try { await this.setCapabilityValue('measure_power', null); }
+      catch (error) { this.log('Cannot clear unavailable energy reading', String(error)); }
+    }
+  }
+
+  private async _publishOutdoorEnergy(watts: number, epoch: number) {
+    if (epoch !== this._energyEpoch) return;
+    this._outdoorEnergy.load(this.getStoreValue(ENERGY_STORE),
+      this.hasCapability('meter_power') ? this.getCapabilityValue('meter_power') : undefined);
+    const total = this._outdoorEnergy.observe(watts, Date.now(), this.getSettings().polling_interval);
+    if (total === undefined) return;
+    // Save before publishing so a restart never loses a published estimate.
+    await this.setStoreValue(ENERGY_STORE,total);
+    if (epoch !== this._energyEpoch) return;
+    await this._publishExtended('measure_power',watts);
+    this._telemetryReadAt.set('measure_power',Date.now());
+    await this._publishExtended('meter_power',Math.floor(total*10000)/10000);
   }
 
   private _registerCore() {
@@ -586,6 +623,8 @@ export class MideaDevice extends Homey.Device {
     this._discoveryReady = false;
     this._failureCount = 0;
     this._telemetryReadAt.clear();
+    this._outdoorEnergy.breakContinuity();
+    this._energyEpoch++;
     this._comparisonTracker.reset();
     this._filterTracker.breakContinuity();
     this._reportedSwingMode = undefined;
@@ -804,6 +843,7 @@ export class MideaDevice extends Homey.Device {
       this._failureCount = 0;
     } catch (err) {
       this._filterTracker.breakContinuity();
+      if (energySource(this.getSettings().midea_energy_source) === 'outdoor') await this._invalidateOutdoorEnergy();
       if (initializing) throw err;
       // Keep polling so the device can become available again after a network outage.
       this._failureCount++;
@@ -972,6 +1012,13 @@ export class MideaDevice extends Homey.Device {
     }
     if (changedKeys.includes('midea_filter_interval'))
       assertFilterInterval(newSettings.midea_filter_interval);
+    if (changedKeys.includes('midea_energy_source')) {
+      this._energyEpoch++;
+      await this._invalidateOutdoorEnergy();
+      this._featureManager.reset();
+      if (this.hasCapability('measure_cycle_energy'))
+        await this.setCapabilityValue('measure_cycle_energy',null);
+    }
     if (changedKeys.includes('midea_experimental_group5')) {
       this._featureManager.reset();
       for (const id of ['measure_fan_speed_outdoor','measure_compressor_runtime','measure_compressor_total_hours','measure_outdoor_fan_target_speed','midea_defrost_phase'])
@@ -987,6 +1034,7 @@ export class MideaDevice extends Homey.Device {
     }
     if (changedKeys.includes('polling_interval')) {
       this._filterTracker.breakContinuity();
+      this._outdoorEnergy.breakContinuity();
       this._initializePolling(+newSettings.polling_interval);
     }
     if (changedKeys.includes('debug_level')) {
