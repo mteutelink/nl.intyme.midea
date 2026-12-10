@@ -401,3 +401,19 @@ summary { min-height: 25px; }
 .airflow-details { padding:3px 6px; }
 .airflow-details > summary { min-height:24px; line-height:24px; }
 .airflow-details > .controls { padding-top:4px; }
+
+.weather-scene { position:relative; overflow:hidden; border-radius:10px; }
+.compact-readings .weather-scene .weather-dial { width:100%; max-width:none; }
+.weather-scene > button { position:absolute; top:44%; width:18%; height:40%; min-height:42px; padding:0; border:0; background:transparent; font-size:clamp(28px,12vw,42px); font-weight:800; line-height:1; }
+.weather-active > button { color:white; }
+.weather-minus { left:1%; } .weather-plus { right:1%; }
+.weather-credit { position:absolute; bottom:2px; right:5px; font-size:8px; color:#dbe7ff; }
+.controls-mode { float:right; margin-right:4px; font-size:16px; }
+.airflow-details > .controls { padding-top:5px; }
+.weather-cloud { animation:weather-drift 20s ease-in-out infinite alternate; }
+.weather-snow { animation:weather-snowfall 6s linear infinite; }
+.weather-rain { animation:weather-rainfall 1.5s linear infinite; }
+@keyframes weather-drift { to { transform:translateX(15px); } }
+@keyframes weather-snowfall { from { transform:translateY(-60px); } to { transform:translate(15px,70px); } }
+@keyframes weather-rainfall { from { transform:translate(15px,-60px); } to { transform:translate(-15px,60px); } }
+@media(prefers-reduced-motion:reduce){.weather-cloud,.weather-snow,.weather-rain{animation:none;}}

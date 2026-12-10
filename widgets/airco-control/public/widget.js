@@ -417,6 +417,23 @@ function comfortControls(d, all) {
   if (buttons.children.length) group.prepend(buttons);
   return group.children.length ? group : el('div', 'sub', tr('noFeature'));
 }
+function paintWeather(svg,w) {
+  const c=w.code,night=w.isDay===false,clear=c===0,cloud=c>=1&&c<=3,fog=c===45||c===48,snow=(c>=71&&c<=77)||c===85||c===86,rain=(c>=51&&c<=67)||(c>=80&&c<=82)||c>=95;
+  const defs=draw(svg,'defs',{}), id='sky-'+(++weatherSceneId);
+  const grad=draw(defs,'linearGradient',{id,x1:'0%',y1:'0%',x2:'0%',y2:'100%'});
+  draw(grad,'stop',{offset:'0%','stop-color':night?'#172641':clear?'#477fa8':'#53677e'});
+  draw(grad,'stop',{offset:'100%','stop-color':night?'#111a2b':'#303e50'});
+  draw(svg,'rect',{width:340,height:172,rx:10,fill:'url(#'+id+')'});
+  if(clear||c===1||c===2){
+    if(night){draw(svg,'path',{d:'M266 9 A16 16 0 1 0 282 33 A15 15 0 0 1 266 9',fill:'#c6d9fc'});for(let i=0;i<16;i++)draw(svg,'circle',{cx:i*83%340,cy:i*29%85,r:i%3===0?1.4:.7,fill:'#dbe7ff',opacity:.65});}
+    else draw(svg,'circle',{cx:264,cy:25,r:14,fill:'#ffe2a1'});
+  }
+  if(cloud||fog||snow||rain){const g=draw(svg,'g',{class:'weather-cloud',fill:'#b9c9dc',opacity:.22});draw(g,'path',{d:'M-25 43Q-5 24 18 32Q31 4 58 22Q83 13 96 37Q123 35 135 57H-25Z M177 25Q193 7 211 18Q233 -6 261 18Q287 11 301 29Q330 21 355 44V53H177Z'});}
+  if(fog)for(let y=35;y<145;y+=28)draw(svg,'path',{d:'M0 '+y+' H340',stroke:'#dbe2ea',opacity:.15,'stroke-width':12});
+  if(snow||rain){const g=draw(svg,'g',{class:snow?'weather-snow':'weather-rain',opacity:.45});for(let i=0;i<34;i++){const x=i*79%340,y=i*43%220-30;if(snow)draw(g,'circle',{cx:x,cy:y,r:1+i%3*.45,fill:'#dbeaff'});else draw(g,'line',{x1:x,y1:y,x2:x-5,y2:y+16,stroke:'#b3d5fa','stroke-width':1.2});}}
+  draw(svg,'rect',{width:340,height:172,rx:10,fill:'#111827',opacity:.12});
+}
+let weatherSceneId=0;
 const controlAirflowExpanded = new Set();
 function control(d, compact = false) {
   const wrap = el('div', 'stack device' + (!d.available ? ' offline' : ''));
@@ -438,28 +455,33 @@ function control(d, compact = false) {
   const outside=cap(d,'measure_temperature.outside');
   const middle=el('div','stack grow');
   if(!compact && d.available && Number.isFinite(inside?.value) && Number.isFinite(target?.value) && Number.isFinite(target.min) && Number.isFinite(target.max) && target.max>target.min){
-    const outsideKnown=Number.isFinite(outside?.value);
-    const gauge=instrument(tr('inside')+' '+fmt(inside)+'; '+(outsideKnown?outside.label+' '+fmt(outside)+'; ':'')+tr('target')+' '+fmt(target),220,112);
-    // Shared Celsius scale encompasses outdoor temperatures and the full setpoint range.
-    const min=Math.floor(Math.min(-20,target.min,inside.value,outsideKnown?outside.value:inside.value)/10)*10;
-    const max=Math.ceil(Math.max(50,target.max,inside.value,outsideKnown?outside.value:inside.value)/10)*10;
-    const point=v=>{const a=Math.PI+(v-min)/(max-min)*Math.PI;return [110+86*Math.cos(a),99+86*Math.sin(a)]};
-    const indoorColor='var(--ink)',outdoorColor='#498ff2';
-    const accent=power?.value===true?({heat:'#f3a14c',cool:'#498ff2',dry:'#36a9a2',auto:'#32a576',fan:'#8494a8',fan_only:'#8494a8'})[mode?.value]||'var(--muted)':'var(--muted)';
-    draw(gauge,'path',{d:'M24 99 A86 86 0 0 1 196 99',fill:'none',stroke:'var(--line)','stroke-width':7,'stroke-linecap':'round'});
-    for(const [v,color,r] of [[inside.value,indoorColor,5],...(outsideKnown?[[outside.value,outdoorColor,5]]:[])]){
-      const [x,y]=point(v);draw(gauge,'circle',{cx:x,cy:y,r,fill:color,stroke:'var(--panel)','stroke-width':1});
-    }
-    const [tx,ty]=point(target.value);draw(gauge,'circle',{cx:tx,cy:ty,r:7,fill:'none',stroke:accent,'stroke-width':2});
-    instrumentText(gauge,outsideKnown?72:110,69,fmt(inside),23,indoorColor);
-    if(outsideKnown)instrumentText(gauge,148,69,fmt(outside),23,outdoorColor);
-    instrumentText(gauge,110,96,fmt(target),22,accent);
+    const gauge=instrument(tr('inside')+' '+fmt(inside)+'; '+tr('target')+' '+fmt(target),340,172);
+    gauge.classList.add('weather-dial');
+    const weather=settings.weather_background!==false ? data.weather : null;
+    const weatherActive=weather && Number.isFinite(weather.code);
+    const night=weatherActive && weather.isDay===false;
+    const color=power?.value===true?({heat:'#f3a14c',cool:'#83baff',dry:'#70d4cb',auto:'#7ac5a2',fan:'#aab6c6',fan_only:'#aab6c6'})[mode?.value]||'#b7c8dd':'#aab6c6';
+    const ink=weatherActive?'#fff':'var(--ink)';
+    if(weatherActive)paintWeather(gauge,weather);
+    const min=target.min,max=target.max;
+    const point=v=>{const a=Math.PI+(Math.max(min,Math.min(max,v))-min)/(max-min)*Math.PI;return [170+88*Math.cos(a),140+88*Math.sin(a)]};
+    draw(gauge,'path',{d:'M82 140 A88 88 0 0 1 258 140',fill:'none',stroke:weatherActive?'rgba(255,255,255,.25)':'var(--line)','stroke-width':8,'stroke-linecap':'round'});
+    draw(gauge,'path',{d:'M82 140 A88 88 0 0 1 258 140',fill:'none',stroke:color,'stroke-width':8,'stroke-linecap':'round',pathLength:100,'stroke-dasharray':Math.max(0,Math.min(100,(inside.value-min)/(max-min)*100))+' 100'});
+    const [ix,iy]=point(inside.value),[tx,ty]=point(target.value);
+    draw(gauge,'circle',{cx:ix,cy:iy,r:5,fill:ink});
+    draw(gauge,'circle',{cx:tx,cy:ty,r:7,fill:'none',stroke:color,'stroke-width':3});
+    instrumentText(gauge,170,106,fmt(inside),39,ink);
+    instrumentText(gauge,170,137,fmt(target),24,color);
+    if(known(outside))draw(gauge,'text',{x:326,y:33,fill:ink,'font-size':21,'font-weight':600,'text-anchor':'end'},fmt(outside));
     const step=Number.isFinite(target.step)&&target.step>0?target.step:1;
     const change=delta=>Math.round((target.value+delta)*1000)/1000;
     const minus=btn('−',()=>command(d,target,change(-step)),!target.writable||change(-step)<target.min);
     const plus=btn('+',()=>command(d,target,change(step)),!target.writable||change(step)>target.max);
     minus.setAttribute('aria-label',tr('target')+' −');plus.setAttribute('aria-label',tr('target')+' +');
-    middle.append(append(el('div','gauge-inline'),minus,gauge,plus));
+    const scene=append(el('div','weather-scene'+(weatherActive?' weather-active':'')),gauge,minus,plus);
+    minus.classList.add('weather-minus');plus.classList.add('weather-plus');
+    if(weatherActive){const credit=el('a','weather-credit','Open-Meteo');credit.href='https://open-meteo.com/';credit.target='_blank';credit.rel='noopener noreferrer';scene.append(credit);}
+    middle.append(scene);
   } else {
     middle.append(append(el('div','row spread'),el('strong','large',fmt(inside)),...(known(outside)?[el('strong','outside-reading',fmt(outside))]:[])));
     if(target)middle.append(append(el('div','row spread'),el('small','',tr('target')),adjustment(d,target)));
@@ -500,11 +522,13 @@ function control(d, compact = false) {
       );
     }
   }
-  if (ctr.children.length) wrap.append(ctr);
-  if(airflow.children.length){
+  if(ctr.children.length || airflow.children.length){
     const details=el('details','airflow-details');
     details.open=controlAirflowExpanded.has(d.id);
-    details.append(el('summary','sub',data.language==='nl'?'Ventilator & swing':'Fan & swing'),airflow);
+    const summary=el('summary','sub','Controls');
+    const modeIcons={auto:'↻',heat:'☀',cool:'❄',dry:'◈',fan:'✣',fan_only:'✣'};
+    if(power?.value===true && modeIcons[mode?.value]){const symbol=el('span','controls-mode',modeIcons[mode.value]);symbol.title=fmt(mode);symbol.style.color=({heat:'#f3a14c',cool:'#83baff',dry:'#70d4cb',auto:'#7ac5a2'})[mode.value]||'var(--muted)';summary.append(symbol);}
+    details.append(summary,ctr,airflow);
     details.addEventListener('toggle',()=>{if(!details.isConnected)return;if(details.open)controlAirflowExpanded.add(d.id);else controlAirflowExpanded.delete(d.id);updateHeight();});
     wrap.append(details);
   }
@@ -514,7 +538,7 @@ function control(d, compact = false) {
     ]);
     if (extras) wrap.append(extras);
     const comfort=comfortControls(d,false);
-    if(comfort.className==='controls')wrap.append(comfort);
+    if(comfort.className==='controls'){const details=wrap.querySelector('.airflow-details');if(details)details.append(comfort);else wrap.append(comfort);}
   }
   return wrap;
 }
@@ -772,7 +796,7 @@ async function requestSnapshot() {
   let timeout;
   try {
     return await Promise.race([
-      H.api('POST', '/snapshot', {instance}),
+      H.api('POST', '/snapshot', {instance,weather:settings.weather_background!==false}),
       new Promise((resolve, reject) => {
         timeout = setTimeout(
           () => reject(new Error('Snapshot timeout')),

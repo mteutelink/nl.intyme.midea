@@ -14,6 +14,15 @@
       "value": 15,
       "min": 5,
       "max": 60
+    },
+    {
+      "id": "weather_background",
+      "type": "checkbox",
+      "title": {
+        "en": "Dynamic weather background (approximate Homey location shared with Open-Meteo)",
+        "nl": "Dynamische weerachtergrond (globale Homey-locatie gedeeld met Open-Meteo)"
+      },
+      "value": true
     }
   ],
   "api": {

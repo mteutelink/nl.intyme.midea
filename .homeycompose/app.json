@@ -20,7 +20,9 @@
   "category": [
     "climate"
   ],
-  "permissions": [],
+  "permissions": [
+    "homey:manager:geolocation"
+  ],
   "images": {
     "small": "/assets/images/app-small.png",
     "large": "/assets/images/app-large.png",
