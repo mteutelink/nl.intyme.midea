@@ -7,6 +7,7 @@ on:
       - feature/smart-filter-management
       - feature/status-and-diagnostics
       - feature/2.0.1
+      - feature/2.1.0
       - develop
       - master
   pull_request:
@@ -19,25 +20,37 @@ permissions:
 
 jobs:
   library:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
+      - name: Resolve exact library revision from app dependency
+        id: library-ref
+        run: |
+          node -e 'const p=require("./package.json");const sha=p.dependencies["midea-msmarthome-ac-euosk105"].split("#").pop();if(!/^[a-f0-9]{40}$/.test(sha))throw Error("Library must be pinned");console.log("sha="+sha)' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
           repository: mteutelink/midea-msmarthome-ac-euosk105
-          ref: d3decb68d62e0b684c53b5be845331e0e0b7bb1a
+          ref: ${{ steps.library-ref.outputs.sha }}
+          path: library
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install
+        working-directory: library
       - run: npm run test:all
+        working-directory: library
       - run: npm pack --dry-run
+        working-directory: library
       - name: Audit production dependencies (review before release)
         run: npm audit --omit=dev --audit-level=high
+        working-directory: library
         continue-on-error: true
 
   homey:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,6 +58,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Use HTTPS for public GitHub dependencies
+        run: git config --global url.https://github.com/.insteadOf ssh://git@github.com/
       - run: npm ci
       - run: npm run test:capabilities
       - name: Audit production dependencies (review before release)
@@ -52,7 +67,7 @@ jobs:
         continue-on-error: true
 
   homey-manifest:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,6 +75,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Use HTTPS for public GitHub dependencies
+        run: git config --global url.https://github.com/.insteadOf ssh://git@github.com/
       - run: npm ci
       - name: Validate Homey Compose and dashboard packages
         run: npm exec --yes --package=homey -- homey app validate --level debug

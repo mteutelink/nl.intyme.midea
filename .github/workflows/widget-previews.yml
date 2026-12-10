@@ -16,7 +16,7 @@ concurrency:
 jobs:
   render:
     if: github.ref == 'refs/heads/feature/2.1.0'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
