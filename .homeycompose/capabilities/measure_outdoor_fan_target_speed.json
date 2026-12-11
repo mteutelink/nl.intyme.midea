@@ -1,0 +1,17 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Outdoor fan target speed",
+    "nl": "Gewenst buitenventilatortoerental"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 0,
+  "units": {
+    "en": "rpm",
+    "nl": "rpm"
+  },
+  "icon": "/assets/capabilities/measure_outdoor_fan_target_speed.svg"
+}

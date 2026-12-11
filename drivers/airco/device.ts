@@ -1,4 +1,20 @@
-import {sampleEnergy} from '../../lib/widget-energy';
+import {publishReportedState} from './control/state-mapping';
+import {TelemetryDiagnostics} from './telemetry/diagnostics';
+import {telemetryFresh} from './telemetry/freshness';
+import {recoverDeviceAddress} from './connection/address-recovery';
+import {applyClimateControl} from './control/climate-control';
+import {
+  ENERGY_STORE,
+  OutdoorEnergyTracker,
+  energySource,
+} from './energy-estimate';
+import {
+  FILTER_STORE,
+  FilterTracker,
+  assertFilterInterval,
+  cleanFilterRecord,
+  filterStatusText,
+} from './filter-maintenance';
 import {ComparisonTracker} from './flow-comparisons';
 import {FeatureManager} from './feature-manager';
 import {
@@ -16,12 +32,8 @@ import {
   supportedHomeyCapabilities,
   capabilityOptions,
   assertSupported,
-  temperatureOptions,
   swingingLouverCapabilities,
-  fanModeFromSpeed,
   fanPercentageFromSpeed,
-  fanSpeedFromPercentage,
-  fanSliderFromPercentage,
   fanPercentageFromSlider,
 } from './capabilities';
 import Homey from 'homey';
@@ -40,11 +52,7 @@ import {
   SetStateCommand,
   _LOGGER,
 } from 'midea-msmarthome-ac-euosk105';
-import {
-  FAN_SPEED,
-  OPERATIONAL_MODE,
-  SWING_MODE,
-} from 'midea-msmarthome-ac-euosk105/dist/DeviceState';
+import {SWING_MODE} from 'midea-msmarthome-ac-euosk105/dist/DeviceState';
 
 export class MideaDevice extends Homey.Device {
   public _device: MDevice;
@@ -58,11 +66,38 @@ export class MideaDevice extends Homey.Device {
   private _operationTail: Promise<void> = Promise.resolve();
   private _extendedListeners = new Set<string>();
   private _featureManager = new FeatureManager();
+  private _telemetryReadAt = new Map<string, number>();
+
+  public isMideaOutdoorTemperatureFresh(): boolean {
+    const at = this._telemetryReadAt.get('measure_temperature.outside');
+    return (
+      at !== undefined &&
+      Date.now() - at <=
+        Math.max(
+          45000,
+          Number(this.getSettings().polling_interval) * 3000 || 45000,
+        )
+    );
+  }
+
+  /** Widget freshness is based on successful samples, including unchanged values. */
+  public isMideaTelemetryFresh(id: string, now = Date.now()): boolean {
+    return telemetryFresh(
+      this._telemetryReadAt,
+      id,
+      this.getSettings().polling_interval,
+      now,
+    );
+  }
+
   private _coreListeners = new Set<string>();
   private _comparisonTracker = new ComparisonTracker();
   private _capabilityWarnings = new Set<string>();
   private _pendingCapabilityConfiguration = false;
   private _reportedSwingMode?: SWING_MODE;
+  private _filterTracker = new FilterTracker();
+  private _outdoorEnergy = new OutdoorEnergyTracker();
+  private _energyEpoch = 0;
 
   private _warnCapabilityOnce(stage: string, id: string, error: unknown) {
     const key = stage + ':' + id;
@@ -148,6 +183,15 @@ export class MideaDevice extends Homey.Device {
     return run;
   }
 
+  private readonly _diagnostics = new TelemetryDiagnostics({
+    getDevice: () => this._device,
+    serial: operation => this._serial(operation),
+    log: (...args) => this.log(...args),
+    getName: () => this.getName(),
+    hasCapability: id => this.hasCapability(id),
+    getCapabilityValue: id => this.getCapabilityValue(id),
+  });
+
   private _registerExtended(id: string) {
     if (EXTENDED_WRITABLE.includes(id))
       this._registerListener(id, this._extendedListeners);
@@ -164,22 +208,6 @@ export class MideaDevice extends Homey.Device {
     if (this.getCapabilityValue(id) !== value)
       await this.setCapabilityValue(id, value);
     await this._observeComparison(id, value);
-    if (id === 'meter_power' && typeof value === 'number') {
-      try {
-        const previous = this.getStoreValue('mideaWidgetDailyEnergy');
-        const next = sampleEnergy(
-          previous,
-          value,
-          Date.now(),
-          this.homey.clock.getTimezone(),
-          String(this.getSettings().midea_energy_format ?? 'auto'),
-        );
-        if (next && next !== previous)
-          await this.setStoreValue('mideaWidgetDailyEnergy', next);
-      } catch (error) {
-        this.log('Widget energy history unavailable', String(error));
-      }
-    }
   }
 
   private _featureSettings() {
@@ -189,14 +217,18 @@ export class MideaDevice extends Homey.Device {
       : [];
     return {...this.getSettings(), midea_confirmed_basic: confirmed};
   }
+
   public readMideaState() {
     return new GetStateCommand(
       this._device,
       stateProfile(this.getSettings()),
     ).execute();
   }
+
   private async _pollExtended(state: DeviceState, initializing: boolean) {
     const settings = this._featureSettings();
+    const source = energySource(settings.midea_energy_source);
+    const energyEpoch = this._energyEpoch;
     for (const [id, value] of basicExtendedReadings(
       state,
       this._capabilities,
@@ -229,23 +261,53 @@ export class MideaDevice extends Homey.Device {
         this.log('Feature refresh failed', String(error));
       }
     }
-    const task = this._featureManager.next(
+    const tasks = this._featureManager.nextBatch(
       this._device,
       this._capabilities,
       settings,
     );
-    if (!task) return;
-    try {
-      const readings = await task.read();
-      this._featureManager.record(task.key, readings);
-      for (const [id, value] of readings)
-        await this._publishExtended(id, value);
-    } catch (error) {
-      this._featureManager.record(task.key, null);
-      this.log(
-        'Optional query failed: ' + task.key,
-        error instanceof Error ? error.message : String(error),
-      );
+    if (
+      source === 'outdoor' &&
+      this.hasCapability('measure_power') &&
+      !this.isMideaTelemetryFresh('measure_power')
+    )
+      await this._invalidateOutdoorEnergy();
+    if (!tasks.length) return;
+    for (const task of tasks) {
+      try {
+        const readings = await task.read();
+        if (energyEpoch !== this._energyEpoch) break;
+        this._featureManager.record(task.key, readings);
+        for (const [id, value] of readings) {
+          await this._publishExtended(id, value);
+          this._telemetryReadAt.set(id, Date.now());
+          if (
+            source === 'outdoor' &&
+            task.key === 'telemetry.7' &&
+            id === 'measure_outdoor_unit_power' &&
+            typeof value === 'number'
+          ) {
+            await this._publishOutdoorEnergy(value, energyEpoch);
+          }
+        }
+        if (
+          source === 'outdoor' &&
+          task.key === 'telemetry.7' &&
+          !readings.some(([id]) => id === 'measure_outdoor_unit_power')
+        ) {
+          await this._invalidateOutdoorEnergy();
+        }
+      } catch (error) {
+        if (source === 'outdoor') await this._invalidateOutdoorEnergy();
+        this._featureManager.record(task.key, null);
+        this.log(
+          'Optional query failed: ' + task.key,
+          error instanceof Error ? error.message : String(error),
+        );
+        // A transport failure can affect later groups, too. Do not send a
+        // burst of additional queries after a failed optional request.
+        break;
+      }
     }
     // Diagnostic evidence contains feature identifiers and probe outcomes only.
     try {
@@ -256,6 +318,43 @@ export class MideaDevice extends Homey.Device {
     } catch (error) {
       this.log('Cannot persist feature diagnostics', String(error));
     }
+  }
+
+  private async _invalidateOutdoorEnergy() {
+    this._outdoorEnergy.breakContinuity();
+    this._telemetryReadAt.delete('measure_power');
+    if (this.hasCapability('measure_power')) {
+      try {
+        await this.setCapabilityValue('measure_power', null);
+      } catch (error) {
+        this.log('Cannot clear unavailable energy reading', String(error));
+      }
+    }
+  }
+
+  private async _publishOutdoorEnergy(watts: number, epoch: number) {
+    if (epoch !== this._energyEpoch) return;
+    this._outdoorEnergy.load(
+      this.getStoreValue(ENERGY_STORE),
+      this.hasCapability('meter_power')
+        ? this.getCapabilityValue('meter_power')
+        : undefined,
+    );
+    const total = this._outdoorEnergy.observe(
+      watts,
+      Date.now(),
+      this.getSettings().polling_interval,
+    );
+    if (total === undefined) return;
+    // Save before publishing so a restart never loses a published estimate.
+    await this.setStoreValue(ENERGY_STORE, total);
+    if (epoch !== this._energyEpoch) return;
+    await this._publishExtended('measure_power', watts);
+    this._telemetryReadAt.set('measure_power', Date.now());
+    await this._publishExtended(
+      'meter_power',
+      Math.floor(total * 10000) / 10000,
+    );
   }
 
   private _registerCore() {
@@ -296,6 +395,90 @@ export class MideaDevice extends Homey.Device {
     });
   }
 
+  public getLocalFilterMaintenance(
+    interval = this.getSettings().midea_filter_interval,
+  ) {
+    this._filterTracker.load(this.getStoreValue(FILTER_STORE));
+    return this._filterTracker.view(interval);
+  }
+
+  private async _publishLocalFilter(
+    interval = this.getSettings().midea_filter_interval,
+  ) {
+    const view = this.getLocalFilterMaintenance(interval);
+    const readings: [string, string | boolean | number][] = [
+      [
+        'midea_filter_status',
+        filterStatusText(view.status, this.homey.i18n.getLanguage()),
+      ],
+    ];
+    if (view.initialized) {
+      readings.push(
+        ['alarm_filter_local', view.due],
+        ['measure_filter_hours', view.usedHours],
+        ['measure_filter_remaining_hours', view.remainingHours],
+        ['measure_filter_life', view.percent],
+        ['midea_filter_last_cleaned', view.cleanedAt],
+      );
+    }
+    for (const [id, value] of readings) {
+      try {
+        await this._publishExtended(id, value);
+      } catch (error) {
+        this.error('Local filter capability ' + id, error);
+      }
+    }
+  }
+
+  private async _sampleLocalFilter(state: DeviceState) {
+    try {
+      const settings = this.getSettings();
+      this._filterTracker.load(this.getStoreValue(FILTER_STORE));
+      const power = state.toStateSnapshot().powerOn;
+      this._filterTracker.observe(power, Date.now(), settings.polling_interval);
+      const checkpoint = this._filterTracker.checkpoint(power !== true);
+      if (checkpoint) {
+        await this.setStoreValue(FILTER_STORE, checkpoint);
+        this._filterTracker.markSaved(checkpoint);
+      }
+      await this._publishLocalFilter(settings.midea_filter_interval);
+    } catch (error) {
+      this.error('Local filter tracking failed', error);
+    }
+  }
+
+  public confirmLocalFilterCleaning() {
+    return this._serial(async () => {
+      const record = cleanFilterRecord(Date.now());
+      await this.setStoreValue(FILTER_STORE, record);
+      this._filterTracker.replace(record);
+      await this._publishLocalFilter();
+      try {
+        await this.homey.flow
+          .getDeviceTriggerCard('midea_filter_cleaned')
+          .trigger(
+            this,
+            {cleaned_at: new Date(record.cleanedAt).toISOString()},
+            {},
+          );
+      } catch (error) {
+        this.error('Filter cleaned Flow failed', error);
+      }
+    });
+  }
+
+  public setLocalFilterInterval(value: unknown) {
+    const interval = assertFilterInterval(value);
+    return this._serial(async () => {
+      await this.setSettings({midea_filter_interval: interval});
+      await this._publishLocalFilter(interval);
+    });
+  }
+
+  public refreshLocalFilter() {
+    return this._serial(() => this._publishLocalFilter());
+  }
+
   public resetMideaFilter() {
     return this._serial(async () => {
       if (!this.hasCapability('alarm_filter'))
@@ -319,40 +502,13 @@ export class MideaDevice extends Homey.Device {
   }
 
   private async _recoverAddress(candidate?: MDevice): Promise<boolean> {
-    const {id} = this.getData();
-    const {host, port, token, key} = this.getStore();
-    if (!token || !key) return false;
-    const found =
-      candidate ??
-      (await MDriver.listDevices()).find(
-        device => device.deviceContext.id === id,
-      );
-    if (!found || found.deviceContext.id !== id) return false;
-    const next = found.deviceContext;
-    if (!candidate && next.host === host && next.port === port) return false;
-
-    const previous = this._device;
-    let adopted = false;
-    try {
-      await found.authenticate(new LANSecurityContext(token, key));
-      const stored = this.getStore();
-      if (
-        this._device !== previous ||
-        stored.host !== host ||
-        stored.port !== port ||
-        stored.token !== token ||
-        stored.key !== key
-      )
-        return false;
-      if (next.host !== host) await this.setStoreValue('host', next.host);
-      if (next.port !== port) await this.setStoreValue('port', next.port);
-      previous?.close();
-      this._device = found;
-      adopted = true;
-      return true;
-    } finally {
-      if (!adopted) found.close();
-    }
+    return recoverDeviceAddress(
+      this,
+      candidate,
+      () => MDriver.listDevices(),
+      (found, token, key) =>
+        found.authenticate(new LANSecurityContext(token, key)),
+    );
   }
 
   /**
@@ -360,8 +516,14 @@ export class MideaDevice extends Homey.Device {
    */
   async onInit(connectedDevice?: MDevice) {
     this.log('Midea AC [' + this.getName() + '] initializing ...');
+    this._diagnostics.stop('device-reinitializing');
+    this._diagnostics.ready = false;
     this._failureCount = 0;
+    this._telemetryReadAt.clear();
+    this._outdoorEnergy.breakContinuity();
+    this._energyEpoch++;
     this._comparisonTracker.reset();
+    this._filterTracker.breakContinuity();
     this._reportedSwingMode = undefined;
     if (this._intervalId) this.homey.clearInterval(this._intervalId);
     if (!connectedDevice) this._device?.close();
@@ -423,6 +585,7 @@ export class MideaDevice extends Homey.Device {
         +settings.max_number_of_errors_before_device_unavailable;
       this._initializePolling(settings.polling_interval);
 
+      this._diagnostics.ready = true;
       this.log('Midea AC [' + this.getName() + '] initialized successfully');
     } catch (err) {
       this.error(
@@ -559,6 +722,7 @@ export class MideaDevice extends Homey.Device {
       try {
         state = await this.readMideaState();
       } catch (error) {
+        this._filterTracker.breakContinuity();
         if (!(await this.recoverAddress())) throw error;
         state = await this.readMideaState();
       }
@@ -567,6 +731,7 @@ export class MideaDevice extends Homey.Device {
       this._registerCore();
       for (const id of EXTENDED_WRITABLE) this._registerExtended(id);
       this._updateState(state);
+      await this._sampleLocalFilter(state);
       if (includeOptional) await this._pollExtended(state, initializing);
       if (this._failureCount >= this._maximumFailureCount)
         await this.setAvailable();
@@ -574,6 +739,9 @@ export class MideaDevice extends Homey.Device {
       // AT THS STAGE REFRESHING HAS BEEN SUCCESFUL, WHICH RESETS THE FAILURE COUNT
       this._failureCount = 0;
     } catch (err) {
+      this._filterTracker.breakContinuity();
+      if (energySource(this.getSettings().midea_energy_source) === 'outdoor')
+        await this._invalidateOutdoorEnergy();
       if (initializing) throw err;
       // Keep polling so the device can become available again after a network outage.
       this._failureCount++;
@@ -609,97 +777,15 @@ export class MideaDevice extends Homey.Device {
     const reported = state.toStateSnapshot();
     this._reportedSwingMode =
       typeof reported.swingMode === 'number' ? reported.swingMode : undefined;
-    this._setStateValue('onoff', state.powerOn);
-    if (state.powerOn) {
-      switch (state.operationalMode) {
-        case OPERATIONAL_MODE.AUTO:
-          this._setStateValue('thermostat_mode', 'auto');
-          break;
-        case OPERATIONAL_MODE.COOL:
-          this._setStateValue('thermostat_mode', 'cool');
-          break;
-        case OPERATIONAL_MODE.HEAT:
-          this._setStateValue('thermostat_mode', 'heat');
-          break;
-        case OPERATIONAL_MODE.DRY:
-          this._setStateValue('thermostat_mode', 'dry');
-          break;
-        case OPERATIONAL_MODE.FAN:
-          this._setStateValue('thermostat_mode', 'fan');
-          break;
-      }
-    } else {
-      this._setStateValue('thermostat_mode', 'off');
-    }
-    this._setStateValue('thermostat_boost', state.turboMode);
-
-    if (this._capabilities) {
-      const options = temperatureOptions(
-        this._capabilities,
-        state.operationalMode,
-      );
-      if (Object.keys(options).length) {
-        void this._applyCapabilityOptions('target_temperature', options);
-      }
-    }
-    this._setStateValue('target_temperature', state.targetTemperature);
-    if (
-      state.operationalMode == OPERATIONAL_MODE.FAN &&
-      reported.indoorTemperature !== undefined
-    ) {
-      this._setStateValue('target_temperature', state.indoorTemperature);
-    }
-    if (reported.indoorTemperature !== undefined)
-      this._setStateValue('measure_temperature', state.indoorTemperature);
-
-    if (
-      reported.outdoorTemperature !== undefined &&
-      state.outdoorTemperature < 60
-    ) {
-      this._setStateValue(
-        'measure_temperature.outside',
-        state.outdoorTemperature,
-      );
-    } else {
-      this.log(
-        'Ignoring invalid outdoor temperature:',
-        state.outdoorTemperature,
-      );
-    }
-
-    const fanMode = fanModeFromSpeed(reported.fanSpeed);
-    if (fanMode !== undefined)
-      this._setStateValue('thermostat_fan_speed', fanMode);
-    const fanPercentage = fanPercentageFromSpeed(reported.fanSpeed);
-    if (fanPercentage !== undefined)
-      this._setStateValue(
-        'thermostat_fan_speed_percentage',
-        fanSliderFromPercentage(fanPercentage),
-      );
-    switch (state.swingMode) {
-      case SWING_MODE.OFF:
-        this._setStateValue('thermostat_swing_mode', 'off');
-        break;
-      case SWING_MODE.BOTH:
-        this._setStateValue('thermostat_swing_mode', 'both');
-        break;
-      case SWING_MODE.VERTICAL:
-        this._setStateValue('thermostat_swing_mode', 'vertical');
-        break;
-      case SWING_MODE.HORIZONTAL:
-        this._setStateValue('thermostat_swing_mode', 'horizontal');
-        break;
-    }
-    // Clear only the axes confirmed to be swinging, without sending a SET.
-    for (const id of swingingLouverCapabilities(this._reportedSwingMode)) {
-      this._setStateValue(id, '0');
-    }
-    this._setStateValue('thermostat_eco', state.ecoMode);
-    if (reported.freezeProtectionMode !== undefined)
-      this._setStateValue(
-        'thermostat_freeze_protection',
-        state.freezeProtectionMode,
-      );
+    publishReportedState(
+      state,
+      this._capabilities,
+      this._reportedSwingMode,
+      this._telemetryReadAt,
+      (id, value) => this._setStateValue(id, value),
+      (id, options) => this._applyCapabilityOptions(id, options),
+      (...args) => this.log(...args),
+    );
   }
 
   /**
@@ -726,7 +812,72 @@ export class MideaDevice extends Homey.Device {
     newSettings: {[key: string]: boolean | string | number | undefined | null};
     changedKeys: string[];
   }): Promise<string | void> {
+    if (
+      newSettings.midea_discovery_enabled === true &&
+      changedKeys.some(key =>
+        [
+          'midea_discovery_enabled',
+          'midea_discovery_group',
+          'midea_discovery_raw',
+        ].includes(key),
+      )
+    ) {
+      const group = Number(newSettings.midea_discovery_group ?? '6');
+      if (!Number.isInteger(group) || group < 0 || group > 15)
+        throw new Error('Invalid telemetry discovery group');
+      if (
+        !this._diagnostics.ready ||
+        this._diagnostics.pending ||
+        this._diagnostics.session ||
+        this._diagnostics.busy ||
+        newSettings.midea_validation_enabled === true
+      )
+        throw new Error(
+          'Device not ready or diagnostic session already running',
+        );
+      // Do not block the settings dialog on an experimental LAN timeout.
+      void this._diagnostics.discover(
+        group,
+        newSettings.midea_discovery_raw === true,
+      );
+    }
+    if (changedKeys.includes('midea_filter_interval'))
+      assertFilterInterval(newSettings.midea_filter_interval);
+    if (changedKeys.includes('midea_energy_source')) {
+      this._energyEpoch++;
+      await this._invalidateOutdoorEnergy();
+      this._featureManager.reset();
+      if (this.hasCapability('measure_cycle_energy'))
+        await this.setCapabilityValue('measure_cycle_energy', null);
+    }
+    if (changedKeys.includes('midea_experimental_group5')) {
+      this._featureManager.reset();
+      for (const id of [
+        'measure_fan_speed_outdoor',
+        'measure_compressor_runtime',
+        'measure_compressor_total_hours',
+        'measure_outdoor_fan_target_speed',
+        'midea_defrost_phase',
+      ])
+        this._telemetryReadAt.delete(id);
+      if (newSettings.midea_experimental_group5 !== true) {
+        for (const id of [
+          'measure_compressor_runtime',
+          'measure_compressor_total_hours',
+          'measure_outdoor_fan_target_speed',
+          'midea_defrost_phase',
+        ])
+          if (this.hasCapability(id)) await this.removeCapability(id);
+      }
+    }
+    if (changedKeys.includes('midea_validation_enabled')) {
+      if (newSettings.midea_validation_enabled === true)
+        this._diagnostics.start();
+      else this._diagnostics.stop('user-disabled');
+    }
     if (changedKeys.includes('polling_interval')) {
+      this._filterTracker.breakContinuity();
+      this._outdoorEnergy.breakContinuity();
       this._initializePolling(+newSettings.polling_interval);
     }
     if (changedKeys.includes('debug_level')) {
@@ -754,6 +905,8 @@ export class MideaDevice extends Homey.Device {
    * onDeleted is called when the user deleted the device.
    */
   async onDeleted() {
+    this._diagnostics.stop('device-deleted');
+    this._diagnostics.ready = false;
     this.homey.clearInterval(this._intervalId);
     this._device?.close();
     this.log('Midea AC [' + this.getName() + '] has been deleted');
@@ -777,6 +930,8 @@ export class MideaDevice extends Homey.Device {
     );
     try {
       this._updatingState = true;
+      if (capability === 'onoff' || capability === 'thermostat_mode')
+        this._filterTracker.breakContinuity();
       if (EXTENDED_WRITABLE.includes(capability)) {
         if (!this.hasCapability(capability))
           throw new Error('Capability not available');
@@ -807,158 +962,27 @@ export class MideaDevice extends Homey.Device {
           state.operationalMode,
         );
       }
-      switch (capability) {
-        case 'onoff':
-          state.powerOn = value;
-          break;
-        case 'target_temperature':
-          state.targetTemperature = value;
-          break;
-        case 'thermostat_mode': {
-          switch (value) {
-            case 'auto':
-              state.powerOn = true;
-              state.operationalMode = OPERATIONAL_MODE.AUTO;
-              break;
-            case 'cool':
-              state.powerOn = true;
-              state.operationalMode = OPERATIONAL_MODE.COOL;
-              break;
-            case 'heat':
-              state.powerOn = true;
-              state.operationalMode = OPERATIONAL_MODE.HEAT;
-              break;
-            case 'dry':
-              state.powerOn = true;
-              state.operationalMode = OPERATIONAL_MODE.DRY;
-              break;
-            case 'fan':
-              state.powerOn = true;
-              state.operationalMode = OPERATIONAL_MODE.FAN;
-              break;
-            case 'off':
-              state.powerOn = false;
-              break; /* this behaves exactly the same as the onoff button */
-            default:
-              this.log(
-                "Value '" +
-                  value +
-                  "' for capability 'thermostat_mode' does not exist",
-              );
-              break;
-          }
-          break;
-        }
-        case 'thermostat_boost': {
-          if (value) {
-            /* boost mode disables ECO and freeze protection */
-            state.ecoMode = false;
-            state.freezeProtectionMode = false;
-          }
-          state.turboMode = value;
-          break; /* only available in thermostat_mode 'heat' or 'cool' */
-        }
-        case 'thermostat_eco': {
-          /* only available in thermostat_mode 'cool' */
-          if (value) {
-            state.operationalMode = OPERATIONAL_MODE.COOL;
-
-            /* ECO mode disables boost and freeze protection */
-            state.turboMode = false;
-            state.freezeProtectionMode = false;
-          }
-          state.ecoMode = value;
-          break;
-        }
-        case 'thermostat_freeze_protection': {
-          /* only available in thermostat_mode 'heat' */
-          if (value) {
-            state.operationalMode = OPERATIONAL_MODE.HEAT;
-
-            /* freeze protection mode disables boost and ECO */
-            state.ecoMode = false;
-            state.turboMode = false;
-          }
-          state.freezeProtectionMode = value;
-          break;
-        }
-        case 'thermostat_fan_speed_percentage':
-          if (!this.hasCapability(capability))
-            throw new Error('Capability not available');
-          state.fanSpeed = fanSpeedFromPercentage(
-            this._capabilities,
-            fanPercentageFromSlider(value),
-            state.operationalMode,
-          );
-          break;
-        case 'thermostat_fan_speed': {
-          switch (value) {
-            case 'auto': {
-              if (state.operationalMode == OPERATIONAL_MODE.AUTO) {
-                state.fanSpeed =
-                  FAN_SPEED.FIXED; /* this is the default setting when thermostat_mode in 'auto' */
-              } else {
-                state.fanSpeed =
-                  FAN_SPEED.AUTO; /* only available in thermostat_mode 'heat' or 'cool' */
-              }
-              break;
-            }
-            case 'silent':
-              state.fanSpeed = FAN_SPEED.SILENT;
-              break;
-            case 'low':
-              state.fanSpeed = FAN_SPEED.LOW;
-              break;
-            case 'medium':
-              state.fanSpeed = FAN_SPEED.MEDIUM;
-              break;
-            case 'high':
-              state.fanSpeed = FAN_SPEED.HIGH;
-              break;
-            case 'full':
-              state.fanSpeed = FAN_SPEED.FULL;
-              break;
-            default:
-              this.log(
-                "Value '" +
-                  value +
-                  "' for capability 'thermostat_fan_speed' does not exist",
-              );
-              break;
-          }
-          break;
-        }
-        case 'thermostat_swing_mode': {
-          switch (value) {
-            case 'off':
-              state.swingMode = SWING_MODE.OFF;
-              break;
-            case 'both':
-              state.swingMode = SWING_MODE.BOTH;
-              break;
-            case 'vertical':
-              state.swingMode = SWING_MODE.VERTICAL;
-              break;
-            case 'horizontal':
-              state.swingMode = SWING_MODE.HORIZONTAL;
-              break;
-            default:
-              this.log(
-                "Value '" +
-                  value +
-                  "' for capability 'thermostat_swing_mode' does not exist",
-              );
-              break;
-          }
-          break;
-        }
-        default:
-          this.log("Capability '" + capability + "' does not exist");
-          break;
-      }
+      applyClimateControl(
+        state,
+        capability,
+        value,
+        this._capabilities,
+        this.hasCapability(capability),
+        message => this.log(message),
+      );
 
       state = await new SetStateCommand(this._device, state).execute();
+      if (capability === 'onoff') {
+        // A widget calls the driver directly, so it must wait for the real
+        // device readback and Homey state publication, not just SET acceptance.
+        state = await this.readMideaState();
+        const actual = state.toStateSnapshot().powerOn;
+        if (typeof actual !== 'boolean' || actual !== value)
+          throw new Error('Power state not confirmed by hardware');
+      }
       this._updateState(state);
+      if (capability === 'onoff' && this.hasCapability('onoff'))
+        await this.setCapabilityValue('onoff', value);
       if (
         capability === 'thermostat_fan_speed_percentage' &&
         fanPercentageFromSpeed(state.toStateSnapshot().fanSpeed) !==

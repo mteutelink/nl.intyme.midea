@@ -1,0 +1,28 @@
+{
+  "id": "midea_filter_set_interval",
+  "title": {
+    "en": "Set local filter interval",
+    "nl": "Lokaal filterinterval instellen"
+  },
+  "titleFormatted": {
+    "en": "Set local filter interval to [[hours]] hours",
+    "nl": "Stel lokaal filterinterval in op [[hours]] uur"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco"
+    },
+    {
+      "name": "hours",
+      "type": "number",
+      "min": 200,
+      "max": 2000,
+      "placeholder": {
+        "en": "200–2000 hours",
+        "nl": "200–2000 uur"
+      }
+    }
+  ]
+}

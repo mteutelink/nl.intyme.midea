@@ -1,0 +1,17 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Estimated hours until cleaning",
+    "nl": "Geschatte uren tot reiniging"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 1,
+  "units": {
+    "en": "h",
+    "nl": "h"
+  },
+  "icon": "/assets/capabilities/measure_filter_remaining_hours.svg"
+}

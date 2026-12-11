@@ -1,0 +1,12 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Last confirmed filter cleaning",
+    "nl": "Laatste bevestigde filterreiniging"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "icon": "/assets/capabilities/midea_filter_last_cleaned.svg"
+}

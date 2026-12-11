@@ -1,0 +1,24 @@
+{
+  "id": "midea_filter_last_cleaned_changed",
+  "title": {
+    "en": "Last confirmed filter cleaning changed",
+    "nl": "Laatste bevestigde filterreiniging gewijzigd"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=midea_filter_last_cleaned"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "midea_filter_last_cleaned",
+      "type": "string",
+      "title": {
+        "en": "Last confirmed filter cleaning",
+        "nl": "Laatste bevestigde filterreiniging"
+      }
+    }
+  ]
+}

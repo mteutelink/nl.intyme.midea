@@ -1,0 +1,42 @@
+name: Render collapsed widget previews
+on:
+  push:
+    branches: ['feature/2.1.0']
+    paths:
+      - 'scripts/render-widget-previews.cjs'
+      - 'scripts/build-widgets.cjs'
+      - 'widget-src/**'
+      - '.github/workflows/widget-previews.yml'
+      - 'widgets/**/public/**'
+      - 'lib/widget-capabilities.js'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: widget-previews-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  render:
+    if: github.ref == 'refs/heads/feature/2.1.0'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated preview renderer
+        run: |
+          npm install --prefix "$RUNNER_TEMP/widget-preview" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/widget-preview/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Build standalone widget assets
+        run: node scripts/build-widgets.cjs
+      - name: Render actual collapsed widgets
+        run: NODE_PATH="$RUNNER_TEMP/widget-preview/node_modules" node scripts/render-widget-previews.cjs
+      - name: Commit only regenerated preview PNGs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add widgets/airco-{control,maintenance,technical}/preview-{light,dark}.png
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Refresh collapsed light and dark widget previews"
+          git push origin HEAD:feature/2.1.0
