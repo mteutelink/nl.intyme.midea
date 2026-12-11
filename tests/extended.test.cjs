@@ -4,12 +4,15 @@ const fs = require('node:fs'),
   vm = require('node:vm');
 const lib = require('midea-msmarthome-ac-euosk105');
 const ext = require('../.homeybuild/drivers/airco/extended');
+
 const caps = reported =>
   lib.DeviceCapabilities.fromSnapshot({version: 1, reported, raw: []});
+
 // Load the compatibility facade and its modules with the same protocol mock.
 function mocked(overrides) {
   const path = require('node:path');
   const cache = new Map();
+
   function load(file) {
     if (cache.has(file)) return cache.get(file).exports;
     const mod = {exports: {}};
@@ -17,13 +20,15 @@ function mocked(overrides) {
     vm.runInNewContext(fs.readFileSync(file, 'utf8'), {
       module: mod,
       exports: mod.exports,
-      require: name => name.startsWith('.')
-        ? load(require.resolve(path.resolve(path.dirname(file), name)))
-        : ({...lib, ...overrides}),
+      require: name =>
+        name.startsWith('.')
+          ? load(require.resolve(path.resolve(path.dirname(file), name)))
+          : {...lib, ...overrides},
       Error,
     });
     return mod.exports;
   }
+
   return load(require.resolve('../.homeybuild/drivers/airco/extended'));
 }
 
@@ -123,6 +128,7 @@ test('iECO uses confirmed generation, not a guessed value', async () => {
       constructor(device, props) {
         requested = props.get(lib.PROPERTY_ID.IECO);
       }
+
       async execute() {
         return new Map([[lib.PROPERTY_ID.IECO, {number: 3, enabled: true}]]);
       }
@@ -250,11 +256,13 @@ test('positive group-5 readings confirm unknown sensors; false and zero alone do
       }
     },
   });
+
   const read = settings =>
     e
       .extendedTasks({}, caps({}), {midea_auto_telemetry: true, ...settings})
       .find(t => t.key === 'sensors')
       .read();
+
   assert.equal(
     JSON.stringify(await read({})),
     JSON.stringify([['measure_humidity', 48]]),
@@ -371,33 +379,52 @@ test('status text preserves reported numeric codes and never guesses faults', ()
   );
 });
 
-
 test('confirmed dynamic telemetry has priority while background probes are throttled', () => {
-  const {FeatureManager} = require('../.homeybuild/drivers/airco/feature-manager');
+  const {
+    FeatureManager,
+  } = require('../.homeybuild/drivers/airco/feature-manager');
   const manager = new FeatureManager();
-  for (const group of [1,2,3,7])
-    manager.record('telemetry.' + group, [['measure_compressor_frequency', 0]], 1000);
+  for (const group of [1, 2, 3, 7])
+    manager.record(
+      'telemetry.' + group,
+      [['measure_compressor_frequency', 0]],
+      1000,
+    );
+
   const keys = batch => batch.map(task => task.key);
+
   const first = keys(manager.nextBatch({}, caps({}), {}, 16000));
-  for (const group of [1,2,3,7]) assert(first.includes('telemetry.' + group));
+  for (const group of [1, 2, 3, 7])
+    assert(first.includes('telemetry.' + group));
   assert(first.length <= 5);
-  for (const key of first) manager.record(key, [['measure_compressor_frequency',0]], 16000);
-  assert.equal(manager.nextBatch({},caps({}),{},17000).length,0);
-  manager.record('telemetry.1',null,18000);
-  const next = keys(manager.nextBatch({},caps({}),{},32000));
+  for (const key of first)
+    manager.record(key, [['measure_compressor_frequency', 0]], 16000);
+  assert.equal(manager.nextBatch({}, caps({}), {}, 17000).length, 0);
+  manager.record('telemetry.1', null, 18000);
+  const next = keys(manager.nextBatch({}, caps({}), {}, 32000));
   assert(!next.includes('telemetry.1'));
   assert(next.includes('telemetry.7'));
   assert(next.includes('telemetry.2'));
-  assert.equal(manager.nextBatch({},caps({}),{midea_auto_telemetry:false},32000).length,0);
+  assert.equal(
+    manager.nextBatch({}, caps({}), {midea_auto_telemetry: false}, 32000)
+      .length,
+    0,
+  );
 });
 
- test('explicit outdoor and disabled energy modes never query native group 04', () => {
-  const c = caps({energyStats:true,energyBcd:true});
-  const base = {midea_energy_format:'bcd',midea_auto_telemetry:false};
-  for (const mode of ['outdoor','disabled']) {
-    const keys = ext.extendedTasks({},c,{...base,midea_energy_source:mode}).map(t=>t.key);
+test('explicit outdoor and disabled energy modes never query native group 04', () => {
+  const c = caps({energyStats: true, energyBcd: true});
+  const base = {midea_energy_format: 'bcd', midea_auto_telemetry: false};
+  for (const mode of ['outdoor', 'disabled']) {
+    const keys = ext
+      .extendedTasks({}, c, {...base, midea_energy_source: mode})
+      .map(t => t.key);
     assert(!keys.includes('energy'));
-    assert.equal(keys.includes('telemetry.7'),mode==='outdoor');
+    assert.equal(keys.includes('telemetry.7'), mode === 'outdoor');
   }
-  assert(ext.extendedTasks({},c,{...base,midea_energy_source:'native'}).some(t=>t.key==='energy'));
+  assert(
+    ext
+      .extendedTasks({}, c, {...base, midea_energy_source: 'native'})
+      .some(t => t.key === 'energy'),
+  );
 });

@@ -1,5 +1,30 @@
-import {Device, DeviceCapabilities, DeviceState, PROPERTY_ID, PropertyValue, GetPropertiesCommand, SetPropertiesCommand, GetStateCommand, SetStateCommand, ToggleDisplayCommand, SetFollowMeTemperatureCommand} from 'midea-msmarthome-ac-euosk105';
-import {BASIC, PROFILE_CONTROLS, PROPERTIES, VALUE_PROPERTIES, Reading, Settings, support, basicSupported, advancedSupported, numeric, stateProfile, propertyBoolean} from '../capabilities/extended-model';
+import {
+  Device,
+  DeviceCapabilities,
+  DeviceState,
+  PROPERTY_ID,
+  PropertyValue,
+  GetPropertiesCommand,
+  SetPropertiesCommand,
+  GetStateCommand,
+  SetStateCommand,
+  ToggleDisplayCommand,
+  SetFollowMeTemperatureCommand,
+} from 'midea-msmarthome-ac-euosk105';
+import {
+  BASIC,
+  PROFILE_CONTROLS,
+  PROPERTIES,
+  VALUE_PROPERTIES,
+  Reading,
+  Settings,
+  support,
+  basicSupported,
+  advancedSupported,
+  numeric,
+  stateProfile,
+  propertyBoolean,
+} from '../capabilities/extended-model';
 
 export async function writeExtended(
   device: Device,

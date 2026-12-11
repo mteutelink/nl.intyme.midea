@@ -1,18 +1,27 @@
 import {DeviceCapabilities, DeviceState} from 'midea-msmarthome-ac-euosk105';
-import {OPERATIONAL_MODE, SWING_MODE} from 'midea-msmarthome-ac-euosk105/dist/DeviceState';
-import {temperatureOptions, fanModeFromSpeed, fanPercentageFromSpeed, fanSliderFromPercentage, swingingLouverCapabilities} from '../capabilities';
+import {
+  OPERATIONAL_MODE,
+  SWING_MODE,
+} from 'midea-msmarthome-ac-euosk105/dist/DeviceState';
+import {
+  temperatureOptions,
+  fanModeFromSpeed,
+  fanPercentageFromSpeed,
+  fanSliderFromPercentage,
+  swingingLouverCapabilities,
+} from '../capabilities';
 
 /** Map reported appliance state to Homey capabilities without issuing a SET. */
 export function publishReportedState(
-  state:DeviceState,
-  caps:DeviceCapabilities | null,
-  swingMode:SWING_MODE | undefined,
-  readAt:Map<string,number>,
-  publish:(id:string,value:any)=>void,
-  applyOptions:(id:string,options:object)=>Promise<void>,
-  log:(...args:any[])=>void,
+  state: DeviceState,
+  caps: DeviceCapabilities | null,
+  swingMode: SWING_MODE | undefined,
+  readAt: Map<string, number>,
+  publish: (id: string, value: any) => void,
+  applyOptions: (id: string, options: object) => Promise<void>,
+  log: (...args: any[]) => void,
 ) {
-  const reported=state.toStateSnapshot();
+  const reported = state.toStateSnapshot();
   publish('onoff', state.powerOn);
   if (state.powerOn) {
     switch (state.operationalMode) {
@@ -38,10 +47,7 @@ export function publishReportedState(
   publish('thermostat_boost', state.turboMode);
 
   if (caps) {
-    const options = temperatureOptions(
-      caps,
-      state.operationalMode,
-    );
+    const options = temperatureOptions(caps, state.operationalMode);
     if (Object.keys(options).length) {
       void applyOptions('target_temperature', options);
     }
@@ -60,22 +66,15 @@ export function publishReportedState(
     reported.outdoorTemperature !== undefined &&
     state.outdoorTemperature < 60
   ) {
-    readAt.set('measure_temperature.outside',Date.now());
-    publish(
-      'measure_temperature.outside',
-      state.outdoorTemperature,
-    );
+    readAt.set('measure_temperature.outside', Date.now());
+    publish('measure_temperature.outside', state.outdoorTemperature);
   } else {
     readAt.delete('measure_temperature.outside');
-    log(
-      'Ignoring invalid outdoor temperature:',
-      state.outdoorTemperature,
-    );
+    log('Ignoring invalid outdoor temperature:', state.outdoorTemperature);
   }
 
   const fanMode = fanModeFromSpeed(reported.fanSpeed);
-  if (fanMode !== undefined)
-    publish('thermostat_fan_speed', fanMode);
+  if (fanMode !== undefined) publish('thermostat_fan_speed', fanMode);
   const fanPercentage = fanPercentageFromSpeed(reported.fanSpeed);
   if (fanPercentage !== undefined)
     publish(
@@ -102,8 +101,5 @@ export function publishReportedState(
   }
   publish('thermostat_eco', state.ecoMode);
   if (reported.freezeProtectionMode !== undefined)
-    publish(
-      'thermostat_freeze_protection',
-      state.freezeProtectionMode,
-    );
+    publish('thermostat_freeze_protection', state.freezeProtectionMode);
 }

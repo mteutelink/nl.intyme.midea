@@ -1,5 +1,9 @@
 import {DeviceCapabilities, DeviceState} from 'midea-msmarthome-ac-euosk105';
-import {FAN_SPEED, OPERATIONAL_MODE, SWING_MODE} from 'midea-msmarthome-ac-euosk105/dist/DeviceState';
+import {
+  FAN_SPEED,
+  OPERATIONAL_MODE,
+  SWING_MODE,
+} from 'midea-msmarthome-ac-euosk105/dist/DeviceState';
 import {fanSpeedFromPercentage, fanPercentageFromSlider} from '../capabilities';
 
 /** Apply a validated native capability request to the current state before sending SET. */
@@ -9,7 +13,7 @@ export function applyClimateControl(
   value: any,
   caps: DeviceCapabilities | null,
   hasCapability: boolean,
-  log: (message:string)=>void,
+  log: (message: string) => void,
 ): void {
   switch (capability) {
     case 'onoff':
@@ -87,8 +91,7 @@ export function applyClimateControl(
       break;
     }
     case 'thermostat_fan_speed_percentage':
-      if (!hasCapability)
-        throw new Error('Capability not available');
+      if (!hasCapability) throw new Error('Capability not available');
       state.fanSpeed = fanSpeedFromPercentage(
         caps,
         fanPercentageFromSlider(value),

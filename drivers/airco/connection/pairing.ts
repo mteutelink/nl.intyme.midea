@@ -2,18 +2,27 @@ import type Homey from 'homey';
 import type {MideaDevice} from '../device';
 import {supportedHomeyCapabilities, capabilityOptions} from '../capabilities';
 import {
-  Driver as MDriver, Device as MDevice, DeviceContext as MDeviceContext,
-  GetCapabilitiesCommand, CloudSecurityContext, CONNECTION_TYPE, LANSecurityContext,
+  Driver as MDriver,
+  Device as MDevice,
+  DeviceContext as MDeviceContext,
+  GetCapabilitiesCommand,
+  CloudSecurityContext,
+  CONNECTION_TYPE,
+  LANSecurityContext,
 } from 'midea-msmarthome-ac-euosk105';
 
 /** Pairing and repair are separate from Homey Flow registration. */
 export class PairingController {
-  constructor(private readonly host: Pick<Homey.Driver, 'homey' | 'log' | 'error'>) {}
+  constructor(
+    private readonly host: Pick<Homey.Driver, 'homey' | 'log' | 'error'>,
+  ) {}
 
   private cloudContext(data: any): CloudSecurityContext | null {
     const provider = data.provider ?? 'nethomeplus';
     if (provider !== 'nethomeplus' && provider !== 'msmarthome') {
-      throw new Error(this.host.homey.__('pair.login_credentials.invalidProvider'));
+      throw new Error(
+        this.host.homey.__('pair.login_credentials.invalidProvider'),
+      );
     }
     const username = String(data.username ?? '').trim();
     const password = String(data.password ?? '');
@@ -153,7 +162,9 @@ export class PairingController {
         mdevice.close();
         return device;
       } catch (err) {
-        this.host.error(err instanceof Error ? err.message : 'Cloud login failed');
+        this.host.error(
+          err instanceof Error ? err.message : 'Cloud login failed',
+        );
         throw new Error(
           err instanceof Error ? err.message : 'Cloud login failed',
         );

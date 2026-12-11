@@ -208,9 +208,11 @@ export const COMPARISON_SPECS: Spec[] = [
 const byCapability = new Map(
   COMPARISON_SPECS.map(spec => [spec.capability, spec]),
 );
+
 export function finite(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
 }
+
 export function compareReading(
   value: unknown,
   operator: unknown,
@@ -233,6 +235,7 @@ export function compareReading(
       throw new Error('Unsupported comparison');
   }
 }
+
 export function crossed(
   previous: unknown,
   value: unknown,
@@ -253,11 +256,14 @@ export function crossed(
     ? previous <= threshold && value > threshold
     : previous >= threshold && value < threshold;
 }
+
 export class ComparisonTracker {
   private readings = new Map<string, Reading>();
+
   reset() {
     this.readings.clear();
   }
+
   observe(
     capability: string,
     value: unknown,

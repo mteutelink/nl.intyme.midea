@@ -1,5 +1,15 @@
-import {Device, DeviceCapabilities, GetStateCommand, SetStateCommand} from 'midea-msmarthome-ac-euosk105';
-import {Reading, Settings, stateProfile, support} from '../capabilities/extended-model';
+import {
+  Device,
+  DeviceCapabilities,
+  GetStateCommand,
+  SetStateCommand,
+} from 'midea-msmarthome-ac-euosk105';
+import {
+  Reading,
+  Settings,
+  stateProfile,
+  support,
+} from '../capabilities/extended-model';
 
 export async function resetFilter(
   device: Device,

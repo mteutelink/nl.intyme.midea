@@ -27,6 +27,7 @@ type FilterView = {
       cleanedAt: string;
     }
 );
+
 export function filterInterval(value: unknown): number {
   return typeof value === 'number' &&
     Number.isInteger(value) &&
@@ -35,6 +36,7 @@ export function filterInterval(value: unknown): number {
     ? value
     : 240;
 }
+
 export function assertFilterInterval(value: unknown): number {
   if (
     typeof value !== 'number' ||
@@ -47,6 +49,7 @@ export function assertFilterInterval(value: unknown): number {
     );
   return value;
 }
+
 export function readFilterRecord(raw: unknown): RecordV1 | undefined {
   const r = raw as RecordV1;
   if (
@@ -60,11 +63,13 @@ export function readFilterRecord(raw: unknown): RecordV1 | undefined {
     return undefined;
   return {version: 1, cleanedAt: r.cleanedAt, usedMs: r.usedMs};
 }
+
 export function cleanFilterRecord(now: number): RecordV1 {
   if (!Number.isSafeInteger(now) || now <= 0 || now > 8640000000000000)
     throw new Error('Invalid cleaning time');
   return {version: 1, cleanedAt: now, usedMs: 0};
 }
+
 export function filterView(raw: unknown, configured: unknown): FilterView {
   const interval = filterInterval(configured);
   const record = readFilterRecord(raw);

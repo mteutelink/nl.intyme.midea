@@ -17,11 +17,20 @@ function renderDevice(d) {
     box.append(el('div', 'status warn', tr('defrost')));
   const message = cap(d, 'midea_error_description');
   if (known(message)) {
-    const code=cap(d,'midea_error_code')?.value;
-    box.append(el('div',code===0?'sub fault-clear':'status warn',fmt(message)));
+    const code = cap(d, 'midea_error_code')?.value;
+    box.append(
+      el('div', code === 0 ? 'sub fault-clear' : 'status warn', fmt(message)),
+    );
   }
-  const details=el('details','maintenance-details');details.open=maintenanceExpanded.has(d.id);
-  details.append(el('summary','sub',data.language==='nl'?'Diagnose & details':'Diagnostics & details'));
+  const details = el('details', 'maintenance-details');
+  details.open = maintenanceExpanded.has(d.id);
+  details.append(
+    el(
+      'summary',
+      'sub',
+      data.language === 'nl' ? 'Diagnose & details' : 'Diagnostics & details',
+    ),
+  );
   const g = tiles(d, [
     'midea_error_code',
     'measure_operating_hours',
@@ -74,6 +83,12 @@ function renderDevice(d) {
   details.append(
     btn(tr('rescan'), () => runAction('/rescan', {id: d.id}), !d.available),
   );
-  details.addEventListener('toggle',()=>{if(!details.isConnected)return;if(details.open)maintenanceExpanded.add(d.id);else maintenanceExpanded.delete(d.id);updateHeight();});box.append(details);
+  details.addEventListener('toggle', () => {
+    if (!details.isConnected) return;
+    if (details.open) maintenanceExpanded.add(d.id);
+    else maintenanceExpanded.delete(d.id);
+    updateHeight();
+  });
+  box.append(details);
   return box;
 }

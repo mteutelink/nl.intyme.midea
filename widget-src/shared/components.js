@@ -145,7 +145,7 @@ function tiles(d, ids) {
 }
 
 function status(d) {
-  const s = el('small','connection-status');
+  const s = el('small', 'connection-status');
   s.append(
     el('span', 'dot' + (d.available ? ' online' : '')),
     document.createTextNode(tr(d.available ? 'online' : 'offline')),
@@ -197,7 +197,9 @@ function adjustment(d, c) {
   const r = el('div', 'temp');
   if (!known(c)) return append(r, el('span', 'value', '—'));
   const step = Number.isFinite(c.step) && c.step > 0 ? c.step : 1;
+
   const change = delta => Math.round((c.value + delta) * 1000) / 1000;
+
   append(
     r,
     btn(

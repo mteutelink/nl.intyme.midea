@@ -4,6 +4,7 @@ const fs = require('node:fs'),
   path = require('node:path');
 const service = require('../lib/widget-service');
 const manifest = require('../app.json');
+
 function fixture() {
   const state = {
     onoff: true,
@@ -14,6 +15,7 @@ function fixture() {
   };
   const commands = [],
     saved = new Map();
+
   const make = id => ({
     getData: () => ({id, secret: 'never'}),
     getName: () => '<Airco ' + id + '>',
@@ -37,6 +39,7 @@ function fixture() {
     setLocalFilterInterval: async hours =>
       commands.push(['interval', id, hours]),
   });
+
   const devices = [make('a'), make('b')];
   const homey = {
     drivers: {getDriver: () => ({getDevices: () => devices})},
@@ -46,9 +49,14 @@ function fixture() {
   };
   return {homey, commands, devices};
 }
+
 test('all three widget manifests and scoped API handlers are present', () => {
   assert.equal(manifest.compatibility, '>=12.3.0');
-  assert.deepEqual(Object.keys(manifest.widgets).sort(), ['airco-control','airco-maintenance','airco-technical']);
+  assert.deepEqual(Object.keys(manifest.widgets).sort(), [
+    'airco-control',
+    'airco-maintenance',
+    'airco-technical',
+  ]);
   for (const [id, widget] of Object.entries(manifest.widgets)) {
     const dir = path.join(__dirname, '..', 'widgets', id);
     const compose = require(path.join(dir, 'widget.compose.json'));
@@ -87,8 +95,10 @@ test('single widget needs explicit selection when multiple aircos exist', () => 
 test('widget commands validate selected device, capability, allowed enum and range', async () => {
   const {homey, commands} = fixture();
   service.setSelection(homey, 'control', 'i', ['a']);
+
   const call = (kind, id, capability, value) =>
     service.setValue(homey, kind, {instance: 'i', id, capability, value});
+
   await assert.rejects(call('control', 'b', 'onoff', false), /not selected/);
   await assert.rejects(call('control', 'a', 'measure_power', 0), /not allowed/);
   await assert.rejects(

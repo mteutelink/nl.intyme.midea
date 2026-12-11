@@ -1,23 +1,28 @@
 import type {Device as MDevice} from 'midea-msmarthome-ac-euosk105';
 import type {MideaDevice} from '../device';
 
-type RecoveryHost = Pick<MideaDevice, '_device' | 'getData' | 'getStore' | 'setStoreValue'>;
+type RecoveryHost = Pick<
+  MideaDevice,
+  '_device' | 'getData' | 'getStore' | 'setStoreValue'
+>;
 
 /** Authenticate a matching appliance before adopting its new address. */
 export async function recoverDeviceAddress(
   deviceHost: RecoveryHost,
   candidate: MDevice | undefined,
-  listDevices: ()=>Promise<MDevice[]>,
-  authenticate: (device:MDevice,token:string,key:string)=>Promise<unknown>,
+  listDevices: () => Promise<MDevice[]>,
+  authenticate: (
+    device: MDevice,
+    token: string,
+    key: string,
+  ) => Promise<unknown>,
 ): Promise<boolean> {
   const {id} = deviceHost.getData();
   const {host, port, token, key} = deviceHost.getStore();
   if (!token || !key) return false;
   const found =
     candidate ??
-    (await listDevices()).find(
-      device => device.deviceContext.id === id,
-    );
+    (await listDevices()).find(device => device.deviceContext.id === id);
   if (!found || found.deviceContext.id !== id) return false;
   const next = found.deviceContext;
   if (!candidate && next.host === host && next.port === port) return false;

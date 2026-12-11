@@ -239,7 +239,7 @@ function tiles(d, ids) {
 }
 
 function status(d) {
-  const s = el('small','connection-status');
+  const s = el('small', 'connection-status');
   s.append(
     el('span', 'dot' + (d.available ? ' online' : '')),
     document.createTextNode(tr(d.available ? 'online' : 'offline')),
@@ -291,7 +291,9 @@ function adjustment(d, c) {
   const r = el('div', 'temp');
   if (!known(c)) return append(r, el('span', 'value', '—'));
   const step = Number.isFinite(c.step) && c.step > 0 ? c.step : 1;
+
   const change = delta => Math.round((c.value + delta) * 1000) / 1000;
+
   append(
     r,
     btn(
@@ -347,29 +349,47 @@ function comfortControls(d, all) {
   return group.children.length ? group : el('div', 'sub', tr('noFeature'));
 }
 
-function instrument(label, width=240, height=140) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox', '0 0 '+width+' '+height);
-  svg.setAttribute('class','instrument');
-  svg.setAttribute('role','img');
-  svg.setAttribute('aria-label',label);
+function instrument(label, width = 240, height = 140) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+  svg.setAttribute('class', 'instrument');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', label);
   return svg;
 }
 
 function draw(svg, tag, attrs, value) {
-  const node=document.createElementNS(svg.namespaceURI,tag);
-  Object.entries(attrs).forEach(([key,val])=>node.setAttribute(key,String(val)));
-  if(value!==undefined) node.textContent=value;
+  const node = document.createElementNS(svg.namespaceURI, tag);
+  Object.entries(attrs).forEach(([key, val]) =>
+    node.setAttribute(key, String(val)),
+  );
+  if (value !== undefined) node.textContent = value;
   svg.append(node);
   return node;
 }
 
-function instrumentText(svg,x,y,value,size=12,color='var(--ink)') {
-  return draw(svg,'text',{x,y,fill:color,'font-size':size,'text-anchor':'middle'},value);
+function instrumentText(svg, x, y, value, size = 12, color = 'var(--ink)') {
+  return draw(
+    svg,
+    'text',
+    {x, y, fill: color, 'font-size': size, 'text-anchor': 'middle'},
+    value,
+  );
 }
 
-function ring(svg,x,y,r,fraction,color,offset=0,width=12) {
-  draw(svg,'circle',{cx:x,cy:y,r,fill:'none',stroke:color,'stroke-width':width,pathLength:100,'stroke-dasharray':(Math.max(0,Math.min(1,fraction))*100)+' 100','stroke-dashoffset':-offset*100,transform:'rotate(-90 '+x+' '+y+')'});
+function ring(svg, x, y, r, fraction, color, offset = 0, width = 12) {
+  draw(svg, 'circle', {
+    cx: x,
+    cy: y,
+    r,
+    fill: 'none',
+    stroke: color,
+    'stroke-width': width,
+    pathLength: 100,
+    'stroke-dasharray': Math.max(0, Math.min(1, fraction)) * 100 + ' 100',
+    'stroke-dashoffset': -offset * 100,
+    transform: 'rotate(-90 ' + x + ' ' + y + ')',
+  });
 }
 
 const confirmCleaning = new Set();
@@ -379,34 +399,130 @@ function localFilterPanel(d) {
   const view = d.localFilter;
   const nl = data.language === 'nl';
   const initialized = view?.initialized === true;
-  const percent = initialized && Number.isFinite(view.percent) ? Math.min(100,Math.max(0,view.percent)) : null;
-  const due=initialized && view.status==='due', soon=initialized && view.status==='soon';
-  const color=percent===null?'var(--muted)':due?'#dc6262':soon?'#d97706':'var(--green)';
-  const panel=el('div','stack filter-panel');
-  const stats=el('div','row filter-compact');
-  const gauge=instrument(tr('filterRemaining')+' '+number(percent,'%',0),150,150);
-  ring(gauge,75,75,61,1,'var(--line)');
-  if(percent>0)ring(gauge,75,75,61,percent/100,color);
-  draw(gauge,'rect',{x:58,y:34,width:34,height:21,rx:3,fill:'none',stroke:'var(--muted)','stroke-width':1.4});
-  for(let x=64;x<=86;x+=5.5)draw(gauge,'path',{d:'M'+x+' 37 V52',stroke:'var(--muted)','stroke-width':1});
-  draw(gauge,'path',{d:'M61 41 H89 M61 48 H89',stroke:'var(--muted)','stroke-width':1});
-  instrumentText(gauge,75,87,number(percent,'%',0),32,color);
-  instrumentText(gauge,75,105,'Filter',11,'var(--muted)');
-  const readings=el('div','stack grow filter-readings');
-  if(initialized){
-    const remaining=el('strong','filter-hours',number(view.remainingHours,'h',1));remaining.style.color=color;
-    readings.append(el('small','',tr('filterRemaining')),remaining,
-      el('small',due||soon?'warn':'sub',tr(due?'filter':soon?'filterSoon':'filterLocalOK')),
-      append(el('div','row spread'),el('small','',tr('filterUsed')),el('span','value',number(view.usedHours,'h',1))),
-      append(el('div','row spread'),el('small','',tr('filterInterval')),el('span','value',number(view.interval,'h',0))));
-    if(view.cleanedAt && Number.isFinite(new Date(view.cleanedAt).getTime()))readings.append(append(el('div','row spread'),el('small','',tr('filterLastCleaned')),el('span','value',new Date(view.cleanedAt).toLocaleDateString(data.language))));
+  const percent =
+    initialized && Number.isFinite(view.percent)
+      ? Math.min(100, Math.max(0, view.percent))
+      : null;
+  const due = initialized && view.status === 'due',
+    soon = initialized && view.status === 'soon';
+  const color =
+    percent === null
+      ? 'var(--muted)'
+      : due
+        ? '#dc6262'
+        : soon
+          ? '#d97706'
+          : 'var(--green)';
+  const panel = el('div', 'stack filter-panel');
+  const stats = el('div', 'row filter-compact');
+  const gauge = instrument(
+    tr('filterRemaining') + ' ' + number(percent, '%', 0),
+    150,
+    150,
+  );
+  ring(gauge, 75, 75, 61, 1, 'var(--line)');
+  if (percent > 0) ring(gauge, 75, 75, 61, percent / 100, color);
+  draw(gauge, 'rect', {
+    x: 58,
+    y: 34,
+    width: 34,
+    height: 21,
+    rx: 3,
+    fill: 'none',
+    stroke: 'var(--muted)',
+    'stroke-width': 1.4,
+  });
+  for (let x = 64; x <= 86; x += 5.5)
+    draw(gauge, 'path', {
+      d: 'M' + x + ' 37 V52',
+      stroke: 'var(--muted)',
+      'stroke-width': 1,
+    });
+  draw(gauge, 'path', {
+    d: 'M61 41 H89 M61 48 H89',
+    stroke: 'var(--muted)',
+    'stroke-width': 1,
+  });
+  instrumentText(gauge, 75, 87, number(percent, '%', 0), 32, color);
+  instrumentText(gauge, 75, 105, 'Filter', 11, 'var(--muted)');
+  const readings = el('div', 'stack grow filter-readings');
+  if (initialized) {
+    const remaining = el(
+      'strong',
+      'filter-hours',
+      number(view.remainingHours, 'h', 1),
+    );
+    remaining.style.color = color;
+    readings.append(
+      el('small', '', tr('filterRemaining')),
+      remaining,
+      el(
+        'small',
+        due || soon ? 'warn' : 'sub',
+        tr(due ? 'filter' : soon ? 'filterSoon' : 'filterLocalOK'),
+      ),
+      append(
+        el('div', 'row spread'),
+        el('small', '', tr('filterUsed')),
+        el('span', 'value', number(view.usedHours, 'h', 1)),
+      ),
+      append(
+        el('div', 'row spread'),
+        el('small', '', tr('filterInterval')),
+        el('span', 'value', number(view.interval, 'h', 0)),
+      ),
+    );
+    if (view.cleanedAt && Number.isFinite(new Date(view.cleanedAt).getTime()))
+      readings.append(
+        append(
+          el('div', 'row spread'),
+          el('small', '', tr('filterLastCleaned')),
+          el(
+            'span',
+            'value',
+            new Date(view.cleanedAt).toLocaleDateString(data.language),
+          ),
+        ),
+      );
   } else {
-    readings.append(el('strong','',view?(nl?'Teller niet gestart':'Not started'):(nl?'Niet beschikbaar':'Unavailable')));
-    readings.append(el('small','sub',view?(nl?'Reinig het filter en bevestig dit.':'Clean the filter and confirm.'):(nl?'Geen filtergegevens ontvangen.':'No filter data received.')));
-    if(view && Number.isFinite(view.interval))readings.append(append(el('div','row spread'),el('small','',tr('filterInterval')),el('span','value',number(view.interval,'h',0))));
+    readings.append(
+      el(
+        'strong',
+        '',
+        view
+          ? nl
+            ? 'Teller niet gestart'
+            : 'Not started'
+          : nl
+            ? 'Niet beschikbaar'
+            : 'Unavailable',
+      ),
+    );
+    readings.append(
+      el(
+        'small',
+        'sub',
+        view
+          ? nl
+            ? 'Reinig het filter en bevestig dit.'
+            : 'Clean the filter and confirm.'
+          : nl
+            ? 'Geen filtergegevens ontvangen.'
+            : 'No filter data received.',
+      ),
+    );
+    if (view && Number.isFinite(view.interval))
+      readings.append(
+        append(
+          el('div', 'row spread'),
+          el('small', '', tr('filterInterval')),
+          el('span', 'value', number(view.interval, 'h', 0)),
+        ),
+      );
   }
-  stats.append(gauge,readings);panel.append(stats);
-  if(!view)return panel;
+  stats.append(gauge, readings);
+  panel.append(stats);
+  if (!view) return panel;
   const interval = el('input');
   interval.type = 'number';
   interval.min = 200;
@@ -415,9 +531,15 @@ function localFilterPanel(d) {
   interval.value = String(view.interval);
   interval.setAttribute('aria-label', tr('filterInterval'));
   interval.disabled = busy;
-  const settingsDetails=el('details','filter-settings');settingsDetails.open=filterSettingsExpanded.has(d.id);
-  settingsDetails.append(el('summary','sub',data.language==='nl'?'Filterinstellingen':'Filter settings'),
-    el('small','sub',tr('filterEstimate')),
+  const settingsDetails = el('details', 'filter-settings');
+  settingsDetails.open = filterSettingsExpanded.has(d.id);
+  settingsDetails.append(
+    el(
+      'summary',
+      'sub',
+      data.language === 'nl' ? 'Filterinstellingen' : 'Filter settings',
+    ),
+    el('small', 'sub', tr('filterEstimate')),
     el('small', '', tr('filterInterval')),
     append(
       el('div', 'row spread'),
@@ -430,7 +552,12 @@ function localFilterPanel(d) {
       ),
     ),
   );
-  settingsDetails.addEventListener('toggle',()=>{if(!settingsDetails.isConnected)return;if(settingsDetails.open)filterSettingsExpanded.add(d.id);else filterSettingsExpanded.delete(d.id);updateHeight();});
+  settingsDetails.addEventListener('toggle', () => {
+    if (!settingsDetails.isConnected) return;
+    if (settingsDetails.open) filterSettingsExpanded.add(d.id);
+    else filterSettingsExpanded.delete(d.id);
+    updateHeight();
+  });
   if (confirmCleaning.has(d.id)) {
     panel.append(
       el('div', 'status warn', tr('filterConfirm')),
@@ -477,11 +604,20 @@ function renderDevice(d) {
     box.append(el('div', 'status warn', tr('defrost')));
   const message = cap(d, 'midea_error_description');
   if (known(message)) {
-    const code=cap(d,'midea_error_code')?.value;
-    box.append(el('div',code===0?'sub fault-clear':'status warn',fmt(message)));
+    const code = cap(d, 'midea_error_code')?.value;
+    box.append(
+      el('div', code === 0 ? 'sub fault-clear' : 'status warn', fmt(message)),
+    );
   }
-  const details=el('details','maintenance-details');details.open=maintenanceExpanded.has(d.id);
-  details.append(el('summary','sub',data.language==='nl'?'Diagnose & details':'Diagnostics & details'));
+  const details = el('details', 'maintenance-details');
+  details.open = maintenanceExpanded.has(d.id);
+  details.append(
+    el(
+      'summary',
+      'sub',
+      data.language === 'nl' ? 'Diagnose & details' : 'Diagnostics & details',
+    ),
+  );
   const g = tiles(d, [
     'midea_error_code',
     'measure_operating_hours',
@@ -534,7 +670,13 @@ function renderDevice(d) {
   details.append(
     btn(tr('rescan'), () => runAction('/rescan', {id: d.id}), !d.available),
   );
-  details.addEventListener('toggle',()=>{if(!details.isConnected)return;if(details.open)maintenanceExpanded.add(d.id);else maintenanceExpanded.delete(d.id);updateHeight();});box.append(details);
+  details.addEventListener('toggle', () => {
+    if (!details.isConnected) return;
+    if (details.open) maintenanceExpanded.add(d.id);
+    else maintenanceExpanded.delete(d.id);
+    updateHeight();
+  });
+  box.append(details);
   return box;
 }
 
@@ -566,7 +708,9 @@ async function runAction(path, body) {
     notice.textContent = path === '/selection' ? '' : tr('saved');
   } catch (error) {
     console.error('Midea widget action failed', error);
-    notice.textContent = tr('writeFailed') + (error?.message ? ' (' + String(error.message).slice(0,160) + ')' : '');
+    notice.textContent =
+      tr('writeFailed') +
+      (error?.message ? ' (' + String(error.message).slice(0, 160) + ')' : '');
   } finally {
     busy = false;
     await refresh(true);
@@ -577,7 +721,9 @@ function render() {
   if (!data) return;
   root.replaceChildren(devicePicker());
   if (!data.devices.length) {
-    root.append(el('div', 'status', tr(data.choices.length ? 'choose' : 'empty')));
+    root.append(
+      el('div', 'status', tr(data.choices.length ? 'choose' : 'empty')),
+    );
     updateHeight();
     return;
   }
@@ -602,7 +748,13 @@ async function requestSnapshot() {
   let timeout;
   try {
     return await Promise.race([
-      H.api('POST', '/snapshot', KIND === 'control' ? {instance, weather: settings.weather_background !== false} : {instance}),
+      H.api(
+        'POST',
+        '/snapshot',
+        KIND === 'control'
+          ? {instance, weather: settings.weather_background !== false}
+          : {instance},
+      ),
       new Promise((resolve, reject) => {
         timeout = setTimeout(
           () => reject(new Error('Snapshot timeout')),
@@ -622,7 +774,14 @@ async function refresh(force = false) {
     return;
   }
   // Do not discard an open picker or a native dropdown interaction.
-  if (!force && (pointerActive || pickerOpen || (KIND === 'maintenance' && confirmCleaning.size) || document.activeElement?.tagName === 'SELECT' || (KIND === 'maintenance' && document.activeElement?.tagName === 'INPUT')))
+  if (
+    !force &&
+    (pointerActive ||
+      pickerOpen ||
+      (KIND === 'maintenance' && confirmCleaning.size) ||
+      document.activeElement?.tagName === 'SELECT' ||
+      (KIND === 'maintenance' && document.activeElement?.tagName === 'INPUT'))
+  )
     return;
   refreshing = true;
   try {
@@ -667,10 +826,24 @@ async function onHomeyReady(Homey) {
     snapshotError(error);
   }
   // Never replace a pressed button between pointerdown and its click.
-  document.addEventListener('pointerdown', () => { pointerActive = true; }, true);
-  for (const event of ['pointerup','pointercancel'])
-    document.addEventListener(event, () => { pointerActive = false; }, true);
-  window.addEventListener('blur', () => { pointerActive = false; });
+  document.addEventListener(
+    'pointerdown',
+    () => {
+      pointerActive = true;
+    },
+    true,
+  );
+  for (const event of ['pointerup', 'pointercancel'])
+    document.addEventListener(
+      event,
+      () => {
+        pointerActive = false;
+      },
+      true,
+    );
+  window.addEventListener('blur', () => {
+    pointerActive = false;
+  });
   timer = setInterval(() => {
     if (!document.hidden) refresh();
   }, 5000);

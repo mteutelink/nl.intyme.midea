@@ -9,7 +9,16 @@ export type DiscoveryResult = {
 };
 // Dynamic confirmed groups get priority, but unknown probes retain a bounded
 // round-robin budget. All requests remain serialized by the device.
-const FAST_KEYS = new Set(['telemetry.1', 'telemetry.2', 'telemetry.3', 'telemetry.5', 'telemetry.7', 'sensors', 'energy']);
+const FAST_KEYS = new Set([
+  'telemetry.1',
+  'telemetry.2',
+  'telemetry.3',
+  'telemetry.5',
+  'telemetry.7',
+  'sensors',
+  'energy',
+]);
+
 export class FeatureManager {
   private cursor = 0;
   private results: Record<string, DiscoveryResult> = {};
@@ -26,6 +35,7 @@ export class FeatureManager {
     this.nextPollAt = 0;
     this.nextRefreshAt = 0;
   }
+
   public restore(snapshot: unknown) {
     if (!snapshot || typeof snapshot !== 'object') return;
     for (const [key, value] of Object.entries(snapshot)) {
@@ -43,6 +53,7 @@ export class FeatureManager {
         };
     }
   }
+
   public shouldRefresh(now = Date.now()): boolean {
     if (!this.nextRefreshAt) {
       this.nextRefreshAt = now + 6 * 3600000;
@@ -52,6 +63,7 @@ export class FeatureManager {
     this.nextRefreshAt = now + 6 * 3600000;
     return true;
   }
+
   public next(
     device: Device,
     caps: DeviceCapabilities | null,
@@ -75,6 +87,7 @@ export class FeatureManager {
     }
     return undefined;
   }
+
   public nextBatch(
     device: Device,
     caps: DeviceCapabilities | null,
@@ -84,11 +97,18 @@ export class FeatureManager {
     const tasks = extendedTasks(device, caps, {
       ...settings,
       midea_auto_telemetry: settings.midea_auto_telemetry !== false,
-      midea_confirmed_readings: Object.values(this.results).flatMap(result => result.capabilities),
+      midea_confirmed_readings: Object.values(this.results).flatMap(
+        result => result.capabilities,
+      ),
     });
-    const fast = tasks.filter(task =>
-      FAST_KEYS.has(task.key) && this.results[task.key]?.status === 'confirmed');
-    const due = fast.filter(task => (this.results[task.key]?.nextAt ?? 0) <= now);
+    const fast = tasks.filter(
+      task =>
+        FAST_KEYS.has(task.key) &&
+        this.results[task.key]?.status === 'confirmed',
+    );
+    const due = fast.filter(
+      task => (this.results[task.key]?.nextAt ?? 0) <= now,
+    );
     const background = tasks.filter(task => !fast.includes(task));
     // At most one background probe every 30 seconds; prioritize ongoing
     // measurements without starving unknown or infrequently changing features.
@@ -110,7 +130,9 @@ export class FeatureManager {
       this.results[key] = {
         status: 'confirmed',
         failures: 0,
-        nextAt: now + (FAST_KEYS.has(key) ? 14000 : key === 'telemetry.0' ? 300000 : 60000),
+        nextAt:
+          now +
+          (FAST_KEYS.has(key) ? 14000 : key === 'telemetry.0' ? 300000 : 60000),
         capabilities: [
           ...new Set([
             ...(previous?.capabilities ?? []),
@@ -128,6 +150,7 @@ export class FeatureManager {
       };
     }
   }
+
   public snapshot() {
     return JSON.parse(JSON.stringify(this.results)) as Record<
       string,

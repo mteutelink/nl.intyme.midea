@@ -1,4 +1,12 @@
-import {BooleanCapability, DeviceCapabilities, EnergyDecodeMode, PROPERTY_ID, PropertyValue, StateProtocolProfile, resolveModelProfile} from 'midea-msmarthome-ac-euosk105';
+import {
+  BooleanCapability,
+  DeviceCapabilities,
+  EnergyDecodeMode,
+  PROPERTY_ID,
+  PropertyValue,
+  StateProtocolProfile,
+  resolveModelProfile,
+} from 'midea-msmarthome-ac-euosk105';
 
 export const EXTENDED_WRITABLE = [
   'thermostat_sleep',
@@ -63,6 +71,7 @@ export const EXTENDED_BOOLEAN_CONTROLS = [
 export type Reading = [string, boolean | number | string];
 export type Settings = Record<string, unknown>;
 export type Task = {key: string; read: () => Promise<Reading[]>};
+
 export const support = (
   caps: DeviceCapabilities | null,
   ...features: BooleanCapability[]
@@ -77,6 +86,7 @@ export function stateProfile(settings: Settings): StateProtocolProfile {
         : 'standard',
   }).stateProfile;
 }
+
 export const PROFILE_CONTROLS: Record<
   string,
   {field: string; features: BooleanCapability[]; profile?: StateProtocolProfile}
@@ -97,6 +107,7 @@ export const PROFILE_CONTROLS: Record<
   thermostat_internal_dry: {field: 'dryFunction', features: []},
   thermostat_power_saving: {field: 'powerSaving', features: []},
 };
+
 export function advancedSupported(
   id: string,
   caps: DeviceCapabilities | null,
@@ -116,7 +127,11 @@ export function advancedSupported(
     : [];
   return positive || known.includes(id);
 }
-export const BASIC: Record<string, {field: string; features: BooleanCapability[]}> = {
+
+export const BASIC: Record<
+  string,
+  {field: string; features: BooleanCapability[]}
+> = {
   thermostat_sleep: {field: 'sleepMode', features: []},
   thermostat_display: {field: 'displayOn', features: ['lightControl']},
   thermostat_ionizer: {field: 'anionMode', features: ['anionMode']},
@@ -190,6 +205,7 @@ export const VALUE_PROPERTIES: Record<
     writable: false,
   },
 };
+
 export function validReading(
   value: unknown,
 ): value is boolean | number | string {
@@ -199,9 +215,11 @@ export function validReading(
     (typeof value === 'string' && value.length > 0)
   );
 }
+
 export function numeric(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0;
 }
+
 export function energyFormat(
   settings: Settings,
   caps?: DeviceCapabilities | null,
@@ -222,6 +240,7 @@ export function energyFormat(
     ? (format as EnergyDecodeMode)
     : undefined;
 }
+
 export function basicSupported(
   id: string,
   caps: DeviceCapabilities | null,
@@ -244,6 +263,7 @@ export function propertyBoolean(
 export const PROFILE_OBSERVED_CONTROLS = Object.keys(PROFILE_CONTROLS).filter(
   id => !PROFILE_CONTROLS[id].features.length,
 );
+
 export function extendedOptions(
   id: string,
   caps: DeviceCapabilities | null,

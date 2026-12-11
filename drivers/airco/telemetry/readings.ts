@@ -1,6 +1,33 @@
-import {BooleanCapability, DeviceCapabilities, DeviceState, Device, GetPowerUsageCommand, GetSensorStateCommand, GetTelemetryCommand, GetPropertiesCommand, PROPERTY_ID, TelemetryGroup, BBQueryCommand, BBGroup} from 'midea-msmarthome-ac-euosk105';
+import {
+  BooleanCapability,
+  DeviceCapabilities,
+  DeviceState,
+  Device,
+  GetPowerUsageCommand,
+  GetSensorStateCommand,
+  GetTelemetryCommand,
+  GetPropertiesCommand,
+  PROPERTY_ID,
+  TelemetryGroup,
+  BBQueryCommand,
+  BBGroup,
+} from 'midea-msmarthome-ac-euosk105';
 import {energySource} from '../energy-estimate';
-import {BASIC, PROFILE_CONTROLS, PROPERTIES, VALUE_PROPERTIES, Reading, Settings, Task, support, basicSupported, advancedSupported, numeric, energyFormat, propertyBoolean} from '../capabilities/extended-model';
+import {
+  BASIC,
+  PROFILE_CONTROLS,
+  PROPERTIES,
+  VALUE_PROPERTIES,
+  Reading,
+  Settings,
+  Task,
+  support,
+  basicSupported,
+  advancedSupported,
+  numeric,
+  energyFormat,
+  propertyBoolean,
+} from '../capabilities/extended-model';
 
 /**
  * C0 byte 16 is a raw device error code, not a universal display-code table.
@@ -115,7 +142,11 @@ export function extendedTasks(
   const source = energySource(settings.midea_energy_source);
   const format = energyFormat(settings, caps);
   // Never infer energy scaling from a missing or ambiguous B5 feature.
-  if ((source === 'auto' || source === 'native') && format && support(caps, 'energyStats', 'powerCal'))
+  if (
+    (source === 'auto' || source === 'native') &&
+    format &&
+    support(caps, 'energyStats', 'powerCal')
+  )
     tasks.push({
       key: 'energy',
       read: async () => {
@@ -133,9 +164,11 @@ export function extendedTasks(
   const previouslyConfirmed = Array.isArray(settings.midea_confirmed_readings)
     ? settings.midea_confirmed_readings
     : [];
+
   const mayRead = (feature: BooleanCapability, id: string, positive: boolean) =>
     caps?.getSupport(feature) !== 'unsupported' &&
     (support(caps, feature) || previouslyConfirmed.includes(id) || positive);
+
   if (
     support(caps, 'indoorHumidity', 'defrostSensor', 'outdoorFanSpeedSensor') ||
     (settings.midea_auto_telemetry === true &&
@@ -162,7 +195,8 @@ export function extendedTasks(
         )
           values.push(['alarm_defrost', r.defrost]);
         if (
-          settings.midea_experimental_group5 !== true && numeric(r.outdoorFanSpeed) &&
+          settings.midea_experimental_group5 !== true &&
+          numeric(r.outdoorFanSpeed) &&
           mayRead(
             'outdoorFanSpeedSensor',
             'measure_fan_speed_outdoor',
@@ -225,7 +259,11 @@ export function extendedTasks(
     ],
   ];
   for (const [setting, group, mapping] of groups)
-    if (settings[setting] === true || settings.midea_auto_telemetry === true || (group === 7 && source === 'outdoor'))
+    if (
+      settings[setting] === true ||
+      settings.midea_auto_telemetry === true ||
+      (group === 7 && source === 'outdoor')
+    )
       tasks.push({
         key: 'telemetry.' + group,
         read: async () => {
@@ -235,8 +273,14 @@ export function extendedTasks(
             const value = result.values[field];
             // AA70 reports zero voltage and discharge temperature after the outdoor unit sleeps.
             // Keep genuine zero frequency, fan speed and temperature readings otherwise.
-            if (group === 1 && ((field === 'compressorVoltage' && value === 0) ||
-              (field === 'dischargePipeTemperature' && value === 0 && result.values.compressorVoltage === 0))) continue;
+            if (
+              group === 1 &&
+              ((field === 'compressorVoltage' && value === 0) ||
+                (field === 'dischargePipeTemperature' &&
+                  value === 0 &&
+                  result.values.compressorVoltage === 0))
+            )
+              continue;
             if (
               typeof value === 'boolean' &&
               field === 'waterPumpRunning' &&
@@ -267,26 +311,34 @@ export function extendedTasks(
     tasks.push({
       key: 'telemetry.5',
       read: async () => {
-        const {values} = await new GetTelemetryCommand(device, 5, {experimentalGroup5:true}).execute();
+        const {values} = await new GetTelemetryCommand(device, 5, {
+          experimentalGroup5: true,
+        }).execute();
         const mapping = {
-          compressorCurrentRuntime:'measure_compressor_runtime',
-          compressorCumulativeHours:'measure_compressor_total_hours',
-          targetOutdoorFanSpeed:'measure_outdoor_fan_target_speed',
-          defrostPhase:'midea_defrost_phase',
+          compressorCurrentRuntime: 'measure_compressor_runtime',
+          compressorCumulativeHours: 'measure_compressor_total_hours',
+          targetOutdoorFanSpeed: 'measure_outdoor_fan_target_speed',
+          defrostPhase: 'midea_defrost_phase',
         };
         const readings: Reading[] = [];
-        for (const [field,id] of Object.entries(mapping)) {
+        for (const [field, id] of Object.entries(mapping)) {
           const value = values[field];
-          if (typeof value === 'number' && Number.isFinite(value)) readings.push([id,value]);
+          if (typeof value === 'number' && Number.isFinite(value))
+            readings.push([id, value]);
         }
         return readings;
       },
     });
     if (!tasks.some(task => task.key === 'telemetry.3'))
-      tasks.push({key:'telemetry.3',read:async () => {
-        const {values} = await new GetTelemetryCommand(device,3).execute();
-        return typeof values.outdoorFanSpeed === 'number' ? [['measure_fan_speed_outdoor',values.outdoorFanSpeed]] : [];
-      }});
+      tasks.push({
+        key: 'telemetry.3',
+        read: async () => {
+          const {values} = await new GetTelemetryCommand(device, 3).execute();
+          return typeof values.outdoorFanSpeed === 'number'
+            ? [['measure_fan_speed_outdoor', values.outdoorFanSpeed]]
+            : [];
+        },
+      });
   }
   if (settings.midea_probe_bb === true) {
     const groups: BBGroup[] = [0x10, 0x30, 0x11];

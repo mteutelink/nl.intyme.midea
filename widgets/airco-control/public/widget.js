@@ -239,7 +239,7 @@ function tiles(d, ids) {
 }
 
 function status(d) {
-  const s = el('small','connection-status');
+  const s = el('small', 'connection-status');
   s.append(
     el('span', 'dot' + (d.available ? ' online' : '')),
     document.createTextNode(tr(d.available ? 'online' : 'offline')),
@@ -291,7 +291,9 @@ function adjustment(d, c) {
   const r = el('div', 'temp');
   if (!known(c)) return append(r, el('span', 'value', '—'));
   const step = Number.isFinite(c.step) && c.step > 0 ? c.step : 1;
+
   const change = delta => Math.round((c.value + delta) * 1000) / 1000;
+
   append(
     r,
     btn(
@@ -347,49 +349,150 @@ function comfortControls(d, all) {
   return group.children.length ? group : el('div', 'sub', tr('noFeature'));
 }
 
-function instrument(label, width=240, height=140) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox', '0 0 '+width+' '+height);
-  svg.setAttribute('class','instrument');
-  svg.setAttribute('role','img');
-  svg.setAttribute('aria-label',label);
+function instrument(label, width = 240, height = 140) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+  svg.setAttribute('class', 'instrument');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', label);
   return svg;
 }
 
 function draw(svg, tag, attrs, value) {
-  const node=document.createElementNS(svg.namespaceURI,tag);
-  Object.entries(attrs).forEach(([key,val])=>node.setAttribute(key,String(val)));
-  if(value!==undefined) node.textContent=value;
+  const node = document.createElementNS(svg.namespaceURI, tag);
+  Object.entries(attrs).forEach(([key, val]) =>
+    node.setAttribute(key, String(val)),
+  );
+  if (value !== undefined) node.textContent = value;
   svg.append(node);
   return node;
 }
 
-function instrumentText(svg,x,y,value,size=12,color='var(--ink)') {
-  return draw(svg,'text',{x,y,fill:color,'font-size':size,'text-anchor':'middle'},value);
+function instrumentText(svg, x, y, value, size = 12, color = 'var(--ink)') {
+  return draw(
+    svg,
+    'text',
+    {x, y, fill: color, 'font-size': size, 'text-anchor': 'middle'},
+    value,
+  );
 }
 
-function ring(svg,x,y,r,fraction,color,offset=0,width=12) {
-  draw(svg,'circle',{cx:x,cy:y,r,fill:'none',stroke:color,'stroke-width':width,pathLength:100,'stroke-dasharray':(Math.max(0,Math.min(1,fraction))*100)+' 100','stroke-dashoffset':-offset*100,transform:'rotate(-90 '+x+' '+y+')'});
+function ring(svg, x, y, r, fraction, color, offset = 0, width = 12) {
+  draw(svg, 'circle', {
+    cx: x,
+    cy: y,
+    r,
+    fill: 'none',
+    stroke: color,
+    'stroke-width': width,
+    pathLength: 100,
+    'stroke-dasharray': Math.max(0, Math.min(1, fraction)) * 100 + ' 100',
+    'stroke-dashoffset': -offset * 100,
+    transform: 'rotate(-90 ' + x + ' ' + y + ')',
+  });
 }
 
-function paintWeather(svg,w) {
-  const c=w.code,night=w.isDay===false,clear=c===0,cloud=c>=1&&c<=3,fog=c===45||c===48,snow=(c>=71&&c<=77)||c===85||c===86,rain=(c>=51&&c<=67)||(c>=80&&c<=82)||c>=95;
-  const defs=draw(svg,'defs',{}), id='sky-'+(++weatherSceneId);
-  const grad=draw(defs,'linearGradient',{id,x1:'0%',y1:'0%',x2:'0%',y2:'100%'});
-  draw(grad,'stop',{offset:'0%','stop-color':night?'#172641':clear?'#477fa8':'#53677e'});
-  draw(grad,'stop',{offset:'100%','stop-color':night?'#111a2b':'#303e50'});
-  draw(svg,'rect',{width:340,height:172,rx:10,fill:'url(#'+id+')'});
-  if(clear||c===1||c===2){
-    if(night){draw(svg,'path',{d:'M266 9 A16 16 0 1 0 282 33 A15 15 0 0 1 266 9',fill:'#c6d9fc'});for(let i=0;i<16;i++)draw(svg,'circle',{cx:i*83%340,cy:i*29%85,r:i%3===0?1.4:.7,fill:'#dbe7ff',opacity:.65});}
-    else draw(svg,'circle',{cx:264,cy:25,r:14,fill:'#ffe2a1'});
+function paintWeather(svg, w) {
+  const c = w.code,
+    night = w.isDay === false,
+    clear = c === 0,
+    cloud = c >= 1 && c <= 3,
+    fog = c === 45 || c === 48,
+    snow = (c >= 71 && c <= 77) || c === 85 || c === 86,
+    rain = (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95;
+  const defs = draw(svg, 'defs', {}),
+    id = 'sky-' + ++weatherSceneId;
+  const grad = draw(defs, 'linearGradient', {
+    id,
+    x1: '0%',
+    y1: '0%',
+    x2: '0%',
+    y2: '100%',
+  });
+  draw(grad, 'stop', {
+    offset: '0%',
+    'stop-color': night ? '#172641' : clear ? '#477fa8' : '#53677e',
+  });
+  draw(grad, 'stop', {
+    offset: '100%',
+    'stop-color': night ? '#111a2b' : '#303e50',
+  });
+  draw(svg, 'rect', {
+    width: 340,
+    height: 172,
+    rx: 10,
+    fill: 'url(#' + id + ')',
+  });
+  if (clear || c === 1 || c === 2) {
+    if (night) {
+      draw(svg, 'path', {
+        d: 'M266 9 A16 16 0 1 0 282 33 A15 15 0 0 1 266 9',
+        fill: '#c6d9fc',
+      });
+      for (let i = 0; i < 16; i++)
+        draw(svg, 'circle', {
+          cx: (i * 83) % 340,
+          cy: (i * 29) % 85,
+          r: i % 3 === 0 ? 1.4 : 0.7,
+          fill: '#dbe7ff',
+          opacity: 0.65,
+        });
+    } else draw(svg, 'circle', {cx: 264, cy: 25, r: 14, fill: '#ffe2a1'});
   }
-  if(cloud||fog||snow||rain){const g=draw(svg,'g',{class:'weather-cloud',fill:'#b9c9dc',opacity:.22});draw(g,'path',{d:'M-25 43Q-5 24 18 32Q31 4 58 22Q83 13 96 37Q123 35 135 57H-25Z M177 25Q193 7 211 18Q233 -6 261 18Q287 11 301 29Q330 21 355 44V53H177Z'});}
-  if(fog)for(let y=35;y<145;y+=28)draw(svg,'path',{d:'M0 '+y+' H340',stroke:'#dbe2ea',opacity:.15,'stroke-width':12});
-  if(snow||rain){const g=draw(svg,'g',{class:snow?'weather-snow':'weather-rain',opacity:.45});for(let i=0;i<34;i++){const x=i*79%340,y=i*43%220-30;if(snow)draw(g,'circle',{cx:x,cy:y,r:1+i%3*.45,fill:'#dbeaff'});else draw(g,'line',{x1:x,y1:y,x2:x-5,y2:y+16,stroke:'#b3d5fa','stroke-width':1.2});}}
-  draw(svg,'rect',{width:340,height:172,rx:10,fill:'#111827',opacity:.12});
+  if (cloud || fog || snow || rain) {
+    const g = draw(svg, 'g', {
+      class: 'weather-cloud',
+      fill: '#b9c9dc',
+      opacity: 0.22,
+    });
+    draw(g, 'path', {
+      d: 'M-25 43Q-5 24 18 32Q31 4 58 22Q83 13 96 37Q123 35 135 57H-25Z M177 25Q193 7 211 18Q233 -6 261 18Q287 11 301 29Q330 21 355 44V53H177Z',
+    });
+  }
+  if (fog)
+    for (let y = 35; y < 145; y += 28)
+      draw(svg, 'path', {
+        d: 'M0 ' + y + ' H340',
+        stroke: '#dbe2ea',
+        opacity: 0.15,
+        'stroke-width': 12,
+      });
+  if (snow || rain) {
+    const g = draw(svg, 'g', {
+      class: snow ? 'weather-snow' : 'weather-rain',
+      opacity: 0.45,
+    });
+    for (let i = 0; i < 34; i++) {
+      const x = (i * 79) % 340,
+        y = ((i * 43) % 220) - 30;
+      if (snow)
+        draw(g, 'circle', {
+          cx: x,
+          cy: y,
+          r: 1 + (i % 3) * 0.45,
+          fill: '#dbeaff',
+        });
+      else
+        draw(g, 'line', {
+          x1: x,
+          y1: y,
+          x2: x - 5,
+          y2: y + 16,
+          stroke: '#b3d5fa',
+          'stroke-width': 1.2,
+        });
+    }
+  }
+  draw(svg, 'rect', {
+    width: 340,
+    height: 172,
+    rx: 10,
+    fill: '#111827',
+    opacity: 0.12,
+  });
 }
 
-let weatherSceneId=0;
+let weatherSceneId = 0;
 
 const controlAirflowExpanded = new Set();
 
@@ -399,68 +502,216 @@ function renderDevice(d, compact = false) {
     mode = cap(d, 'thermostat_mode'),
     target = cap(d, 'target_temperature'),
     inside = cap(d, 'measure_temperature');
-  const state = !d.available ? tr('offline') : power?.value === false ? tr('off') : power?.value === true ? fmt(mode) : tr('unknown');
+  const state = !d.available
+    ? tr('offline')
+    : power?.value === false
+      ? tr('off')
+      : power?.value === true
+        ? fmt(mode)
+        : tr('unknown');
   const head = heading(d);
   if (power) {
     const isOn = power.value === true;
-    const label = data.language === 'nl' ? (isOn ? 'Uitschakelen' : 'Inschakelen') : (isOn ? 'Turn off' : 'Turn on');
-    const button = btn('', async event => {
-      event?.preventDefault?.();
-      event?.stopPropagation?.();
-      await command(d, power, !isOn);
-    }, !d.available || !power.writable || typeof power.value !== 'boolean', isOn);
+    const label =
+      data.language === 'nl'
+        ? isOn
+          ? 'Uitschakelen'
+          : 'Inschakelen'
+        : isOn
+          ? 'Turn off'
+          : 'Turn on';
+    const button = btn(
+      '',
+      async event => {
+        event?.preventDefault?.();
+        event?.stopPropagation?.();
+        await command(d, power, !isOn);
+      },
+      !d.available || !power.writable || typeof power.value !== 'boolean',
+      isOn,
+    );
     button.className = 'power-shortcut';
     button.setAttribute('aria-label', label);
     button.title = label;
-    const glyph = instrument(label,24,24);
-    glyph.setAttribute('class','power-shortcut-icon');
-    glyph.setAttribute('aria-hidden','true');
-    draw(glyph,'path',{d:'M12 3 V12 M6.2 6.2 A8 8 0 1 0 17.8 6.2',fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round'});
+    const glyph = instrument(label, 24, 24);
+    glyph.setAttribute('class', 'power-shortcut-icon');
+    glyph.setAttribute('aria-hidden', 'true');
+    draw(glyph, 'path', {
+      d: 'M12 3 V12 M6.2 6.2 A8 8 0 1 0 17.8 6.2',
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': 2,
+      'stroke-linecap': 'round',
+    });
     button.append(glyph);
     head.append(button);
   }
   wrap.append(head);
-  if(!d.available || power?.value!==true)wrap.append(el('small','sub control-state',state));
-  const readings=el('div','row compact-readings');
-  const outside=cap(d,'measure_temperature.outside');
-  const middle=el('div','stack grow');
-  if(!compact && d.available && Number.isFinite(target?.value) && Number.isFinite(target.min) && Number.isFinite(target.max) && target.max>target.min){
-    const gauge=instrument(tr('inside')+' '+fmt(inside)+'; '+tr('target')+' '+fmt(target),340,172);
+  if (!d.available || power?.value !== true)
+    wrap.append(el('small', 'sub control-state', state));
+  const readings = el('div', 'row compact-readings');
+  const outside = cap(d, 'measure_temperature.outside');
+  const middle = el('div', 'stack grow');
+  if (
+    !compact &&
+    d.available &&
+    Number.isFinite(target?.value) &&
+    Number.isFinite(target.min) &&
+    Number.isFinite(target.max) &&
+    target.max > target.min
+  ) {
+    const gauge = instrument(
+      tr('inside') +
+        ' ' +
+        fmt(inside) +
+        '; ' +
+        tr('target') +
+        ' ' +
+        fmt(target),
+      340,
+      172,
+    );
     gauge.classList.add('weather-dial');
-    const weather=settings.weather_background!==false ? data.weather : null;
-    const weatherActive=weather && Number.isFinite(weather.code);
-    const night=weatherActive && weather.isDay===false;
-    const color=power?.value===true?({heat:'#f3a14c',cool:'#83baff',dry:'#70d4cb',auto:'#7ac5a2',fan:'#aab6c6',fan_only:'#aab6c6'})[mode?.value]||'#b7c8dd':'#aab6c6';
-    const ink=weatherActive?'#fff':'var(--ink)';
-    if(weatherActive)paintWeather(gauge,weather);
-    const min=target.min,max=target.max;
-    const point=v=>{const a=Math.PI+(Math.max(min,Math.min(max,v))-min)/(max-min)*Math.PI;return [170+88*Math.cos(a),140+88*Math.sin(a)]};
-    draw(gauge,'path',{d:'M82 140 A88 88 0 0 1 258 140',fill:'none',stroke:weatherActive?'rgba(255,255,255,.25)':'var(--line)','stroke-width':8,'stroke-linecap':'round'});
-    if(Number.isFinite(inside?.value))draw(gauge,'path',{d:'M82 140 A88 88 0 0 1 258 140',fill:'none',stroke:color,'stroke-width':8,'stroke-linecap':'round',pathLength:100,'stroke-dasharray':Math.max(0,Math.min(100,(inside.value-min)/(max-min)*100))+' 100'});
-    const [tx,ty]=point(target.value);
-    if(Number.isFinite(inside?.value)){const [ix,iy]=point(inside.value);draw(gauge,'circle',{cx:ix,cy:iy,r:5,fill:ink});}
-    draw(gauge,'circle',{cx:tx,cy:ty,r:7,fill:'none',stroke:color,'stroke-width':3});
-    instrumentText(gauge,170,106,fmt(inside),35,ink);
-    instrumentText(gauge,170,137,fmt(target),22,color);
-    instrumentText(gauge,170,151,data.language==='nl'?'Gewenst':'Target',10,weatherActive?'#e1e6eb':'var(--muted)');
-    if(known(outside))draw(gauge,'text',{x:326,y:33,fill:ink,'font-size':21,'font-weight':600,'text-anchor':'end'},fmt(outside));
-    const step=Number.isFinite(target.step)&&target.step>0?target.step:1;
-    const change=delta=>Math.round((target.value+delta)*1000)/1000;
-    const minus=btn('−',()=>command(d,target,change(-step)),!target.writable||change(-step)<target.min);
-    const plus=btn('+',()=>command(d,target,change(step)),!target.writable||change(step)>target.max);
-    minus.setAttribute('aria-label',tr('target')+' −');plus.setAttribute('aria-label',tr('target')+' +');
-    const scene=append(el('div','weather-scene'+(weatherActive?' weather-active':'')),gauge,minus,plus);
-    minus.classList.add('weather-minus');plus.classList.add('weather-plus');
-    if(weatherActive){const credit=el('a','weather-credit','Open-Meteo');credit.href='https://open-meteo.com/';credit.target='_blank';credit.rel='noopener noreferrer';scene.append(credit);}
+    const weather = settings.weather_background !== false ? data.weather : null;
+    const weatherActive = weather && Number.isFinite(weather.code);
+    const night = weatherActive && weather.isDay === false;
+    const color =
+      power?.value === true
+        ? {
+            heat: '#f3a14c',
+            cool: '#83baff',
+            dry: '#70d4cb',
+            auto: '#7ac5a2',
+            fan: '#aab6c6',
+            fan_only: '#aab6c6',
+          }[mode?.value] || '#b7c8dd'
+        : '#aab6c6';
+    const ink = weatherActive ? '#fff' : 'var(--ink)';
+    if (weatherActive) paintWeather(gauge, weather);
+    const min = target.min,
+      max = target.max;
+
+    const point = v => {
+      const a =
+        Math.PI +
+        ((Math.max(min, Math.min(max, v)) - min) / (max - min)) * Math.PI;
+      return [170 + 88 * Math.cos(a), 140 + 88 * Math.sin(a)];
+    };
+
+    draw(gauge, 'path', {
+      d: 'M82 140 A88 88 0 0 1 258 140',
+      fill: 'none',
+      stroke: weatherActive ? 'rgba(255,255,255,.25)' : 'var(--line)',
+      'stroke-width': 8,
+      'stroke-linecap': 'round',
+    });
+    if (Number.isFinite(inside?.value))
+      draw(gauge, 'path', {
+        d: 'M82 140 A88 88 0 0 1 258 140',
+        fill: 'none',
+        stroke: color,
+        'stroke-width': 8,
+        'stroke-linecap': 'round',
+        pathLength: 100,
+        'stroke-dasharray':
+          Math.max(
+            0,
+            Math.min(100, ((inside.value - min) / (max - min)) * 100),
+          ) + ' 100',
+      });
+    const [tx, ty] = point(target.value);
+    if (Number.isFinite(inside?.value)) {
+      const [ix, iy] = point(inside.value);
+      draw(gauge, 'circle', {cx: ix, cy: iy, r: 5, fill: ink});
+    }
+    draw(gauge, 'circle', {
+      cx: tx,
+      cy: ty,
+      r: 7,
+      fill: 'none',
+      stroke: color,
+      'stroke-width': 3,
+    });
+    instrumentText(gauge, 170, 106, fmt(inside), 35, ink);
+    instrumentText(gauge, 170, 137, fmt(target), 22, color);
+    instrumentText(
+      gauge,
+      170,
+      151,
+      data.language === 'nl' ? 'Gewenst' : 'Target',
+      10,
+      weatherActive ? '#e1e6eb' : 'var(--muted)',
+    );
+    if (known(outside))
+      draw(
+        gauge,
+        'text',
+        {
+          x: 326,
+          y: 33,
+          fill: ink,
+          'font-size': 21,
+          'font-weight': 600,
+          'text-anchor': 'end',
+        },
+        fmt(outside),
+      );
+    const step =
+      Number.isFinite(target.step) && target.step > 0 ? target.step : 1;
+
+    const change = delta => Math.round((target.value + delta) * 1000) / 1000;
+
+    const minus = btn(
+      '−',
+      () => command(d, target, change(-step)),
+      !target.writable || change(-step) < target.min,
+    );
+    const plus = btn(
+      '+',
+      () => command(d, target, change(step)),
+      !target.writable || change(step) > target.max,
+    );
+    minus.setAttribute('aria-label', tr('target') + ' −');
+    plus.setAttribute('aria-label', tr('target') + ' +');
+    const scene = append(
+      el('div', 'weather-scene' + (weatherActive ? ' weather-active' : '')),
+      gauge,
+      minus,
+      plus,
+    );
+    minus.classList.add('weather-minus');
+    plus.classList.add('weather-plus');
+    if (weatherActive) {
+      const credit = el('a', 'weather-credit', 'Open-Meteo');
+      credit.href = 'https://open-meteo.com/';
+      credit.target = '_blank';
+      credit.rel = 'noopener noreferrer';
+      scene.append(credit);
+    }
     middle.append(scene);
   } else {
-    middle.append(append(el('div','row spread'),el('strong','large',fmt(inside)),...(known(outside)?[el('strong','outside-reading',fmt(outside))]:[])));
-    if(target)middle.append(append(el('div','row spread'),el('small','',tr('target')),adjustment(d,target)));
+    middle.append(
+      append(
+        el('div', 'row spread'),
+        el('strong', 'large', fmt(inside)),
+        ...(known(outside)
+          ? [el('strong', 'outside-reading', fmt(outside))]
+          : []),
+      ),
+    );
+    if (target)
+      middle.append(
+        append(
+          el('div', 'row spread'),
+          el('small', '', tr('target')),
+          adjustment(d, target),
+        ),
+      );
   }
   readings.append(middle);
   wrap.append(readings);
   const ctr = el('div', 'controls');
-  const airflow = el('div','controls');
+  const airflow = el('div', 'controls');
   for (const id of compact
     ? ['thermostat_mode']
     : ['thermostat_mode', 'thermostat_swing_mode']) {
@@ -468,15 +719,39 @@ function renderDevice(d, compact = false) {
     if (c && id === 'thermostat_mode' && c.choices?.length && d.available) {
       const modes = el('div', 'mode-buttons');
       for (const choice of c.choices) {
-        const icons={auto:'↻',heat:'☀',cool:'❄',dry:'◈',fan:'✣',fan_only:'✣',off:'⏻'};
-        if(choice.id==='off' && power?.writable)continue;
-        const b = btn(icons[choice.id]||choice.label, () => command(d, c, choice.id), !d.available || !c.writable, c.value === choice.id);
-        b.title=choice.label;b.setAttribute('aria-label',choice.label);
-        b.style.setProperty('--mode-color', ({heat: '#f3a14c', cool: '#83baff', dry: '#70d4cb', fan: '#aab6c6', fan_only: '#aab6c6'})[choice.id] || '#a5bfe5');
+        const icons = {
+          auto: '↻',
+          heat: '☀',
+          cool: '❄',
+          dry: '◈',
+          fan: '✣',
+          fan_only: '✣',
+          off: '⏻',
+        };
+        if (choice.id === 'off' && power?.writable) continue;
+        const b = btn(
+          icons[choice.id] || choice.label,
+          () => command(d, c, choice.id),
+          !d.available || !c.writable,
+          c.value === choice.id,
+        );
+        b.title = choice.label;
+        b.setAttribute('aria-label', choice.label);
+        b.style.setProperty(
+          '--mode-color',
+          {
+            heat: '#f3a14c',
+            cool: '#83baff',
+            dry: '#70d4cb',
+            fan: '#aab6c6',
+            fan_only: '#aab6c6',
+          }[choice.id] || '#a5bfe5',
+        );
         modes.append(b);
       }
       ctr.append(modes);
-    } else if (c) (id==='thermostat_mode'?ctr:airflow).append(selector(d, c));
+    } else if (c)
+      (id === 'thermostat_mode' ? ctr : airflow).append(selector(d, c));
   }
   if (!compact) {
     const preset = cap(d, 'thermostat_fan_speed');
@@ -488,57 +763,90 @@ function renderDevice(d, compact = false) {
     } else if (percentage?.writable) {
       const nl = data.language === 'nl';
       const choices = [
-        [0, nl?'Automatisch':'Auto'],
-        [20, nl?'Stil (20%)':'Silent (20%)'],
-        [40, nl?'Laag (40%)':'Low (40%)'],
-        [60, nl?'Gemiddeld (60%)':'Medium (60%)'],
-        [80, nl?'Hoog (80%)':'High (80%)'],
-        [100, nl?'Turbo (100%)':'Turbo (100%)'],
+        [0, nl ? 'Automatisch' : 'Auto'],
+        [20, nl ? 'Stil (20%)' : 'Silent (20%)'],
+        [40, nl ? 'Laag (40%)' : 'Low (40%)'],
+        [60, nl ? 'Gemiddeld (60%)' : 'Medium (60%)'],
+        [80, nl ? 'Hoog (80%)' : 'High (80%)'],
+        [100, nl ? 'Turbo (100%)' : 'Turbo (100%)'],
       ].filter(([value]) => value >= percentage.min && value <= percentage.max);
       const select = el('select');
-      const label = nl?'Ventilatorsnelheid':'Fan speed';
+      const label = nl ? 'Ventilatorsnelheid' : 'Fan speed';
       select.setAttribute('aria-label', label);
       const current = percentage.value;
-      const exact = choices.some(([value])=>value===current);
+      const exact = choices.some(([value]) => value === current);
       if (!exact) {
-        const option = el('option','',Number.isFinite(current)?String(current)+'%':tr('unknown'));
+        const option = el(
+          'option',
+          '',
+          Number.isFinite(current) ? String(current) + '%' : tr('unknown'),
+        );
         option.value = '';
         option.disabled = true;
         select.append(option);
       }
-      for (const [value,name] of choices) {
-        const option=el('option','',name);
-        option.value=String(value);
+      for (const [value, name] of choices) {
+        const option = el('option', '', name);
+        option.value = String(value);
         select.append(option);
       }
-      select.value=exact?String(current):'';
-      select.disabled=busy||!d.available||!choices.length;
-      select.addEventListener('change',()=>{
-        if (select.value !== '' && choices.some(([value])=>String(value)===select.value))
-          command(d,percentage,Number(select.value));
+      select.value = exact ? String(current) : '';
+      select.disabled = busy || !d.available || !choices.length;
+      select.addEventListener('change', () => {
+        if (
+          select.value !== '' &&
+          choices.some(([value]) => String(value) === select.value)
+        )
+          command(d, percentage, Number(select.value));
       });
-      airflow.prepend(append(el('label'),el('span','sub',label),select));
+      airflow.prepend(append(el('label'), el('span', 'sub', label), select));
     } else if (preset) {
-      airflow.prepend(selector(d,preset));
+      airflow.prepend(selector(d, preset));
     }
   }
-  if(ctr.children.length || airflow.children.length){
-    const details=el('details','airflow-details');
-    details.open=controlAirflowExpanded.has(d.id);
-    const summary=el('summary','sub',data.language==='nl'?'Bediening':'Controls');
-    const modeIcons={auto:'↻',heat:'☀',cool:'❄',dry:'◈',fan:'✣',fan_only:'✣'};
-    if(power?.value===true && modeIcons[mode?.value]){const symbol=el('span','controls-mode',modeIcons[mode.value]);symbol.title=fmt(mode);symbol.style.color=({heat:'#f3a14c',cool:'#83baff',dry:'#70d4cb',auto:'#7ac5a2'})[mode.value]||'var(--muted)';summary.append(symbol);}
-    details.append(summary,ctr,airflow);
-    details.addEventListener('toggle',()=>{if(!details.isConnected)return;if(details.open)controlAirflowExpanded.add(d.id);else controlAirflowExpanded.delete(d.id);updateHeight();});
+  if (ctr.children.length || airflow.children.length) {
+    const details = el('details', 'airflow-details');
+    details.open = controlAirflowExpanded.has(d.id);
+    const summary = el(
+      'summary',
+      'sub',
+      data.language === 'nl' ? 'Bediening' : 'Controls',
+    );
+    const modeIcons = {
+      auto: '↻',
+      heat: '☀',
+      cool: '❄',
+      dry: '◈',
+      fan: '✣',
+      fan_only: '✣',
+    };
+    if (power?.value === true && modeIcons[mode?.value]) {
+      const symbol = el('span', 'controls-mode', modeIcons[mode.value]);
+      symbol.title = fmt(mode);
+      symbol.style.color =
+        {heat: '#f3a14c', cool: '#83baff', dry: '#70d4cb', auto: '#7ac5a2'}[
+          mode.value
+        ] || 'var(--muted)';
+      summary.append(symbol);
+    }
+    details.append(summary, ctr, airflow);
+    details.addEventListener('toggle', () => {
+      if (!details.isConnected) return;
+      if (details.open) controlAirflowExpanded.add(d.id);
+      else controlAirflowExpanded.delete(d.id);
+      updateHeight();
+    });
     wrap.append(details);
   }
   if (!compact) {
-    const extras = tiles(d, [
-      'measure_humidity',
-    ]);
+    const extras = tiles(d, ['measure_humidity']);
     if (extras) wrap.append(extras);
-    const comfort=comfortControls(d,false);
-    if(comfort.className==='controls'){const details=wrap.querySelector('.airflow-details');if(details)details.append(comfort);else wrap.append(comfort);}
+    const comfort = comfortControls(d, false);
+    if (comfort.className === 'controls') {
+      const details = wrap.querySelector('.airflow-details');
+      if (details) details.append(comfort);
+      else wrap.append(comfort);
+    }
   }
   return wrap;
 }
@@ -571,7 +879,9 @@ async function runAction(path, body) {
     notice.textContent = path === '/selection' ? '' : tr('saved');
   } catch (error) {
     console.error('Midea widget action failed', error);
-    notice.textContent = tr('writeFailed') + (error?.message ? ' (' + String(error.message).slice(0,160) + ')' : '');
+    notice.textContent =
+      tr('writeFailed') +
+      (error?.message ? ' (' + String(error.message).slice(0, 160) + ')' : '');
   } finally {
     busy = false;
     await refresh(true);
@@ -582,7 +892,9 @@ function render() {
   if (!data) return;
   root.replaceChildren(devicePicker());
   if (!data.devices.length) {
-    root.append(el('div', 'status', tr(data.choices.length ? 'choose' : 'empty')));
+    root.append(
+      el('div', 'status', tr(data.choices.length ? 'choose' : 'empty')),
+    );
     updateHeight();
     return;
   }
@@ -607,7 +919,13 @@ async function requestSnapshot() {
   let timeout;
   try {
     return await Promise.race([
-      H.api('POST', '/snapshot', KIND === 'control' ? {instance, weather: settings.weather_background !== false} : {instance}),
+      H.api(
+        'POST',
+        '/snapshot',
+        KIND === 'control'
+          ? {instance, weather: settings.weather_background !== false}
+          : {instance},
+      ),
       new Promise((resolve, reject) => {
         timeout = setTimeout(
           () => reject(new Error('Snapshot timeout')),
@@ -627,7 +945,14 @@ async function refresh(force = false) {
     return;
   }
   // Do not discard an open picker or a native dropdown interaction.
-  if (!force && (pointerActive || pickerOpen || (KIND === 'maintenance' && confirmCleaning.size) || document.activeElement?.tagName === 'SELECT' || (KIND === 'maintenance' && document.activeElement?.tagName === 'INPUT')))
+  if (
+    !force &&
+    (pointerActive ||
+      pickerOpen ||
+      (KIND === 'maintenance' && confirmCleaning.size) ||
+      document.activeElement?.tagName === 'SELECT' ||
+      (KIND === 'maintenance' && document.activeElement?.tagName === 'INPUT'))
+  )
     return;
   refreshing = true;
   try {
@@ -672,10 +997,24 @@ async function onHomeyReady(Homey) {
     snapshotError(error);
   }
   // Never replace a pressed button between pointerdown and its click.
-  document.addEventListener('pointerdown', () => { pointerActive = true; }, true);
-  for (const event of ['pointerup','pointercancel'])
-    document.addEventListener(event, () => { pointerActive = false; }, true);
-  window.addEventListener('blur', () => { pointerActive = false; });
+  document.addEventListener(
+    'pointerdown',
+    () => {
+      pointerActive = true;
+    },
+    true,
+  );
+  for (const event of ['pointerup', 'pointercancel'])
+    document.addEventListener(
+      event,
+      () => {
+        pointerActive = false;
+      },
+      true,
+    );
+  window.addEventListener('blur', () => {
+    pointerActive = false;
+  });
   timer = setInterval(() => {
     if (!document.hidden) refresh();
   }, 5000);

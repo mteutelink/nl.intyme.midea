@@ -9,46 +9,72 @@ class Element {
     this.tagName = tagName.toUpperCase();
     this.textContent = text;
     this.children = [];
-    this.style = {setProperty(name, value) {this[name] = String(value);}};
+    this.style = {
+      setProperty(name, value) {
+        this[name] = String(value);
+      },
+    };
     this.className = '';
     this.classList = {
-      add: (...names) => {this.className = [...new Set([...this.className.split(/\s+/).filter(Boolean), ...names])].join(' ');},
+      add: (...names) => {
+        this.className = [
+          ...new Set([
+            ...this.className.split(/\s+/).filter(Boolean),
+            ...names,
+          ]),
+        ].join(' ');
+      },
       contains: name => this.className.split(/\s+/).includes(name),
     };
     this.open = false;
     this.listeners = {};
     this.isConnected = true;
   }
+
   append(...nodes) {
     this.children.push(...nodes);
   }
+
   prepend(...nodes) {
     this.children.unshift(...nodes);
   }
+
   replaceChildren(...nodes) {
     this.children = nodes;
     this.textContent = '';
   }
+
   setAttribute(name, value) {
     if (name === 'class') this.className = String(value);
     else this[name] = String(value);
   }
+
   querySelector(selector) {
     for (const child of this.children) {
-      if (selector.startsWith('.') && child.classList.contains(selector.slice(1))) return child;
+      if (
+        selector.startsWith('.') &&
+        child.classList.contains(selector.slice(1))
+      )
+        return child;
       const found = child.querySelector(selector);
       if (found) return found;
     }
     return null;
   }
-  addEventListener(name, fn) { this.listeners[name] = fn; }
+
+  addEventListener(name, fn) {
+    this.listeners[name] = fn;
+  }
+
   getBoundingClientRect() {
     return {height: 80};
   }
 }
+
 function flatten(node) {
   return [node.textContent, ...node.children.flatMap(flatten)].join(' ');
 }
+
 const state = {
   onoff: true,
   thermostat_mode: 'heat',
@@ -59,6 +85,7 @@ const state = {
   thermostat_eco: false,
   thermostat_fan_speed_percentage: 0.6,
 };
+
 function createFixture(kind, fail = false) {
   const readings = {...state};
   const root = new Element('main');
@@ -83,10 +110,13 @@ function createFixture(kind, fail = false) {
     getCapabilityValue: id => readings[id],
     getCapabilityOptions: id => {
       if (id === 'onoff') throw new Error('Invalid Capability');
-      return id === 'target_temperature' ? {min:16,max:30,step:1} : {};
+      return id === 'target_temperature' ? {min: 16, max: 30, step: 1} : {};
     },
     getStoreValue: () => undefined,
-    onCapability: async (id,value) => { calls.push(['capability',id,value]); readings[id]=value; },
+    onCapability: async (id, value) => {
+      calls.push(['capability', id, value]);
+      readings[id] = value;
+    },
     getLocalFilterMaintenance: () => ({initialized: false, interval: 240}),
   };
   const homey = {
@@ -105,7 +135,7 @@ function createFixture(kind, fail = false) {
     api: async (method, endpoint, body) => {
       calls.push([method, endpoint, body.instance]);
       if (fail) throw new Error('test API failure');
-      if (endpoint === '/value') return api.value({homey,body});
+      if (endpoint === '/value') return api.value({homey, body});
       assert.equal(endpoint, '/snapshot');
       return api.snapshot({homey, body});
     },
@@ -125,11 +155,8 @@ function createFixture(kind, fail = false) {
   });
   return {root, notice, calls, window, sdk};
 }
-for (const kind of [
-  'airco-control',
-  'airco-technical',
-  'airco-maintenance',
-]) {
+
+for (const kind of ['airco-control', 'airco-technical', 'airco-maintenance']) {
   test(kind + ' packaged widget initializes and renders API data', async () => {
     const {root, notice, calls, window, sdk} = createFixture(kind);
     assert.equal(typeof window.onHomeyReady, 'function');
@@ -140,14 +167,25 @@ for (const kind of [
     if (kind === 'airco-maintenance')
       assert.match(flatten(root), /Teller niet gestart/);
     assert.equal(notice.textContent, '');
-    const closed = node => (node.tagName !== 'DETAILS' || !node.open) && node.children.every(closed);
+
+    const closed = node =>
+      (node.tagName !== 'DETAILS' || !node.open) && node.children.every(closed);
+
     assert(closed(root), 'all widget sections should start collapsed');
     if (kind === 'airco-control') {
-      const find = node => [node,...node.children.flatMap(find)];
-      const fan = find(root).find(node => node.tagName === 'SELECT' && node['aria-label'] === 'Ventilatorsnelheid');
+      const find = node => [node, ...node.children.flatMap(find)];
+
+      const fan = find(root).find(
+        node =>
+          node.tagName === 'SELECT' &&
+          node['aria-label'] === 'Ventilatorsnelheid',
+      );
       assert(fan, 'fan speed must use a dropdown');
-      assert.deepEqual(fan.children.map(option=>option.value),['0','20','40','60','80','100']);
-      assert.equal(fan.value,'60');
+      assert.deepEqual(
+        fan.children.map(option => option.value),
+        ['0', '20', '40', '60', '80', '100'],
+      );
+      assert.equal(fan.value, '60');
     }
     assert(calls.some(call => call[0] === 'height' && call[1] >= 120));
   });
@@ -162,20 +200,31 @@ test('snapshot failure releases loading state and exposes error', async () => {
 });
 
 test('collapsed control power shortcut sends off and on via widget API', async () => {
-  const {root,notice,calls,window,sdk}=createFixture('airco-control');
+  const {root, notice, calls, window, sdk} = createFixture('airco-control');
   await window.onHomeyReady(sdk);
-  const power=()=>root.querySelector('.power-shortcut');
-  const heading=root.querySelector('.device-heading');
+
+  const power = () => root.querySelector('.power-shortcut');
+
+  const heading = root.querySelector('.device-heading');
   assert(heading.children.includes(power()), 'shortcut shares the heading row');
-  assert(heading.children.includes(root.querySelector('.connection-status')), 'connection status shares the heading row');
-  assert.equal(power().children.length,1,'icon-only shortcut');
-  assert.equal(power().disabled,false);
-  assert.equal(power()['aria-pressed'],'true');
+  assert(
+    heading.children.includes(root.querySelector('.connection-status')),
+    'connection status shares the heading row',
+  );
+  assert.equal(power().children.length, 1, 'icon-only shortcut');
+  assert.equal(power().disabled, false);
+  assert.equal(power()['aria-pressed'], 'true');
   await power().listeners.click();
-  assert(calls.some(c=>c[0]==='capability'&&c[1]==='onoff'&&c[2]===false));
-  assert.equal(power()['aria-pressed'],'false');
+  assert(
+    calls.some(
+      c => c[0] === 'capability' && c[1] === 'onoff' && c[2] === false,
+    ),
+  );
+  assert.equal(power()['aria-pressed'], 'false');
   await power().listeners.click();
-  assert(calls.some(c=>c[0]==='capability'&&c[1]==='onoff'&&c[2]===true));
-  assert.equal(power()['aria-pressed'],'true');
-  assert.doesNotMatch(notice.textContent,/geweigerd|mislukt/i);
+  assert(
+    calls.some(c => c[0] === 'capability' && c[1] === 'onoff' && c[2] === true),
+  );
+  assert.equal(power()['aria-pressed'], 'true');
+  assert.doesNotMatch(notice.textContent, /geweigerd|mislukt/i);
 });

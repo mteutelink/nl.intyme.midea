@@ -26,7 +26,9 @@ async function runAction(path, body) {
     notice.textContent = path === '/selection' ? '' : tr('saved');
   } catch (error) {
     console.error('Midea widget action failed', error);
-    notice.textContent = tr('writeFailed') + (error?.message ? ' (' + String(error.message).slice(0,160) + ')' : '');
+    notice.textContent =
+      tr('writeFailed') +
+      (error?.message ? ' (' + String(error.message).slice(0, 160) + ')' : '');
   } finally {
     busy = false;
     await refresh(true);
@@ -37,7 +39,9 @@ function render() {
   if (!data) return;
   root.replaceChildren(devicePicker());
   if (!data.devices.length) {
-    root.append(el('div', 'status', tr(data.choices.length ? 'choose' : 'empty')));
+    root.append(
+      el('div', 'status', tr(data.choices.length ? 'choose' : 'empty')),
+    );
     updateHeight();
     return;
   }
@@ -62,7 +66,13 @@ async function requestSnapshot() {
   let timeout;
   try {
     return await Promise.race([
-      H.api('POST', '/snapshot', KIND === 'control' ? {instance, weather: settings.weather_background !== false} : {instance}),
+      H.api(
+        'POST',
+        '/snapshot',
+        KIND === 'control'
+          ? {instance, weather: settings.weather_background !== false}
+          : {instance},
+      ),
       new Promise((resolve, reject) => {
         timeout = setTimeout(
           () => reject(new Error('Snapshot timeout')),
@@ -82,7 +92,14 @@ async function refresh(force = false) {
     return;
   }
   // Do not discard an open picker or a native dropdown interaction.
-  if (!force && (pointerActive || pickerOpen || (KIND === 'maintenance' && confirmCleaning.size) || document.activeElement?.tagName === 'SELECT' || (KIND === 'maintenance' && document.activeElement?.tagName === 'INPUT')))
+  if (
+    !force &&
+    (pointerActive ||
+      pickerOpen ||
+      (KIND === 'maintenance' && confirmCleaning.size) ||
+      document.activeElement?.tagName === 'SELECT' ||
+      (KIND === 'maintenance' && document.activeElement?.tagName === 'INPUT'))
+  )
     return;
   refreshing = true;
   try {
@@ -127,10 +144,24 @@ async function onHomeyReady(Homey) {
     snapshotError(error);
   }
   // Never replace a pressed button between pointerdown and its click.
-  document.addEventListener('pointerdown', () => { pointerActive = true; }, true);
-  for (const event of ['pointerup','pointercancel'])
-    document.addEventListener(event, () => { pointerActive = false; }, true);
-  window.addEventListener('blur', () => { pointerActive = false; });
+  document.addEventListener(
+    'pointerdown',
+    () => {
+      pointerActive = true;
+    },
+    true,
+  );
+  for (const event of ['pointerup', 'pointercancel'])
+    document.addEventListener(
+      event,
+      () => {
+        pointerActive = false;
+      },
+      true,
+    );
+  window.addEventListener('blur', () => {
+    pointerActive = false;
+  });
   timer = setInterval(() => {
     if (!document.hidden) refresh();
   }, 5000);
