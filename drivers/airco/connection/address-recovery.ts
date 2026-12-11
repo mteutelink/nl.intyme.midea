@@ -5,13 +5,13 @@ type RecoveryHost = Pick<MideaDevice, '_device' | 'getData' | 'getStore' | 'setS
 
 /** Authenticate a matching appliance before adopting its new address. */
 export async function recoverDeviceAddress(
-  host: RecoveryHost,
+  deviceHost: RecoveryHost,
   candidate: MDevice | undefined,
   listDevices: ()=>Promise<MDevice[]>,
   authenticate: (device:MDevice,token:string,key:string)=>Promise<unknown>,
 ): Promise<boolean> {
-  const {id} = host.getData();
-  const {host, port, token, key} = host.getStore();
+  const {id} = deviceHost.getData();
+  const {host, port, token, key} = deviceHost.getStore();
   if (!token || !key) return false;
   const found =
     candidate ??
@@ -22,23 +22,23 @@ export async function recoverDeviceAddress(
   const next = found.deviceContext;
   if (!candidate && next.host === host && next.port === port) return false;
 
-  const previous = host._device;
+  const previous = deviceHost._device;
   let adopted = false;
   try {
     await authenticate(found, token, key);
-    const stored = host.getStore();
+    const stored = deviceHost.getStore();
     if (
-      host._device !== previous ||
+      deviceHost._device !== previous ||
       stored.host !== host ||
       stored.port !== port ||
       stored.token !== token ||
       stored.key !== key
     )
       return false;
-    if (next.host !== host) await host.setStoreValue('host', next.host);
-    if (next.port !== port) await host.setStoreValue('port', next.port);
+    if (next.host !== host) await deviceHost.setStoreValue('host', next.host);
+    if (next.port !== port) await deviceHost.setStoreValue('port', next.port);
     previous?.close();
-    host._device = found;
+    deviceHost._device = found;
     adopted = true;
     return true;
   } finally {
