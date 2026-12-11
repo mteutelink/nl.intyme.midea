@@ -324,6 +324,7 @@ button[aria-pressed='true'] { background: var(--accent); border-color: var(--acc
 @media (prefers-reduced-motion: reduce) {
   button, select { transition: none; }
 }
+
 /* 2.1 control hierarchy */
 .device-heading { align-items: center; gap: 8px; }
 .device-heading .connection-status { display: inline-flex; align-items: center; flex-shrink: 0; gap: 4px; white-space: nowrap; line-height: 1; }

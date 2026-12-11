@@ -11,6 +11,7 @@
     ".homeybuild",
     "tests",
     "widgets/*/public/**/*",
-    "scripts"
+    "scripts",
+    "widget-src"
   ]
 }
