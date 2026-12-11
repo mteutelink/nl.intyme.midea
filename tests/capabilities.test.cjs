@@ -190,7 +190,7 @@ test('failed capability refresh keeps cached support and does not remove control
       require: name =>
         name === 'homey'
           ? {Device: HomeyDevice}
-          : name === './control/climate-control' || name === './connection/address-recovery' || name === './telemetry/freshness'
+          : name === './control/climate-control' || name === './connection/address-recovery' || name === './telemetry/freshness' || name === './telemetry/diagnostics' || name === './control/state-mapping'
           ? require('../.homeybuild/drivers/airco/'+name.slice(2))
           : name === './energy-estimate'
           ? require('../.homeybuild/drivers/airco/energy-estimate')
@@ -267,7 +267,7 @@ test('unreported temperature and frost fields never reset Homey readings to zero
       require: name =>
         name === 'homey'
           ? {Device: HomeyDevice}
-          : name === './control/climate-control' || name === './connection/address-recovery' || name === './telemetry/freshness'
+          : name === './control/climate-control' || name === './connection/address-recovery' || name === './telemetry/freshness' || name === './telemetry/diagnostics' || name === './control/state-mapping'
           ? require('../.homeybuild/drivers/airco/'+name.slice(2))
           : name === './energy-estimate'
           ? require('../.homeybuild/drivers/airco/energy-estimate')
@@ -415,7 +415,7 @@ test('optional controls never optimistically write missing Homey capabilities', 
         require: name =>
           name === 'homey'
             ? {Device: HomeyDevice}
-            : name === './control/climate-control' || name === './connection/address-recovery' || name === './telemetry/freshness'
+            : name === './control/climate-control' || name === './connection/address-recovery' || name === './telemetry/freshness' || name === './telemetry/diagnostics' || name === './control/state-mapping'
           ? require('../.homeybuild/drivers/airco/'+name.slice(2))
           : name === './energy-estimate'
           ? require('../.homeybuild/drivers/airco/energy-estimate')

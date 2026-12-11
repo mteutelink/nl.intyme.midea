@@ -1,3 +1,5 @@
+import {publishReportedState} from './control/state-mapping';
+import {TelemetryDiagnostics} from './telemetry/diagnostics';
 import {telemetryFresh} from './telemetry/freshness';
 import {recoverDeviceAddress} from './connection/address-recovery';
 import {applyClimateControl} from './control/climate-control';
@@ -26,11 +28,8 @@ import {
   supportedHomeyCapabilities,
   capabilityOptions,
   assertSupported,
-  temperatureOptions,
   swingingLouverCapabilities,
-  fanModeFromSpeed,
   fanPercentageFromSpeed,
-  fanSliderFromPercentage,
   fanPercentageFromSlider,
 } from './capabilities';
 import Homey from 'homey';
@@ -39,7 +38,6 @@ import {
   Device as MDevice,
   DeviceContext as MDeviceContext,
   GetStateCommand,
-  discoverTelemetry,
   GetCapabilitiesCommand,
   DeviceCapabilities,
   CapabilitySnapshot,
@@ -51,7 +49,6 @@ import {
   _LOGGER,
 } from 'midea-msmarthome-ac-euosk105';
 import {
-  OPERATIONAL_MODE,
   SWING_MODE,
 } from 'midea-msmarthome-ac-euosk105/dist/DeviceState';
 
@@ -170,121 +167,14 @@ export class MideaDevice extends Homey.Device {
     return run;
   }
 
-  private _discoveryReady = false;
-  private _discoveryPending = false;
-
-  private async _runTelemetryDiscovery(group: number, raw: boolean): Promise<void> {
-    if (!this._discoveryReady || this._discoveryPending || this._validationSession || this._validationBusy) {
-      this.log('[Telemetry Discovery] Device not ready or discovery already running');
-      return;
-    }
-    this._discoveryPending = true;
-    try {
-      await this._serial(async () => {
-        if (!this._discoveryReady) return;
-        this.log('[Telemetry Discovery] ' + this.getName() + ' group ' + group);
-        const results = await discoverTelemetry(this._device, [group]);
-        for (const result of results) {
-          this.log('[Telemetry Discovery] ' + this.getName() + ' ' + JSON.stringify({
-            at: result.at,
-            group: result.group,
-            status: result.status,
-            mode: this.getCapabilityValue('thermostat_mode'),
-            powerOn: this.getCapabilityValue('onoff'),
-            frames: result.frames.map(({payloadHex, ...frame}) =>
-              raw ? {...frame, payloadHex} : frame),
-          }));
-        }
-      });
-    } catch {
-      this.log('[Telemetry Discovery] Request failed');
-    } finally {
-      this._discoveryPending = false;
-    }
-  }
-
-  private _validationTimer?: ReturnType<typeof setTimeout>;
-  private _validationSession?: { started: number; samples: number; cancelled: boolean };
-  private _validationBusy = false;
-
-  private _stopTelemetryValidation(reason: string) {
-    if (this._validationTimer) clearTimeout(this._validationTimer);
-    this._validationTimer = undefined;
-    const session = this._validationSession;
-    if (!session) return;
-    session.cancelled = true;
-    this._validationSession = undefined;
-    this.log('[Telemetry Validation] ' + this.getName() + ' ' + JSON.stringify({
-      event: 'end', session: session.started, reason, samples: session.samples,
-    }));
-  }
-
-  private _startTelemetryValidation() {
-    if (!this._discoveryReady || this._discoveryPending || this._validationBusy || this._validationSession)
-      throw new Error('Device not ready or diagnostic session already running');
-    const session = {started: Date.now(), samples: 0, cancelled: false};
-    this._validationSession = session;
-    const deadline = session.started + 15 * 60 * 1000;
-    const groups = [0,1,2,3,4,5,6,7,12];
-    const ids = [
-      'onoff','thermostat_mode','target_temperature','measure_temperature',
-      'measure_temperature.outside','measure_humidity','measure_power','meter_power',
-      'measure_cycle_energy','measure_voltage','measure_current','measure_outdoor_unit_power',
-      'measure_compressor_frequency','measure_fan_speed_indoor','measure_fan_speed_outdoor',
-      'measure_coil_temperature_indoor','measure_coil_temperature_outdoor',
-      'measure_discharge_temperature','measure_operating_hours','measure_cycle_hours',
-      'measure_powered_hours','alarm_defrost',
-    ];
-    const snapshot = () => Object.fromEntries(ids.filter(id => this.hasCapability(id))
-      .map(id => [id, this.getCapabilityValue(id)]));
-    this.log('[Telemetry Validation] ' + this.getName() + ' ' + JSON.stringify({
-      event:'start', session:session.started, groups, intervalSeconds:30, durationMinutes:15,
-    }));
-    const active = () => this._validationSession === session && !session.cancelled && this._discoveryReady;
-    const tick = async () => {
-      if (!active()) return;
-      if (Date.now() >= deadline || session.samples >= 30) {
-        this._stopTelemetryValidation('completed'); return;
-      }
-      this._validationBusy = true;
-      const started = Date.now();
-      try {
-        const sample = ++session.samples;
-        const before = snapshot();
-        const results = [];
-        // Release the device operation queue between groups so controls/polling can interleave.
-        for (const group of groups) {
-          if (!active() || Date.now() >= deadline) break;
-          const result = await this._serial(async () => {
-            if (!active() || Date.now() >= deadline) return undefined;
-            return (await discoverTelemetry(this._device, [group], true))[0];
-          });
-          if (!result || !active()) break;
-          results.push(result);
-          if (result.status === 'error') break;
-        }
-        if (!active()) return;
-        this.log('[Telemetry Validation] ' + this.getName() + ' ' + JSON.stringify({
-          event:'sample', session:session.started, sample, at:new Date(started).toISOString(),
-          elapsedMs:Date.now()-started, before, after:snapshot(), results,
-        }));
-        if (results.some(result => result.status === 'error')) {
-          this._stopTelemetryValidation('transport-error'); return;
-        }
-      } catch {
-        if (active()) this._stopTelemetryValidation('validation-error');
-      } finally {
-        this._validationBusy = false;
-        if (active()) {
-          if (Date.now() >= deadline || session.samples >= 30)
-            this._stopTelemetryValidation('completed');
-          else this._validationTimer = setTimeout(() => { void tick(); },
-            Math.min(Math.max(0, 30000 - (Date.now()-started)), Math.max(0, deadline-Date.now())));
-        }
-      }
-    };
-    void tick();
-  }
+  private readonly _diagnostics = new TelemetryDiagnostics({
+    getDevice: () => this._device,
+    serial: operation => this._serial(operation),
+    log: (...args) => this.log(...args),
+    getName: () => this.getName(),
+    hasCapability: id => this.hasCapability(id),
+    getCapabilityValue: id => this.getCapabilityValue(id),
+  });
 
   private _registerExtended(id: string) {
     if (EXTENDED_WRITABLE.includes(id))
@@ -574,8 +464,8 @@ export class MideaDevice extends Homey.Device {
    */
   async onInit(connectedDevice?: MDevice) {
     this.log('Midea AC [' + this.getName() + '] initializing ...');
-    this._stopTelemetryValidation('device-reinitializing');
-    this._discoveryReady = false;
+    this._diagnostics.stop('device-reinitializing');
+    this._diagnostics.ready = false;
     this._failureCount = 0;
     this._telemetryReadAt.clear();
     this._outdoorEnergy.breakContinuity();
@@ -643,7 +533,7 @@ export class MideaDevice extends Homey.Device {
         +settings.max_number_of_errors_before_device_unavailable;
       this._initializePolling(settings.polling_interval);
 
-      this._discoveryReady = true;
+      this._diagnostics.ready = true;
       this.log('Midea AC [' + this.getName() + '] initialized successfully');
     } catch (err) {
       this.error(
@@ -834,99 +724,10 @@ export class MideaDevice extends Homey.Device {
     const reported = state.toStateSnapshot();
     this._reportedSwingMode =
       typeof reported.swingMode === 'number' ? reported.swingMode : undefined;
-    this._setStateValue('onoff', state.powerOn);
-    if (state.powerOn) {
-      switch (state.operationalMode) {
-        case OPERATIONAL_MODE.AUTO:
-          this._setStateValue('thermostat_mode', 'auto');
-          break;
-        case OPERATIONAL_MODE.COOL:
-          this._setStateValue('thermostat_mode', 'cool');
-          break;
-        case OPERATIONAL_MODE.HEAT:
-          this._setStateValue('thermostat_mode', 'heat');
-          break;
-        case OPERATIONAL_MODE.DRY:
-          this._setStateValue('thermostat_mode', 'dry');
-          break;
-        case OPERATIONAL_MODE.FAN:
-          this._setStateValue('thermostat_mode', 'fan');
-          break;
-      }
-    } else {
-      this._setStateValue('thermostat_mode', 'off');
-    }
-    this._setStateValue('thermostat_boost', state.turboMode);
-
-    if (this._capabilities) {
-      const options = temperatureOptions(
-        this._capabilities,
-        state.operationalMode,
-      );
-      if (Object.keys(options).length) {
-        void this._applyCapabilityOptions('target_temperature', options);
-      }
-    }
-    this._setStateValue('target_temperature', state.targetTemperature);
-    if (
-      state.operationalMode == OPERATIONAL_MODE.FAN &&
-      reported.indoorTemperature !== undefined
-    ) {
-      this._setStateValue('target_temperature', state.indoorTemperature);
-    }
-    if (reported.indoorTemperature !== undefined)
-      this._setStateValue('measure_temperature', state.indoorTemperature);
-
-    if (
-      reported.outdoorTemperature !== undefined &&
-      state.outdoorTemperature < 60
-    ) {
-      this._telemetryReadAt.set('measure_temperature.outside',Date.now());
-      this._setStateValue(
-        'measure_temperature.outside',
-        state.outdoorTemperature,
-      );
-    } else {
-      this._telemetryReadAt.delete('measure_temperature.outside');
-      this.log(
-        'Ignoring invalid outdoor temperature:',
-        state.outdoorTemperature,
-      );
-    }
-
-    const fanMode = fanModeFromSpeed(reported.fanSpeed);
-    if (fanMode !== undefined)
-      this._setStateValue('thermostat_fan_speed', fanMode);
-    const fanPercentage = fanPercentageFromSpeed(reported.fanSpeed);
-    if (fanPercentage !== undefined)
-      this._setStateValue(
-        'thermostat_fan_speed_percentage',
-        fanSliderFromPercentage(fanPercentage),
-      );
-    switch (state.swingMode) {
-      case SWING_MODE.OFF:
-        this._setStateValue('thermostat_swing_mode', 'off');
-        break;
-      case SWING_MODE.BOTH:
-        this._setStateValue('thermostat_swing_mode', 'both');
-        break;
-      case SWING_MODE.VERTICAL:
-        this._setStateValue('thermostat_swing_mode', 'vertical');
-        break;
-      case SWING_MODE.HORIZONTAL:
-        this._setStateValue('thermostat_swing_mode', 'horizontal');
-        break;
-    }
-    // Clear only the axes confirmed to be swinging, without sending a SET.
-    for (const id of swingingLouverCapabilities(this._reportedSwingMode)) {
-      this._setStateValue(id, '0');
-    }
-    this._setStateValue('thermostat_eco', state.ecoMode);
-    if (reported.freezeProtectionMode !== undefined)
-      this._setStateValue(
-        'thermostat_freeze_protection',
-        state.freezeProtectionMode,
-      );
+    publishReportedState(state,this._capabilities,this._reportedSwingMode,this._telemetryReadAt,
+      (id,value)=>this._setStateValue(id,value),
+      (id,options)=>this._applyCapabilityOptions(id,options),
+      (...args)=>this.log(...args));
   }
 
   /**
@@ -960,10 +761,10 @@ export class MideaDevice extends Homey.Device {
       const group = Number(newSettings.midea_discovery_group ?? '6');
       if (!Number.isInteger(group) || group < 0 || group > 15)
         throw new Error('Invalid telemetry discovery group');
-      if (!this._discoveryReady || this._discoveryPending || this._validationSession || this._validationBusy || newSettings.midea_validation_enabled === true)
+      if (!this._diagnostics.ready || this._diagnostics.pending || this._diagnostics.session || this._diagnostics.busy || newSettings.midea_validation_enabled === true)
         throw new Error('Device not ready or diagnostic session already running');
       // Do not block the settings dialog on an experimental LAN timeout.
-      void this._runTelemetryDiscovery(group, newSettings.midea_discovery_raw === true);
+      void this._diagnostics.discover(group, newSettings.midea_discovery_raw === true);
     }
     if (changedKeys.includes('midea_filter_interval'))
       assertFilterInterval(newSettings.midea_filter_interval);
@@ -984,8 +785,8 @@ export class MideaDevice extends Homey.Device {
       }
     }
     if (changedKeys.includes('midea_validation_enabled')) {
-      if (newSettings.midea_validation_enabled === true) this._startTelemetryValidation();
-      else this._stopTelemetryValidation('user-disabled');
+      if (newSettings.midea_validation_enabled === true) this._diagnostics.start();
+      else this._diagnostics.stop('user-disabled');
     }
     if (changedKeys.includes('polling_interval')) {
       this._filterTracker.breakContinuity();
@@ -1017,8 +818,8 @@ export class MideaDevice extends Homey.Device {
    * onDeleted is called when the user deleted the device.
    */
   async onDeleted() {
-    this._stopTelemetryValidation('device-deleted');
-    this._discoveryReady = false;
+    this._diagnostics.stop('device-deleted');
+    this._diagnostics.ready = false;
     this.homey.clearInterval(this._intervalId);
     this._device?.close();
     this.log('Midea AC [' + this.getName() + '] has been deleted');
