@@ -1,3 +1,6 @@
+import {telemetryFresh} from './telemetry/freshness';
+import {recoverDeviceAddress} from './connection/address-recovery';
+import {applyClimateControl} from './control/climate-control';
 import {ENERGY_STORE, OutdoorEnergyTracker, energySource} from './energy-estimate';
 import {
   FILTER_STORE,
@@ -27,7 +30,6 @@ import {
   swingingLouverCapabilities,
   fanModeFromSpeed,
   fanPercentageFromSpeed,
-  fanSpeedFromPercentage,
   fanSliderFromPercentage,
   fanPercentageFromSlider,
 } from './capabilities';
@@ -49,7 +51,6 @@ import {
   _LOGGER,
 } from 'midea-msmarthome-ac-euosk105';
 import {
-  FAN_SPEED,
   OPERATIONAL_MODE,
   SWING_MODE,
 } from 'midea-msmarthome-ac-euosk105/dist/DeviceState';
@@ -71,24 +72,11 @@ export class MideaDevice extends Homey.Device {
     const at=this._telemetryReadAt.get('measure_temperature.outside');
     return at!==undefined && Date.now()-at<=Math.max(45000,Number(this.getSettings().polling_interval)*3000 || 45000);
   }
-  private static readonly DYNAMIC_TELEMETRY = new Set([
-    'measure_compressor_frequency', 'measure_compressor_target_frequency',
-    'measure_voltage', 'measure_current', 'measure_outdoor_unit_power',
-    'measure_fan_speed_indoor', 'measure_fan_speed_outdoor', 'measure_fan_target_speed',
-    'measure_coil_temperature_indoor', 'measure_coil_temperature_outdoor',
-    'measure_discharge_temperature', 'measure_power', 'alarm_defrost',
-    'measure_compressor_runtime','measure_compressor_total_hours','measure_outdoor_fan_target_speed','midea_defrost_phase',
-  ]);
-
-  /** Widget freshness is based on successful samples, including unchanged values.
-   * Keep native capabilities and existing Flows intact. */
+  /** Widget freshness is based on successful samples, including unchanged values. */
   public isMideaTelemetryFresh(id: string, now = Date.now()): boolean {
-    if (!MideaDevice.DYNAMIC_TELEMETRY.has(id)) return true;
-    const sampled = this._telemetryReadAt.get(id);
-    const interval = Number(this.getSettings().polling_interval);
-    const ttl = Math.max(45000, Number.isFinite(interval) ? interval * 3000 : 45000);
-    return sampled !== undefined && now - sampled <= ttl;
+    return telemetryFresh(this._telemetryReadAt,id,this.getSettings().polling_interval,now);
   }
+
   private _coreListeners = new Set<string>();
   private _comparisonTracker = new ComparisonTracker();
   private _capabilityWarnings = new Set<string>();
@@ -578,40 +566,7 @@ export class MideaDevice extends Homey.Device {
   }
 
   private async _recoverAddress(candidate?: MDevice): Promise<boolean> {
-    const {id} = this.getData();
-    const {host, port, token, key} = this.getStore();
-    if (!token || !key) return false;
-    const found =
-      candidate ??
-      (await MDriver.listDevices()).find(
-        device => device.deviceContext.id === id,
-      );
-    if (!found || found.deviceContext.id !== id) return false;
-    const next = found.deviceContext;
-    if (!candidate && next.host === host && next.port === port) return false;
-
-    const previous = this._device;
-    let adopted = false;
-    try {
-      await found.authenticate(new LANSecurityContext(token, key));
-      const stored = this.getStore();
-      if (
-        this._device !== previous ||
-        stored.host !== host ||
-        stored.port !== port ||
-        stored.token !== token ||
-        stored.key !== key
-      )
-        return false;
-      if (next.host !== host) await this.setStoreValue('host', next.host);
-      if (next.port !== port) await this.setStoreValue('port', next.port);
-      previous?.close();
-      this._device = found;
-      adopted = true;
-      return true;
-    } finally {
-      if (!adopted) found.close();
-    }
+    return recoverDeviceAddress(this, candidate, () => MDriver.listDevices(), (found, token, key)=>found.authenticate(new LANSecurityContext(token,key)));
   }
 
   /**
@@ -1119,155 +1074,7 @@ export class MideaDevice extends Homey.Device {
           state.operationalMode,
         );
       }
-      switch (capability) {
-        case 'onoff':
-          state.powerOn = value;
-          break;
-        case 'target_temperature':
-          state.targetTemperature = value;
-          break;
-        case 'thermostat_mode': {
-          switch (value) {
-            case 'auto':
-              state.powerOn = true;
-              state.operationalMode = OPERATIONAL_MODE.AUTO;
-              break;
-            case 'cool':
-              state.powerOn = true;
-              state.operationalMode = OPERATIONAL_MODE.COOL;
-              break;
-            case 'heat':
-              state.powerOn = true;
-              state.operationalMode = OPERATIONAL_MODE.HEAT;
-              break;
-            case 'dry':
-              state.powerOn = true;
-              state.operationalMode = OPERATIONAL_MODE.DRY;
-              break;
-            case 'fan':
-              state.powerOn = true;
-              state.operationalMode = OPERATIONAL_MODE.FAN;
-              break;
-            case 'off':
-              state.powerOn = false;
-              break; /* this behaves exactly the same as the onoff button */
-            default:
-              this.log(
-                "Value '" +
-                  value +
-                  "' for capability 'thermostat_mode' does not exist",
-              );
-              break;
-          }
-          break;
-        }
-        case 'thermostat_boost': {
-          if (value) {
-            /* boost mode disables ECO and freeze protection */
-            state.ecoMode = false;
-            state.freezeProtectionMode = false;
-          }
-          state.turboMode = value;
-          break; /* only available in thermostat_mode 'heat' or 'cool' */
-        }
-        case 'thermostat_eco': {
-          /* only available in thermostat_mode 'cool' */
-          if (value) {
-            state.operationalMode = OPERATIONAL_MODE.COOL;
-
-            /* ECO mode disables boost and freeze protection */
-            state.turboMode = false;
-            state.freezeProtectionMode = false;
-          }
-          state.ecoMode = value;
-          break;
-        }
-        case 'thermostat_freeze_protection': {
-          /* only available in thermostat_mode 'heat' */
-          if (value) {
-            state.operationalMode = OPERATIONAL_MODE.HEAT;
-
-            /* freeze protection mode disables boost and ECO */
-            state.ecoMode = false;
-            state.turboMode = false;
-          }
-          state.freezeProtectionMode = value;
-          break;
-        }
-        case 'thermostat_fan_speed_percentage':
-          if (!this.hasCapability(capability))
-            throw new Error('Capability not available');
-          state.fanSpeed = fanSpeedFromPercentage(
-            this._capabilities,
-            fanPercentageFromSlider(value),
-            state.operationalMode,
-          );
-          break;
-        case 'thermostat_fan_speed': {
-          switch (value) {
-            case 'auto': {
-              if (state.operationalMode == OPERATIONAL_MODE.AUTO) {
-                state.fanSpeed =
-                  FAN_SPEED.FIXED; /* this is the default setting when thermostat_mode in 'auto' */
-              } else {
-                state.fanSpeed =
-                  FAN_SPEED.AUTO; /* only available in thermostat_mode 'heat' or 'cool' */
-              }
-              break;
-            }
-            case 'silent':
-              state.fanSpeed = FAN_SPEED.SILENT;
-              break;
-            case 'low':
-              state.fanSpeed = FAN_SPEED.LOW;
-              break;
-            case 'medium':
-              state.fanSpeed = FAN_SPEED.MEDIUM;
-              break;
-            case 'high':
-              state.fanSpeed = FAN_SPEED.HIGH;
-              break;
-            case 'full':
-              state.fanSpeed = FAN_SPEED.FULL;
-              break;
-            default:
-              this.log(
-                "Value '" +
-                  value +
-                  "' for capability 'thermostat_fan_speed' does not exist",
-              );
-              break;
-          }
-          break;
-        }
-        case 'thermostat_swing_mode': {
-          switch (value) {
-            case 'off':
-              state.swingMode = SWING_MODE.OFF;
-              break;
-            case 'both':
-              state.swingMode = SWING_MODE.BOTH;
-              break;
-            case 'vertical':
-              state.swingMode = SWING_MODE.VERTICAL;
-              break;
-            case 'horizontal':
-              state.swingMode = SWING_MODE.HORIZONTAL;
-              break;
-            default:
-              this.log(
-                "Value '" +
-                  value +
-                  "' for capability 'thermostat_swing_mode' does not exist",
-              );
-              break;
-          }
-          break;
-        }
-        default:
-          this.log("Capability '" + capability + "' does not exist");
-          break;
-      }
+      applyClimateControl(state, capability, value, this._capabilities, this.hasCapability(capability), message=>this.log(message));
 
       state = await new SetStateCommand(this._device, state).execute();
       if (capability === 'onoff') {

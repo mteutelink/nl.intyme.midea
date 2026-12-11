@@ -6,24 +6,27 @@ const lib = require('midea-msmarthome-ac-euosk105');
 const ext = require('../.homeybuild/drivers/airco/extended');
 const caps = reported =>
   lib.DeviceCapabilities.fromSnapshot({version: 1, reported, raw: []});
+// Load the compatibility facade and its modules with the same protocol mock.
 function mocked(overrides) {
-  const mod = {exports: {}};
-  vm.runInNewContext(
-    fs.readFileSync(
-      require.resolve('../.homeybuild/drivers/airco/extended'),
-      'utf8',
-    ),
-    {
+  const path = require('node:path');
+  const cache = new Map();
+  function load(file) {
+    if (cache.has(file)) return cache.get(file).exports;
+    const mod = {exports: {}};
+    cache.set(file, mod);
+    vm.runInNewContext(fs.readFileSync(file, 'utf8'), {
       module: mod,
       exports: mod.exports,
-      require: name => name === './energy-estimate'
-        ? require('../.homeybuild/drivers/airco/energy-estimate')
+      require: name => name.startsWith('.')
+        ? load(require.resolve(path.resolve(path.dirname(file), name)))
         : ({...lib, ...overrides}),
       Error,
-    },
-  );
-  return mod.exports;
+    });
+    return mod.exports;
+  }
+  return load(require.resolve('../.homeybuild/drivers/airco/extended'));
 }
+
 test('missing fields and unknown support do not create optional controls', () => {
   const state = {
     toStateSnapshot: () => ({
