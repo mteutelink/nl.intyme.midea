@@ -28,6 +28,12 @@ Nieuwe instelling per apparaat:
 
 De schatting integreert opeenvolgende vermogensmetingen in kWh, bewaart de meterstand bij herstart en overbrugt geen langere meetgaten. Native en geschatte energie worden niet gelijktijdig verzameld voor dezelfde bronselectie. Groep 07 is niet onafhankelijk gekalibreerd en kan afwijken van het totale energieverbruik van de binnen- en buitenunit. De technische weergave onderscheidt de schatting van native metingen. Geen automatische overschakeling naar schattingen voor bestaande gebruikers.
 
+### Technische opschoning
+
+- Gedeelde widgetcomponenten en aparte renderers; verwijderde widgetfuncties zijn niet meer onderdeel van de runtime.
+- Driverlogica opgesplitst in verbinding, bediening, telemetrie, energie, onderhoud en capability-modules, met behoud van bestaande ID's.
+- Google-style Prettier en automatische controle op lege regels tussen functies en class-methoden in app en library.
+
 ### Telemetrie en betrouwbaarheid
 
 - Dynamische, bevestigde metingen krijgen voorrang in geserialiseerde polling; onbekende en langzame functies worden met begrensde achtergrondprobes onderzocht. Foutafhandeling met backoff.
@@ -59,6 +65,12 @@ A new per-device energy source selector supports automatic native-only readings,
 
 The outdoor estimate publishes power through `measure_power` and cumulative energy through `meter_power`. It integrates successive power samples, persists the meter reading across restarts and does not bridge long measurement gaps. Native and estimated readings are not collected simultaneously by the selected energy source. The estimate is not a calibrated measurement of total appliance consumption; no automatic fallback to estimated energy is enabled for existing users.
 
+### Internal code quality
+
+- Shared widget components and dedicated renderers; removed widget render functions are no longer part of the runtime.
+- Driver code split into connection, control, telemetry, energy, maintenance and capability modules, preserving existing IDs.
+- Google-style Prettier and automated blank-line checks between functions and class methods in both repositories.
+
 ### Telemetry and reliability
 
 - Prioritized serialized polling of confirmed dynamic readings, bounded background discovery and failure backoff.
@@ -70,7 +82,7 @@ The outdoor estimate publishes power through `measure_power` and cumulative ener
 
 ## Developer release checklist
 
-- App version 2.1.0, pinned Midea library revision `3bdc714782242b5e283ef1c8fd599ac3692dee02` (1.1.12).
+- App version 2.1.0, pinned Midea library revision `2eaa1be4d8b857d9ea4b730f1fc474e4dd68bc15` (1.1.12).
 - CI covers library tests, Homey build, regression tests and generated manifest consistency. Chromium preview generation also checks power shortcut hit testing and simulated off/on operations.
 - Confirm CI on the exact release revision and inspect dependency audit results.
 - Confirm physical power shortcut on Homey, energy counter continuity and real-world energy accuracy, model compatibility, and existing dashboard migration.

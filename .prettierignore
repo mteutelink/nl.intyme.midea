@@ -4,3 +4,8 @@ dist/
 coverage/
 package-lock.json
 app.json
+
+# Generated self-contained dashboard assets (edit widget-src instead).
+widgets/airco-*/public/widget.js
+widgets/airco-*/public/style.css
+widgets/airco-*/public/index.html

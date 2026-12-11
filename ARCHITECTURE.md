@@ -20,6 +20,6 @@ Only Control, Technical and Maintenance renderers are built. The older Overview,
 
 ## Code quality
 
-Use Google-style Prettier, readable English comments, one blank line between function declarations and class methods, and small modules with clear responsibilities. Preserve existing behavior during refactors. Run `npm run format`, `npm run format:check`, `npm run test:capabilities` and Homey manifest validation. Preview CI additionally exercises real browser power clicks and collapsed dashboard rendering.
+Use Google-style Prettier, readable English comments, one blank line between function declarations and class methods, and small modules with clear responsibilities. Preserve existing behavior during refactors. The TypeScript AST spacing check applies to function declarations, arrow-function declarations and class methods. Run `npm run format`, `npm run format:check`, `npm run test:capabilities` and Homey manifest validation. Preview CI additionally exercises real browser power clicks and collapsed dashboard rendering.
 
 The protocol library is maintained separately and pinned by an exact Git revision. A formatting-only change to that library must be tested before updating the app's dependency pin.

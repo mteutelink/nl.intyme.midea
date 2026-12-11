@@ -6,3 +6,4 @@ This app adds support for Midea airconditioning devices (like the popular Carrie
 
 - [Settings and explanations / Instellingen en uitleg](SETTINGS.md)
 - [Release notes](RELEASE_NOTES.md)
+- [Architecture and code quality](ARCHITECTURE.md)

@@ -6,8 +6,9 @@
     "build": "tsc && node scripts/build-widgets.cjs",
     "lint": "eslint --ext .js,.ts --ignore-path .gitignore .",
     "test:capabilities": "npm run build && node --test tests/*.test.cjs",
-    "format": "npm exec --yes --package=prettier@3.6.2 -- prettier --write \"app.ts\" \"scripts/**/*.cjs\" \"drivers/**/*.{ts,js}\" \"lib/**/*.{ts,js}\" \"tests/**/*.cjs\" \"widgets/**/*.{js,ts,html,css}\"",
-    "format:check": "npm exec --yes --package=prettier@3.6.2 -- prettier --check \"app.ts\" \"scripts/**/*.cjs\" \"drivers/**/*.{ts,js}\" \"lib/**/*.{ts,js}\" \"tests/**/*.cjs\" \"widgets/**/*.{js,ts,html,css}\""
+    "format": "npm exec --yes --package=prettier@3.6.2 -- prettier --write \"app.ts\" \"scripts/**/*.cjs\" \"drivers/**/*.{ts,js,html}\" \"lib/**/*.{ts,js}\" \"tests/**/*.cjs\" \"widget-src/**/*.{js,css}\" \"widgets/**/*.{js,ts,html,css}\" && node scripts/declaration-spacing.cjs --write app.ts scripts drivers lib tests widget-src widgets/airco-control/api.js widgets/airco-maintenance/api.js widgets/airco-technical/api.js && node scripts/build-widgets.cjs",
+    "format:check": "npm exec --yes --package=prettier@3.6.2 -- prettier --check \"app.ts\" \"scripts/**/*.cjs\" \"drivers/**/*.{ts,js,html}\" \"lib/**/*.{ts,js}\" \"tests/**/*.cjs\" \"widget-src/**/*.{js,css}\" \"widgets/**/*.{js,ts,html,css}\" && node scripts/declaration-spacing.cjs --check app.ts scripts drivers lib tests widget-src widgets/airco-control/api.js widgets/airco-maintenance/api.js widgets/airco-technical/api.js",
+    "lint:style": "node scripts/declaration-spacing.cjs --check app.ts scripts drivers lib tests widget-src widgets/airco-control/api.js widgets/airco-maintenance/api.js widgets/airco-technical/api.js"
   },
   "devDependencies": {
     "@tsconfig/node16": "^16.1.1",
@@ -21,6 +22,6 @@
   "dependencies": {
     "crypto-js": "^4.2.0",
     "dateformat": "^4.6.3",
-    "midea-msmarthome-ac-euosk105": "git+ssh://git@github.com/mteutelink/midea-msmarthome-ac-euosk105.git#3bdc714782242b5e283ef1c8fd599ac3692dee02"
+    "midea-msmarthome-ac-euosk105": "git+ssh://git@github.com/mteutelink/midea-msmarthome-ac-euosk105.git#2eaa1be4d8b857d9ea4b730f1fc474e4dd68bc15"
   }
 }
