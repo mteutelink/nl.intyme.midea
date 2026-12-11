@@ -5,15 +5,17 @@
   },
   "settings": [
     {
-      "id": "refresh_seconds",
-      "type": "number",
+      "id": "weather_background",
+      "type": "checkbox",
       "title": {
-        "en": "Refresh interval (seconds)",
-        "nl": "Verversinterval (seconden)"
+        "en": "Dynamic weather background (approximate Homey location shared with Open-Meteo)",
+        "nl": "Dynamische weerachtergrond (globale Homey-locatie gedeeld met Open-Meteo)"
       },
-      "value": 15,
-      "min": 5,
-      "max": 60
+      "value": true,
+      "hint": {
+        "en": "Uses approximate Homey location for local weather and day/night appearance. Disable to avoid widget weather requests.",
+        "nl": "Gebruikt de globale Homey-locatie voor lokaal weer en dag-/nachtweergave. Zet uit om weeraanvragen vanuit de widget te voorkomen."
+      }
     }
   ],
   "api": {

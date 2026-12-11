@@ -1,0 +1,12 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Local filter status",
+    "nl": "Lokale filterstatus"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "icon": "/assets/capabilities/midea_filter_status.svg"
+}

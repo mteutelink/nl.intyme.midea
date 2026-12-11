@@ -1,0 +1,44 @@
+{
+  "id": "midea_flow_measure_filter_hours_below",
+  "title": {
+    "en": "Estimated filter usage falls below",
+    "nl": "Geschatte filtergebruiksduur daalt onder"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_filter_hours"
+    },
+    {
+      "name": "threshold",
+      "type": "number",
+      "placeholder": {
+        "en": "Value h",
+        "nl": "Waarde h"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "Estimated filter usage falls below [[threshold]] h",
+    "nl": "Geschatte filtergebruiksduur daalt onder [[threshold]] h"
+  },
+  "tokens": [
+    {
+      "name": "value",
+      "type": "number",
+      "title": {
+        "en": "New value",
+        "nl": "Nieuwe waarde"
+      }
+    },
+    {
+      "name": "previous",
+      "type": "number",
+      "title": {
+        "en": "Previous value",
+        "nl": "Vorige waarde"
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "measure_filter_life_changed",
+  "title": {
+    "en": "Remaining filter interval changed",
+    "nl": "Resterend filterinterval gewijzigd"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=measure_filter_life"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "measure_filter_life",
+      "type": "number",
+      "title": {
+        "en": "Remaining filter interval",
+        "nl": "Resterend filterinterval"
+      }
+    }
+  ]
+}

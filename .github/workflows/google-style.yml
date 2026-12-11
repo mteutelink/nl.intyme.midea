@@ -3,7 +3,11 @@ name: Google-style formatting
 on:
   push:
     branches:
-      - 'feature/capability-release-readiness'
+      - feature/capability-release-readiness
+      - feature/smart-filter-management
+      - feature/status-and-diagnostics
+      - feature/2.0.1
+      - feature/2.1.0
       - develop
       - master
       - main
@@ -14,9 +18,27 @@ permissions:
   contents: read
 
 jobs:
-  format-baseline:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/capability-release-readiness' && github.event.head_commit.message == 'Configure Google-style formatting and apply baseline'
-    runs-on: ubuntu-latest
+  check-format:
+    if: github.event_name != 'push' || github.ref != 'refs/heads/feature/2.1.0' || github.event.head_commit.message != 'Format and verify release sources'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: git config --global url.https://github.com/.insteadOf ssh://git@github.com/
+      - run: npm ci
+      - run: npm run format:check
+      - name: Ensure generated widget assets are synchronized
+        run: |
+          node scripts/build-widgets.cjs
+          git diff --exit-code -- widgets
+
+  format-release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/2.1.0' && github.event.head_commit.message == 'Format and verify release sources'
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
@@ -26,29 +48,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: git config --global url.https://github.com/.insteadOf ssh://git@github.com/
+      - run: npm ci
       - run: npm run format
       - run: npm run format:check
-      - run: npm ci
       - run: npm run test:capabilities
       - run: npm exec --yes --package=homey -- homey app validate --level debug
-      - name: Commit only source-formatting changes
+      - run: git diff --exit-code -- app.json
+      - name: Install isolated Chromium preview renderer
         run: |
-          git add -u -- app.ts drivers lib tests widgets
+          npm install --prefix "$RUNNER_TEMP/widget-preview" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/widget-preview/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify actual browser controls and regenerate previews
+        run: NODE_PATH="$RUNNER_TEMP/widget-preview/node_modules" node scripts/render-widget-previews.cjs
+      - name: Commit verified source formatting and generated widget assets
+        run: |
+          git add -u -- app.ts scripts drivers lib tests widget-src widgets
           if git diff --cached --quiet; then exit 0; fi
           git diff --cached --check
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "style: format source code using Google-style Prettier"
-          git push origin HEAD:refs/heads/feature/capability-release-readiness
-
-  check-format:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/feature/capability-release-readiness' || github.event.head_commit.message != 'Configure Google-style formatting and apply baseline'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm run format:check
+          git commit -m "style: format application sources and separate function declarations"
+          git push origin HEAD:feature/2.1.0

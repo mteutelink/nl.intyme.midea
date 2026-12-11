@@ -1,0 +1,17 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Remaining filter interval",
+    "nl": "Resterend filterinterval"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 0,
+  "units": {
+    "en": "%",
+    "nl": "%"
+  },
+  "icon": "/assets/capabilities/measure_filter_life.svg"
+}

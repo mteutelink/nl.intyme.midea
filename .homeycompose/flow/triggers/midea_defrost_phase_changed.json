@@ -1,0 +1,24 @@
+{
+  "id": "midea_defrost_phase_changed",
+  "title": {
+    "en": "Defrost phase (experimental) changed",
+    "nl": "Ontdooifase (experimenteel) gewijzigd"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=midea_defrost_phase"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "midea_defrost_phase",
+      "type": "number",
+      "title": {
+        "en": "Defrost phase (experimental)",
+        "nl": "Ontdooifase (experimenteel)"
+      }
+    }
+  ]
+}

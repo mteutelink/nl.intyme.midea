@@ -3,19 +3,7 @@
     "en": "Maintenance and diagnosis",
     "nl": "Onderhoud en diagnose"
   },
-  "settings": [
-    {
-      "id": "refresh_seconds",
-      "type": "number",
-      "title": {
-        "en": "Refresh interval (seconds)",
-        "nl": "Verversinterval (seconden)"
-      },
-      "value": 15,
-      "min": 5,
-      "max": 60
-    }
-  ],
+  "settings": [],
   "api": {
     "snapshot": {
       "method": "POST",
@@ -28,6 +16,14 @@
     "rescan": {
       "method": "POST",
       "path": "/rescan"
+    },
+    "confirmCleaning": {
+      "method": "POST",
+      "path": "/filter-cleaned"
+    },
+    "filterInterval": {
+      "method": "POST",
+      "path": "/filter-interval"
     }
   }
 }

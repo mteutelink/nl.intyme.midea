@@ -1,0 +1,12 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Status message",
+    "nl": "Statusmelding"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "icon": "/assets/capabilities/midea_error_description.svg"
+}

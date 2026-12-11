@@ -33,17 +33,21 @@ function fixture(id = 42, failure) {
       closed = true;
     },
   };
+
   class HomeyDevice {
     getData() {
       return {id: 42};
     }
+
     getStore() {
       return {...stored};
     }
+
     async setStoreValue(field, value) {
       stored[field] = value;
     }
   }
+
   const library = {
     Driver: {listDevices: async () => [candidate]},
     LANSecurityContext: class {
@@ -59,13 +63,21 @@ function fixture(id = 42, failure) {
     require: name =>
       name === 'homey'
         ? {default: {Device: HomeyDevice}}
-        : name === '../../lib/widget-energy'
-          ? require('../.homeybuild/lib/widget-energy')
-          : name === './flow-comparisons'
-            ? require('../.homeybuild/drivers/airco/flow-comparisons')
-            : name === './feature-manager'
-              ? require('../.homeybuild/drivers/airco/feature-manager')
-              : library,
+        : name === './control/climate-control' ||
+            name === './connection/address-recovery' ||
+            name === './telemetry/freshness' ||
+            name === './telemetry/diagnostics' ||
+            name === './control/state-mapping'
+          ? require('../.homeybuild/drivers/airco/' + name.slice(2))
+          : name === './energy-estimate'
+            ? require('../.homeybuild/drivers/airco/energy-estimate')
+            : name === './filter-maintenance'
+              ? require('../.homeybuild/drivers/airco/filter-maintenance')
+              : name === './flow-comparisons'
+                ? require('../.homeybuild/drivers/airco/flow-comparisons')
+                : name === './feature-manager'
+                  ? require('../.homeybuild/drivers/airco/feature-manager')
+                  : library,
   });
   const device = new mod.exports();
   device._device = {
