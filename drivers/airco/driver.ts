@@ -334,13 +334,13 @@ class MideaDriver extends Homey.Driver {
       });
   }
 
-  private readonly pairing = new PairingController(this);
+  private readonly pairing: PairingController = new PairingController(this);
 
-  async onPair(session:any) {
+  async onPair(session:any): Promise<void> {
     return this.pairing.onPair(session);
   }
 
-  async onRepair(session:any, device:MideaDevice) {
+  async onRepair(session:any, device:MideaDevice): Promise<void> {
     return this.pairing.onRepair(session,device);
   }
 

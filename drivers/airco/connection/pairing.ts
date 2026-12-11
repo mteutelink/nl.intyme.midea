@@ -8,7 +8,7 @@ import {
 
 /** Pairing and repair are separate from Homey Flow registration. */
 export class PairingController {
-  constructor(private readonly host: Homey.Driver) {}
+  constructor(private readonly host: Pick<Homey.Driver, 'homey' | 'log' | 'error'>) {}
 
   private cloudContext(data: any): CloudSecurityContext | null {
     const provider = data.provider ?? 'nethomeplus';
@@ -70,7 +70,7 @@ export class PairingController {
     }
   }
 
-  async onPair(session: any) {
+  async onPair(session: any): Promise<void> {
     session.setHandler('list_devices', async () => {
       try {
         let devices: any[] = [];
@@ -161,7 +161,7 @@ export class PairingController {
     });
   }
 
-  async onRepair(session: any, device: MideaDevice) {
+  async onRepair(session: any, device: MideaDevice): Promise<void> {
     let discovered: MDevice | undefined;
     session.setHandler('reinitializeDevice', async () => {
       discovered = (await MDriver.listDevices()).find(
