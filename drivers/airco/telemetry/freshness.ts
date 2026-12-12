@@ -1,8 +1,8 @@
 const DYNAMIC_TELEMETRY = new Set([
   'measure_compressor_frequency',
   'measure_compressor_target_frequency',
-  'measure_voltage',
-  'measure_current',
+  'measure_compressor_voltage',
+  'measure_compressor_current',
   'measure_outdoor_unit_power',
   'measure_fan_speed_indoor',
   'measure_fan_speed_outdoor',
