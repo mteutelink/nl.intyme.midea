@@ -68,8 +68,10 @@ Nineteen additional capability IDs are supported by this integration (not necess
 - `measure_power`
 - `meter_power`
 - `measure_humidity`
-- `measure_current`
-- `measure_voltage`
+- `measure_compressor_current`
+- `measure_compressor_voltage`
+
+Compressor current and voltage are diagnostic signals, not measured mains power. Do not multiply them to calculate Homey Energy. Outdoor-unit power estimates are explicitly marked as approximations. For separately metered installations, exclude the duplicate device from Homey Energy.
 
 Controls are added after a valid reported value, with explicit B5 support where available. Sleep requires the compatible C0 setting because no reliable B5 sleep flag exists. Property writes use actual readback; display toggles only when its current reported state differs. Follow Me controls the reported mode bit, not external temperature scheduling. The filter reset Flow requires explicit opt-in after confirming the standard model profile; never run it automatically.
 

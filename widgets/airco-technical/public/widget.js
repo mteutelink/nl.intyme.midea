@@ -586,8 +586,8 @@ function renderDevice(d) {
     const readings = el('div', 'stack grow');
     for (const id of [
       'measure_discharge_temperature',
-      'measure_voltage',
-      'measure_current',
+      'measure_compressor_voltage',
+      'measure_compressor_current',
     ]) {
       const c = read(id);
       if (known(c)) {
@@ -640,8 +640,8 @@ function renderDevice(d) {
     [
       nl ? 'Elektriciteit' : 'Electricity',
       [
-        'measure_current',
-        'measure_voltage',
+        'measure_compressor_current',
+        'measure_compressor_voltage',
         'measure_power',
         'measure_outdoor_unit_power',
       ],
