@@ -222,8 +222,8 @@ export function extendedTasks(
       1,
       {
         compressorFrequency: 'measure_compressor_frequency',
-        compressorCurrent: 'measure_current',
-        compressorVoltage: 'measure_voltage',
+        compressorCurrent: 'measure_compressor_current',
+        compressorVoltage: 'measure_compressor_voltage',
         targetCompressorFrequency: 'measure_compressor_target_frequency',
         indoorCoilTemperature: 'measure_coil_temperature_indoor',
         outdoorCoilTemperature: 'measure_coil_temperature_outdoor',

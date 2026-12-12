@@ -202,7 +202,13 @@ export class MideaDevice extends Homey.Device {
     if (swingingLouverCapabilities(this._reportedSwingMode).includes(id))
       value = '0';
     if (!this.hasCapability(id)) await this.addCapability(id);
-    const options = extendedOptions(id, this._capabilities);
+    const options =
+      id === 'measure_power'
+        ? {
+            approximated:
+              energySource(this.getSettings().midea_energy_source) === 'outdoor',
+          }
+        : extendedOptions(id, this._capabilities);
     if (options) await this._applyCapabilityOptions(id, options);
     this._registerExtended(id);
     if (this.getCapabilityValue(id) !== value)
@@ -529,6 +535,10 @@ export class MideaDevice extends Homey.Device {
     if (!connectedDevice) this._device?.close();
 
     try {
+      // Compressor diagnostics are not mains measurements.
+      for (const id of ['measure_current', 'measure_voltage']) {
+        if (this.hasCapability(id)) await this.removeCapability(id);
+      }
       if (connectedDevice) {
         this._device = connectedDevice;
       } else {

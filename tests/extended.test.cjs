@@ -428,3 +428,24 @@ test('explicit outdoor and disabled energy modes never query native group 04', (
       .some(t => t.key === 'energy'),
   );
 });
+
+test('compressor telemetry never exposes grid current or voltage', async () => {
+  const e = mocked({
+    GetTelemetryCommand: class {
+      async execute() {
+        return {values: {compressorCurrent: 1, compressorVoltage: 230}};
+      }
+    },
+  });
+  const readings = await e
+    .extendedTasks({}, caps({}), {midea_telemetry_compressor: true})
+    .find(t => t.key === 'telemetry.1')
+    .read();
+  assert.equal(
+    JSON.stringify(readings),
+    JSON.stringify([
+      ['measure_compressor_current', 1],
+      ['measure_compressor_voltage', 230],
+    ]),
+  );
+});
