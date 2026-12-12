@@ -55,5 +55,5 @@ test('native probe respects busy state and clears pending on error', async () =>
 test('native probe action exposes a text report token', () => {
   const card = manifest.flow.actions.find(a => a.id === 'midea_probe_energy');
   assert.deepEqual(card, require('../.homeycompose/flow/actions/midea_probe_energy.json'));
-  assert.equal(card.tokens[0].type, 'text');
+  assert.equal(card.tokens[0].type, 'string');
 });

@@ -8406,7 +8406,7 @@
         "tokens": [
           {
             "name": "report",
-            "type": "text",
+            "type": "string",
             "title": {
               "en": "Energy diagnostic (JSON)",
               "nl": "Energiediagnose (JSON)"
