@@ -1,4 +1,6 @@
-# Midea for Homey 2.1.0 — Settings / Instellingen
+# Midea for Homey 2.1.1 — Settings / Instellingen
+
+**Energy / Energie (2.1.1):** Group 01 current and voltage are reported compressor diagnostics, not mains measurements. Group 07 is an approximation. Use Disabled with a separate metering socket if you do not want the app to report duplicate energy values; check manual Homey Energy estimates as well.
 
 ## Nederlands
 

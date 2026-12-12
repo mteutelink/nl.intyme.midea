@@ -428,3 +428,29 @@ test('explicit outdoor and disabled energy modes never query native group 04', (
       .some(t => t.key === 'energy'),
   );
 });
+
+test('group 01 compressor readings cannot become standard electrical metering', async () => {
+  const e = mocked({
+    GetTelemetryCommand: class {
+      async execute() {
+        return {
+          values: {
+            compressorFrequency: 0,
+            compressorCurrent: 1,
+            compressorVoltage: 229,
+          },
+        };
+      }
+    },
+  });
+  const task = e
+    .extendedTasks({}, caps({}), {midea_telemetry_compressor: true})
+    .find(t => t.key === 'telemetry.1');
+  const readings = Object.fromEntries(await task.read());
+  assert.equal(readings.measure_compressor_current, 1);
+  assert.equal(readings.measure_compressor_voltage, 229);
+  assert.equal(readings.measure_compressor_frequency, 0);
+  assert.equal(readings.measure_current, undefined);
+  assert.equal(readings.measure_voltage, undefined);
+  assert.equal(readings.measure_power, undefined);
+});

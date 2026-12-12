@@ -1,3 +1,15 @@
+# Midea for Homey — 2.1.1 (development)
+
+## Energy accuracy / Energiecorrectheid
+
+- NL: Groep 01 wordt als compressordiagnostiek aangeboden, niet als netstroom of netspanning. Bestaande apparaten migreren automatisch naar nieuwe meetwaarden. De bestaande Midea-vergelijkingskaarten behouden hun ID; standaard Homey-kaarten, tags en Insights voor de oude stroom- en spanningscapabilities moeten mogelijk opnieuw worden gekoppeld. Historische logs kunnen verdwijnen bij verwijdering van capabilities.
+- NL: Groep 07 wordt expliciet als schatting gemarkeerd. Verouderd vermogen wordt onbekend in plaats van onbeperkt herhaald. Auto blijft voorlopig native-only; disabled verzamelt geen nieuwe energiemetingen. Bij een externe energiestekker is disabled de aanbevolen stand om dubbeltelling door de app te beperken; controleer ook eventuele handmatige Homey Energy-instellingen.
+- EN: Group 01 is exposed as reported compressor diagnostics, not mains current/voltage. Existing devices migrate automatically. App comparison card IDs are preserved; built-in Homey cards, tags and Insights using the old capabilities may need updating. Removing capabilities may remove old logs.
+- EN: Group 07 is explicitly marked as estimated. Stale power is cleared instead of repeated indefinitely. Auto remains native-only and disabled collects no new energy readings. With an external socket, use disabled to limit duplicate app measurements and check any manually configured Homey Energy estimates.
+- No universal calibration factor has been applied. External-meter integration and cross-model validation are separate follow-up work.
+
+---
+
 # Midea for Homey — 2.1.0
 
 [Complete settings reference (NL/EN)](SETTINGS.md)

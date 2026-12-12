@@ -1,0 +1,24 @@
+name: Energy fix validation
+on:
+  push:
+    branches:
+      - feature/2.1.1
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run test:capabilities
+      - run: npm run format:check
+      - run: git diff --exit-code -- widgets
+      - run: npm exec --yes --package=homey -- homey app validate --level debug
+      - run: git diff --exit-code -- app.json

@@ -79,3 +79,13 @@ test('all generated flow cards are present, unique and device filtered', () => {
     }
   }
 });
+
+test('existing compressor comparison card IDs survive diagnostic migration', () => {
+  for (const kind of ['current', 'voltage']) {
+    const spec = COMPARISON_SPECS.find(
+      s => s.base === 'midea_flow_measure_' + kind,
+    );
+    assert.equal(spec.capability, 'measure_compressor_' + kind);
+    assert(manifest.capabilities[spec.capability]);
+  }
+});
