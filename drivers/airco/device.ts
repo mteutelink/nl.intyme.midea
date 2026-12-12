@@ -204,6 +204,11 @@ export class MideaDevice extends Homey.Device {
     if (!this.hasCapability(id)) await this.addCapability(id);
     const options = extendedOptions(id, this._capabilities);
     if (options) await this._applyCapabilityOptions(id, options);
+    if (id === 'measure_power')
+      await this._applyCapabilityOptions(id, {
+        approximated:
+          energySource(this.getSettings().midea_energy_source) === 'outdoor',
+      });
     this._registerExtended(id);
     if (this.getCapabilityValue(id) !== value)
       await this.setCapabilityValue(id, value);
@@ -252,6 +257,8 @@ export class MideaDevice extends Homey.Device {
         this.error('Optional state ' + id, error);
       }
     }
+    await this._migrateLegacyElectricalReadings();
+    await this._expireElectricalReadings();
     if (initializing) return;
     if (this._featureManager.shouldRefresh()) {
       try {
@@ -266,12 +273,6 @@ export class MideaDevice extends Homey.Device {
       this._capabilities,
       settings,
     );
-    if (
-      source === 'outdoor' &&
-      this.hasCapability('measure_power') &&
-      !this.isMideaTelemetryFresh('measure_power')
-    )
-      await this._invalidateOutdoorEnergy();
     if (!tasks.length) return;
     for (const task of tasks) {
       try {
@@ -291,14 +292,17 @@ export class MideaDevice extends Homey.Device {
           }
         }
         if (
-          source === 'outdoor' &&
-          task.key === 'telemetry.7' &&
-          !readings.some(([id]) => id === 'measure_outdoor_unit_power')
+          (source === 'outdoor' &&
+            task.key === 'telemetry.7' &&
+            !readings.some(([id]) => id === 'measure_outdoor_unit_power')) ||
+          (task.key === 'energy' &&
+            !readings.some(([id]) => id === 'measure_power'))
         ) {
           await this._invalidateOutdoorEnergy();
         }
       } catch (error) {
-        if (source === 'outdoor') await this._invalidateOutdoorEnergy();
+        if (source === 'outdoor' || task.key === 'energy')
+          await this._invalidateOutdoorEnergy();
         this._featureManager.record(task.key, null);
         this.log(
           'Optional query failed: ' + task.key,
@@ -317,6 +321,48 @@ export class MideaDevice extends Homey.Device {
       );
     } catch (error) {
       this.log('Cannot persist feature diagnostics', String(error));
+    }
+  }
+
+  // Group 01 describes compressor telemetry, not whole-device RMS measurements.
+  // Standard current and voltage capabilities let Homey infer fictitious watts.
+  private async _migrateLegacyElectricalReadings() {
+    for (const id of ['measure_current', 'measure_voltage']) {
+      if (!this.hasCapability(id)) continue;
+      try {
+        await this.setCapabilityValue(id, null);
+        await this.removeCapability(id);
+        this._telemetryReadAt.delete(id);
+      } catch (error) {
+        this._warnCapabilityOnce('electrical-migration', id, error);
+      }
+    }
+  }
+
+  private async _expireElectricalReadings() {
+    if (
+      this.hasCapability('measure_power') &&
+      !this.isMideaTelemetryFresh('measure_power')
+    )
+      await this._invalidateOutdoorEnergy();
+    for (const id of [
+      'measure_compressor_current',
+      'measure_compressor_voltage',
+      'measure_compressor_frequency',
+      'measure_compressor_target_frequency',
+      'measure_outdoor_unit_power',
+    ]) {
+      if (
+        this.hasCapability(id) &&
+        this.getCapabilityValue(id) !== null &&
+        !this.isMideaTelemetryFresh(id)
+      ) {
+        try {
+          await this.setCapabilityValue(id, null);
+        } catch (error) {
+          this._warnCapabilityOnce('stale-electrical-reading', id, error);
+        }
+      }
     }
   }
 
@@ -529,6 +575,8 @@ export class MideaDevice extends Homey.Device {
     if (!connectedDevice) this._device?.close();
 
     try {
+      await this._migrateLegacyElectricalReadings();
+      await this._expireElectricalReadings();
       if (connectedDevice) {
         this._device = connectedDevice;
       } else {
@@ -740,8 +788,8 @@ export class MideaDevice extends Homey.Device {
       this._failureCount = 0;
     } catch (err) {
       this._filterTracker.breakContinuity();
-      if (energySource(this.getSettings().midea_energy_source) === 'outdoor')
-        await this._invalidateOutdoorEnergy();
+      await this._invalidateOutdoorEnergy();
+      await this._expireElectricalReadings();
       if (initializing) throw err;
       // Keep polling so the device can become available again after a network outage.
       this._failureCount++;
@@ -843,7 +891,10 @@ export class MideaDevice extends Homey.Device {
     }
     if (changedKeys.includes('midea_filter_interval'))
       assertFilterInterval(newSettings.midea_filter_interval);
-    if (changedKeys.includes('midea_energy_source')) {
+    if (
+      changedKeys.includes('midea_energy_source') ||
+      changedKeys.includes('midea_energy_format')
+    ) {
       this._energyEpoch++;
       await this._invalidateOutdoorEnergy();
       this._featureManager.reset();

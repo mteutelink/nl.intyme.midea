@@ -1672,7 +1672,7 @@
           {
             "name": "device",
             "type": "device",
-            "filter": "driver_id=airco&capabilities=measure_current"
+            "filter": "driver_id=airco&capabilities=measure_compressor_current"
           },
           {
             "name": "threshold",
@@ -1716,7 +1716,7 @@
           {
             "name": "device",
             "type": "device",
-            "filter": "driver_id=airco&capabilities=measure_current"
+            "filter": "driver_id=airco&capabilities=measure_compressor_current"
           },
           {
             "name": "threshold",
@@ -3256,7 +3256,7 @@
           {
             "name": "device",
             "type": "device",
-            "filter": "driver_id=airco&capabilities=measure_voltage"
+            "filter": "driver_id=airco&capabilities=measure_compressor_voltage"
           },
           {
             "name": "threshold",
@@ -3300,7 +3300,7 @@
           {
             "name": "device",
             "type": "device",
-            "filter": "driver_id=airco&capabilities=measure_voltage"
+            "filter": "driver_id=airco&capabilities=measure_compressor_voltage"
           },
           {
             "name": "threshold",
@@ -5819,7 +5819,7 @@
           {
             "name": "device",
             "type": "device",
-            "filter": "driver_id=airco&capabilities=measure_current"
+            "filter": "driver_id=airco&capabilities=measure_compressor_current"
           },
           {
             "name": "operator",
@@ -7036,7 +7036,7 @@
           {
             "name": "device",
             "type": "device",
-            "filter": "driver_id=airco&capabilities=measure_voltage"
+            "filter": "driver_id=airco&capabilities=measure_compressor_voltage"
           },
           {
             "name": "operator",
@@ -10396,6 +10396,23 @@
       },
       "icon": "/assets/capabilities/measure_coil_temperature_outdoor.svg"
     },
+    "measure_compressor_current": {
+      "type": "number",
+      "title": {
+        "en": "Compressor current (reported)",
+        "nl": "Compressorstroom (gerapporteerd)"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "A",
+        "nl": "A"
+      },
+      "icon": "/assets/capabilities/measure_compressor_current.svg"
+    },
     "measure_compressor_frequency": {
       "type": "number",
       "title": {
@@ -10463,6 +10480,23 @@
         "nl": "h"
       },
       "icon": "/assets/capabilities/measure_compressor_total_hours.svg"
+    },
+    "measure_compressor_voltage": {
+      "type": "number",
+      "title": {
+        "en": "Compressor voltage (reported)",
+        "nl": "Compressorspanning (gerapporteerd)"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 0,
+      "units": {
+        "en": "V",
+        "nl": "V"
+      },
+      "icon": "/assets/capabilities/measure_compressor_voltage.svg"
     },
     "measure_cycle_energy": {
       "type": "number",

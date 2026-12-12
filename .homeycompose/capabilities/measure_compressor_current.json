@@ -1,0 +1,17 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Compressor current (reported)",
+    "nl": "Compressorstroom (gerapporteerd)"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 0,
+  "units": {
+    "en": "A",
+    "nl": "A"
+  },
+  "icon": "/assets/capabilities/measure_compressor_current.svg"
+}
