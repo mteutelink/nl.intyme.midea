@@ -379,6 +379,10 @@ export class MideaDevice extends Homey.Device {
     }
   }
 
+  public probeMideaEnergy() {
+    return this._diagnostics.probeEnergy();
+  }
+
   public refreshMideaFeatures() {
     return this._serial(async () => {
       this._featureManager.reset();

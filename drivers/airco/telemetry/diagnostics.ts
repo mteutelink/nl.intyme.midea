@@ -56,6 +56,40 @@ export class TelemetryDiagnostics {
     }
   }
 
+  /** Explicit group 4 probe, independent of advertised energy support. */
+  public async probeEnergy(): Promise<string> {
+    if (!this.ready || this.pending || this.session || this.busy)
+      throw new Error('Device not ready or diagnostic session already running');
+    this.pending = true;
+    try {
+      return await this.host.serial(async () => {
+        if (!this.ready) throw new Error('Device not ready');
+        const snapshot = () => ({
+          powerOn: this.host.getCapabilityValue('onoff'),
+          mode: this.host.getCapabilityValue('thermostat_mode'),
+        });
+        const before = snapshot();
+        const [result] = await discoverTelemetry(
+          this.host.getDevice(),
+          [4],
+          true,
+        );
+        const report = JSON.stringify({
+          at: result.at,
+          group: 4,
+          status: result.status,
+          before,
+          after: snapshot(),
+          frames: result.frames.filter(f => f.family === 'c1' && f.group === 4),
+        });
+        this.host.log('[Energy Probe] ' + this.host.getName() + ' ' + report);
+        return report;
+      });
+    } finally {
+      this.pending = false;
+    }
+  }
+
   private timer?: ReturnType<typeof setTimeout>;
   public session?: {started: number; samples: number; cancelled: boolean};
   public busy = false;

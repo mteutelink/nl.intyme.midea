@@ -136,3 +136,7 @@ The raw numeric `midea_error_code` is retained with its existing Flow cards. A r
 ## Generated app manifest
 
 Edit `.homeycompose/app.json`, capability/Flow definitions and driver/widget Compose files rather than editing the generated root `app.json` directly. `homey app validate --level debug` regenerates it. Commit the actual generated manifest together with its Compose sources. CI verifies `git diff --exit-code -- app.json` after validation. If a local Homey build only changed generated output and blocks a pull, inspect `git diff -- app.json` and restore the generated file with `git restore -- app.json` before `git pull --ff-only`. Never discard intentional source changes. Different CLI versions may generate different output.
+
+### Native energy probe
+
+The Advanced Flow action `midea_probe_energy` explicitly reads C1 group 4 even if energy support is not advertised. The JSON token and `[Energy Probe]` log contain the status, before/after operating state, matching raw payloads, and all five candidate decodings. No candidate is published as measured power or energy. A missing response or transport error does not imply zero consumption. Run separately per indoor unit and compare shared outdoor systems before assigning energy.
