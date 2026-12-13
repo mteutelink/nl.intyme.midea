@@ -9625,7 +9625,7 @@
                 "nl": "Polling-interval"
               },
               "value": 15,
-              "min": 15,
+              "min": 5,
               "max": 600,
               "units": {
                 "en": "seconds",
@@ -9821,6 +9821,25 @@
               "hint": {
                 "en": "Decoding for native group 04 only. Leave on Automatic unless the model's format is verified. Does not affect group 07.",
                 "nl": "Decodering voor native groep 04. Laat op Automatisch tenzij het model is gecontroleerd. Heeft geen invloed op groep 07."
+              }
+            },
+            {
+              "id": "midea_energy_calibration_percent",
+              "type": "number",
+              "label": {
+                "en": "Outdoor power calibration",
+                "nl": "Kalibratie buitenunitvermogen"
+              },
+              "value": 100,
+              "min": 50,
+              "max": 150,
+              "units": {
+                "en": "%",
+                "nl": "%"
+              },
+              "hint": {
+                "en": "100% uses unmodified group 07 power. Change only after validating this installation with a reference meter. Applies to future estimated watts and kWh only.",
+                "nl": "100% gebruikt ongewijzigd groep 07-vermogen. Alleen aanpassen na validatie van deze installatie met een referentiemeter. Geldt alleen voor toekomstige geschatte watt en kWh."
               }
             }
           ]

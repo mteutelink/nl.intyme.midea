@@ -109,6 +109,12 @@ export class FeatureManager {
     const due = fast.filter(
       task => (this.results[task.key]?.nextAt ?? 0) <= now,
     );
+    // Energy samples get priority, but retain serialized reads and backoff.
+    if (settings.midea_energy_source === 'outdoor')
+      due.sort(
+        (a, b) =>
+          Number(b.key === 'telemetry.7') - Number(a.key === 'telemetry.7'),
+      );
     const background = tasks.filter(task => !fast.includes(task));
     // At most one background probe every 30 seconds; prioritize ongoing
     // measurements without starving unknown or infrequently changing features.
@@ -124,7 +130,12 @@ export class FeatureManager {
     return due;
   }
 
-  public record(key: string, readings: Reading[] | null, now = Date.now()) {
+  public record(
+    key: string,
+    readings: Reading[] | null,
+    now = Date.now(),
+    fastOutdoor = false,
+  ) {
     const previous = this.results[key];
     if (readings && readings.length) {
       this.results[key] = {
@@ -132,7 +143,13 @@ export class FeatureManager {
         failures: 0,
         nextAt:
           now +
-          (FAST_KEYS.has(key) ? 14000 : key === 'telemetry.0' ? 300000 : 60000),
+          (key === 'telemetry.7' && fastOutdoor
+            ? 4000
+            : FAST_KEYS.has(key)
+              ? 14000
+              : key === 'telemetry.0'
+                ? 300000
+                : 60000),
         capabilities: [
           ...new Set([
             ...(previous?.capabilities ?? []),

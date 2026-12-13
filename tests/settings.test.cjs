@@ -14,8 +14,8 @@ test('advanced settings have five groups and localized hints without duplicate I
     ),
   );
   const leaves = settings.flatMap(g => g.children);
-  assert.equal(leaves.length, 21);
-  assert.equal(new Set(leaves.map(s => s.id)).size, 21);
+  assert.equal(leaves.length, 22);
+  assert.equal(new Set(leaves.map(s => s.id)).size, 22);
   for (const s of leaves) {
     assert(s.hint.en && s.hint.nl, s.id);
     assert(Object.hasOwn(s, 'value'), s.id);

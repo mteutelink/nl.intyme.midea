@@ -11,6 +11,18 @@ export function energySource(value: unknown): EnergySource {
 const nonnegative = (x: unknown): x is number =>
   typeof x === 'number' && Number.isFinite(x) && x >= 0;
 
+/** Apply an explicit per-installation calibration; never guess a model factor. */
+export function calibratedOutdoorPower(watts: number, percent: unknown): number {
+  const factor =
+    typeof percent === 'number' &&
+    Number.isFinite(percent) &&
+    percent >= 50 &&
+    percent <= 150
+      ? percent / 100
+      : 1;
+  return watts * factor;
+}
+
 export class OutdoorEnergyTracker {
   private total = 0;
   private loaded = false;

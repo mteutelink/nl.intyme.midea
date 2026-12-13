@@ -7,6 +7,7 @@ import {
   ENERGY_STORE,
   OutdoorEnergyTracker,
   energySource,
+  calibratedOutdoorPower,
 } from './energy-estimate';
 import {
   FILTER_STORE,
@@ -283,7 +284,12 @@ export class MideaDevice extends Homey.Device {
       try {
         const readings = await task.read();
         if (energyEpoch !== this._energyEpoch) break;
-        this._featureManager.record(task.key, readings);
+        this._featureManager.record(
+          task.key,
+          readings,
+          Date.now(),
+          source === 'outdoor',
+        );
         for (const [id, value] of readings) {
           await this._publishExtended(id, value);
           this._telemetryReadAt.set(id, Date.now());
@@ -346,8 +352,12 @@ export class MideaDevice extends Homey.Device {
         ? this.getCapabilityValue('meter_power')
         : undefined,
     );
-    const total = this._outdoorEnergy.observe(
+    const corrected = calibratedOutdoorPower(
       watts,
+      this.getSettings().midea_energy_calibration_percent,
+    );
+    const total = this._outdoorEnergy.observe(
+      corrected,
       Date.now(),
       this.getSettings().polling_interval,
     );
@@ -355,7 +365,7 @@ export class MideaDevice extends Homey.Device {
     // Save before publishing so a restart never loses a published estimate.
     await this.setStoreValue(ENERGY_STORE, total);
     if (epoch !== this._energyEpoch) return;
-    await this._publishExtended('measure_power', watts);
+    await this._publishExtended('measure_power', corrected);
     this._telemetryReadAt.set('measure_power', Date.now());
     await this._publishExtended(
       'meter_power',
@@ -857,7 +867,10 @@ export class MideaDevice extends Homey.Device {
     }
     if (changedKeys.includes('midea_filter_interval'))
       assertFilterInterval(newSettings.midea_filter_interval);
-    if (changedKeys.includes('midea_energy_source')) {
+    if (
+      changedKeys.includes('midea_energy_source') ||
+      changedKeys.includes('midea_energy_calibration_percent')
+    ) {
       this._energyEpoch++;
       await this._invalidateOutdoorEnergy();
       this._featureManager.reset();
@@ -892,6 +905,7 @@ export class MideaDevice extends Homey.Device {
     if (changedKeys.includes('polling_interval')) {
       this._filterTracker.breakContinuity();
       this._outdoorEnergy.breakContinuity();
+      this._featureManager.reset();
       this._initializePolling(+newSettings.polling_interval);
     }
     if (changedKeys.includes('debug_level')) {
