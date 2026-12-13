@@ -103,10 +103,11 @@ export class FeatureManager {
         result => result.capabilities,
       ),
     });
+    const automatic = settings.midea_energy_source === 'auto';
     const fast = tasks.filter(
       task =>
-        FAST_KEYS.has(task.key) &&
-        this.results[task.key]?.status === 'confirmed',
+        (FAST_KEYS.has(task.key) && this.results[task.key]?.status === 'confirmed') ||
+        (automatic && (task.key === 'telemetry.7' || task.key === 'energy')),
     );
     const due = fast.filter(
       task => (this.results[task.key]?.nextAt ?? 0) <= now,
@@ -145,7 +146,7 @@ export class FeatureManager {
         failures: 0,
         nextAt:
           now +
-          (key === 'telemetry.7' && fastOutdoor
+          ((key === 'telemetry.7' || key === 'energy') && fastOutdoor
             ? 4000
             : FAST_KEYS.has(key)
               ? 14000

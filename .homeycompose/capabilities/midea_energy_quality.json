@@ -1,0 +1,12 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Energy measurement quality",
+    "nl": "Kwaliteit energiemeting"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": false,
+  "icon": "/assets/capabilities/measure_cycle_energy.svg"
+}

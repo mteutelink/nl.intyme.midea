@@ -11582,6 +11582,18 @@
         }
       ],
       "icon": "/assets/capabilities/thermostat_vertical_angle.svg"
+    },
+    "midea_energy_quality": {
+      "type": "string",
+      "title": {
+        "en": "Energy measurement quality",
+        "nl": "Kwaliteit energiemeting"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/capabilities/measure_cycle_energy.svg"
     }
   }
 }

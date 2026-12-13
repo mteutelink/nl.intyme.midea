@@ -75,3 +75,25 @@ test('outdoor fallback suppresses ambiguous simultaneous or stale peer states', 
   assert.equal(safeOutdoorFallback(true, [{powerOn: undefined, fresh: true}]), false);
   assert.equal(safeOutdoorFallback(false, [{powerOn: false, fresh: true}]), false);
 });
+
+const {OutdoorPairEvidence, energyQualityText} =
+  require('../.homeybuild/drivers/airco/energy-estimate');
+
+test('distinct simultaneous compressor signals require repeated fresh evidence', () => {
+  const e = new OutdoorPairEvidence();
+  const sample = (at, watts, hz, on = true) => ({
+    on, stateAt: at, watts, wattsAt: at, hz, hzAt: at,
+  });
+  assert.equal(e.observe(sample(1000, 900, 45), sample(1000, 1500, 70), 1000), false);
+  assert.equal(e.observe(sample(1000, 900, 45), sample(1000, 1500, 70), 2000), false);
+  assert.equal(e.observe(sample(15000, 900, 45), sample(15000, 1500, 70), 15000), false);
+  assert.equal(e.observe(sample(30000, 900, 45), sample(30000, 1500, 70), 30000), true);
+  assert.equal(e.observe(sample(31000, 900, 45), sample(31000, 910, 45), 31000), false);
+  assert.equal(e.observe(sample(32000, 900, 45), sample(32000, 1500, 70), 55000), false);
+  assert.equal(e.observe(sample(56000, 900, 45), sample(56000, 1500, 70, false), 56000), false);
+});
+
+test('energy quality text distinguishes estimates and missing readings', () => {
+  assert.notEqual(energyQualityText('native', 'nl'), energyQualityText('estimated', 'nl'));
+  assert.notEqual(energyQualityText('ambiguous', 'en'), energyQualityText('unavailable', 'en'));
+});
