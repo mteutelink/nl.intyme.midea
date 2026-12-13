@@ -8,6 +8,9 @@ import {
   OutdoorEnergyTracker,
   energySource,
   calibratedOutdoorPower,
+  AutoEnergySelector,
+  AutoPowerSample,
+  safeOutdoorFallback,
 } from './energy-estimate';
 import {
   FILTER_STORE,
@@ -99,6 +102,11 @@ export class MideaDevice extends Homey.Device {
   private _filterTracker = new FilterTracker();
   private _outdoorEnergy = new OutdoorEnergyTracker();
   private _energyEpoch = 0;
+  private _autoEnergy = new AutoEnergySelector();
+  private _lastAutoSample?: AutoPowerSample;
+  private _energyStateAt = 0;
+  private _energyStateOn?: boolean;
+  private _pollTickBusy = false;
 
   private _warnCapabilityOnce(stage: string, id: string, error: unknown) {
     const key = stage + ':' + id;
@@ -207,7 +215,8 @@ export class MideaDevice extends Homey.Device {
       id === 'measure_power'
         ? {
             approximated:
-              energySource(this.getSettings().midea_energy_source) === 'outdoor',
+              energySource(this.getSettings().midea_energy_source) === 'outdoor' ||
+              this._lastAutoSample?.source === 'outdoor',
           }
         : extendedOptions(id, this._capabilities);
     if (options) await this._applyCapabilityOptions(id, options);
@@ -236,6 +245,9 @@ export class MideaDevice extends Homey.Device {
     const settings = this._featureSettings();
     const source = energySource(settings.midea_energy_source);
     const energyEpoch = this._energyEpoch;
+    const powerOn = state.toStateSnapshot().powerOn === true;
+    this._energyStateAt = Date.now();
+    this._energyStateOn = powerOn;
     for (const [id, value] of basicExtendedReadings(
       state,
       this._capabilities,
@@ -278,7 +290,6 @@ export class MideaDevice extends Homey.Device {
       (source === 'disabled' || !this.isMideaTelemetryFresh('measure_power'))
     )
       await this._invalidateOutdoorEnergy();
-    if (!tasks.length) return;
     for (const task of tasks) {
       try {
         const readings = await task.read();
@@ -287,9 +298,17 @@ export class MideaDevice extends Homey.Device {
           task.key,
           readings,
           Date.now(),
-          source === 'outdoor',
+          source === 'outdoor' || source === 'auto',
         );
+        if (source === 'auto' && (task.key === 'energy' || task.key === 'telemetry.7')) {
+          const kind = task.key === 'energy' ? 'native' : 'outdoor';
+          const id = kind === 'native' ? 'measure_power' : 'measure_outdoor_unit_power';
+          const watts = readings.find(([key]) => key === id)?.[1];
+          this._autoEnergy.observe(kind, watts, Date.now(), powerOn);
+        }
         for (const [id, value] of readings) {
+          // In automatic mode one estimator owns both Homey energy capabilities.
+          if (source === 'auto' && task.key === 'energy') continue;
           await this._publishExtended(id, value);
           this._telemetryReadAt.set(id, Date.now());
           if (
@@ -305,14 +324,16 @@ export class MideaDevice extends Homey.Device {
           (source === 'outdoor' &&
             task.key === 'telemetry.7' &&
             !readings.some(([id]) => id === 'measure_outdoor_unit_power')) ||
-          (task.key === 'energy' &&
+          (source !== 'auto' && task.key === 'energy' &&
             !readings.some(([id]) => id === 'measure_power'))
         ) {
           await this._invalidateOutdoorEnergy();
         }
       } catch (error) {
+        if (source === 'auto' && task.key === 'energy') this._autoEnergy.invalidate('native');
+        if (source === 'auto' && task.key === 'telemetry.7') this._autoEnergy.invalidate('outdoor');
         if (
-          task.key === 'energy' ||
+          (source !== 'auto' && task.key === 'energy') ||
           (source === 'outdoor' && task.key === 'telemetry.7')
         )
           await this._invalidateOutdoorEnergy();
@@ -326,6 +347,8 @@ export class MideaDevice extends Homey.Device {
         break;
       }
     }
+    if (source === 'auto' && energyEpoch === this._energyEpoch)
+      await this._publishAutoEnergy(powerOn, energyEpoch);
     // Diagnostic evidence contains feature identifiers and probe outcomes only.
     try {
       await this.setStoreValue(
@@ -337,8 +360,33 @@ export class MideaDevice extends Homey.Device {
     }
   }
 
+  private async _publishAutoEnergy(powerOn: boolean, epoch: number) {
+    const now = Date.now();
+    const peers = this.driver.getDevices()
+      .filter(device => device !== this)
+      .map(device => {
+        const peer = device as MideaDevice;
+        return {
+          powerOn: peer._energyStateOn,
+          fresh: peer.getAvailable() && now - peer._energyStateAt <= 45000,
+        };
+      });
+    const sample = this._autoEnergy.choose(now, safeOutdoorFallback(powerOn, peers));
+    if (!sample) {
+      await this._invalidateOutdoorEnergy();
+      return;
+    }
+    if (this._lastAutoSample?.source !== sample.source) this._outdoorEnergy.breakContinuity();
+    if (this._lastAutoSample?.source === sample.source && this._lastAutoSample.at === sample.at) return;
+    this._lastAutoSample = sample;
+    // Native W and outdoor W share a monotonic local kWh counter. Never splice
+    // unrelated cumulative counters when automatically switching sources.
+    await this._publishOutdoorEnergy(sample.watts, epoch, sample.at, true);
+  }
+
   private async _invalidateOutdoorEnergy() {
     this._outdoorEnergy.breakContinuity();
+    this._lastAutoSample = undefined;
     this._telemetryReadAt.delete('measure_power');
     if (
       this.hasCapability('measure_power') &&
@@ -352,7 +400,7 @@ export class MideaDevice extends Homey.Device {
     }
   }
 
-  private async _publishOutdoorEnergy(watts: number, epoch: number) {
+  private async _publishOutdoorEnergy(watts: number, epoch: number, at = Date.now(), automatic = false) {
     if (epoch !== this._energyEpoch) return;
     this._outdoorEnergy.load(
       this.getStoreValue(ENERGY_STORE),
@@ -362,12 +410,12 @@ export class MideaDevice extends Homey.Device {
     );
     const corrected = calibratedOutdoorPower(
       watts,
-      this.getSettings().midea_energy_calibration_percent,
+      automatic ? 100 : this.getSettings().midea_energy_calibration_percent,
     );
     const total = this._outdoorEnergy.observe(
       corrected,
-      Date.now(),
-      this.getSettings().polling_interval,
+      at,
+      automatic ? 15 : this.getSettings().polling_interval,
     );
     if (total === undefined) return;
     // Save before publishing so a restart never loses a published estimate.
@@ -550,6 +598,10 @@ export class MideaDevice extends Homey.Device {
     this._telemetryReadAt.clear();
     this._outdoorEnergy.breakContinuity();
     this._energyEpoch++;
+    this._autoEnergy.reset();
+    this._lastAutoSample = undefined;
+    this._energyStateAt = 0;
+    this._energyStateOn = undefined;
     this._comparisonTracker.reset();
     this._filterTracker.breakContinuity();
     this._reportedSwingMode = undefined;
@@ -715,6 +767,10 @@ export class MideaDevice extends Homey.Device {
 
     // SET POLLER
     this._intervalId = this.homey.setInterval(async () => {
+      const automatic = energySource(this.getSettings().midea_energy_source) === 'auto';
+      const interval = automatic ? (this._energyStateOn === true ? 5 : 15) : Number(this.getSettings().polling_interval) || 15;
+      if (this._pollTickBusy || Date.now() - this._energyStateAt < interval * 1000 - 250) return;
+      this._pollTickBusy = true;
       try {
         await this._refreshState();
       } catch (err) {
@@ -728,8 +784,10 @@ export class MideaDevice extends Homey.Device {
             '] is unavailable; failure count: ' +
             this._failureCount,
         );
+      } finally {
+        this._pollTickBusy = false;
       }
-    }, pollingInterval * 1000);
+    }, Math.min(pollingInterval || 15, 5) * 1000);
   }
 
   /**
@@ -774,6 +832,9 @@ export class MideaDevice extends Homey.Device {
       this._failureCount = 0;
     } catch (err) {
       this._filterTracker.breakContinuity();
+      this._energyStateAt = 0;
+      this._autoEnergy.invalidate('native');
+      this._autoEnergy.invalidate('outdoor');
       await this._invalidateOutdoorEnergy();
       if (initializing) throw err;
       // Keep polling so the device can become available again after a network outage.
@@ -882,6 +943,7 @@ export class MideaDevice extends Homey.Device {
       changedKeys.includes('midea_energy_calibration_percent')
     ) {
       this._energyEpoch++;
+      this._autoEnergy.reset();
       await this._invalidateOutdoorEnergy();
       this._featureManager.reset();
       if (this.hasCapability('measure_cycle_energy'))

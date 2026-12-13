@@ -117,8 +117,8 @@
           {
             "id": "auto",
             "label": {
-              "en": "Automatic (native only)",
-              "nl": "Automatisch (alleen native)"
+              "en": "Automatic (recommended)",
+              "nl": "Automatisch (aanbevolen)"
             }
           },
           {
@@ -144,8 +144,8 @@
           }
         ],
         "hint": {
-          "en": "Choose native readings or explicitly enable estimated outdoor-unit energy. The estimate is not calibrated for total appliance consumption.",
-          "nl": "Kies native metingen of schakel bewust geschatte buitenunitenergie in. De schatting is niet gekalibreerd voor het totale aircoverbruik."
+          "en": "Automatic selects supported native power or a conservative outdoor estimate, without calibration or polling settings. Other choices are diagnostic overrides.",
+          "nl": "Automatisch kiest ondersteund native vermogen of een voorzichtige buitenunitschatting, zonder kalibratie- of pollinginstellingen. Andere keuzes zijn diagnostische overrides."
         }
       },
       {

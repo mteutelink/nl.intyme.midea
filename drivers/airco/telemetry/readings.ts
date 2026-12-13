@@ -270,7 +270,7 @@ export function extendedTasks(
     if (
       settings[setting] === true ||
       settings.midea_auto_telemetry === true ||
-      (group === 7 && source === 'outdoor')
+      (group === 7 && (source === 'outdoor' || settings.midea_auto_energy === true))
     )
       tasks.push({
         key: 'telemetry.' + group,

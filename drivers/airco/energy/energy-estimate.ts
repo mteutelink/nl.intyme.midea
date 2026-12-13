@@ -62,3 +62,72 @@ export class OutdoorEnergyTracker {
     return this.total;
   }
 }
+
+export type AutoPowerSample = {
+  source: 'native' | 'outdoor';
+  watts: number;
+  at: number;
+};
+
+/** No topology inference from a model name or an absent response. */
+export function safeOutdoorFallback(
+  powerOn: boolean,
+  peers: Array<{powerOn: boolean | undefined; fresh: boolean}>,
+): boolean {
+  return (
+    peers.length === 0 ||
+    (powerOn && peers.every(peer => peer.fresh && peer.powerOn === false))
+  );
+}
+
+/** Prefer a supported native sample, then a proven nonzero outdoor signal.
+ * A zero-only outdoor response never establishes support.
+ */
+export class AutoEnergySelector {
+  private native?: AutoPowerSample;
+  private outdoor?: AutoPowerSample;
+  private outdoorEvidence = 0;
+
+  reset() {
+    this.native = undefined;
+    this.outdoor = undefined;
+    this.outdoorEvidence = 0;
+  }
+
+  observe(
+    source: 'native' | 'outdoor',
+    watts: unknown,
+    at: number,
+    powerOn: boolean,
+  ) {
+    if (!nonnegative(watts) || !Number.isFinite(at)) {
+      this.invalidate(source);
+      return;
+    }
+    const sample = {source, watts, at};
+    if (source === 'native') {
+      this.native = sample;
+    } else {
+      if (powerOn && watts > 100 && this.outdoor?.at !== at)
+        this.outdoorEvidence = Math.min(2, this.outdoorEvidence + 1);
+      this.outdoor = sample;
+    }
+  }
+
+  invalidate(source: 'native' | 'outdoor') {
+    if (source === 'native') this.native = undefined;
+    else this.outdoor = undefined;
+  }
+
+  choose(now: number, allowOutdoor: boolean): AutoPowerSample | undefined {
+    const fresh = (sample?: AutoPowerSample) =>
+      sample !== undefined && now >= sample.at && now - sample.at <= 45000;
+    const native = fresh(this.native) ? this.native : undefined;
+    const outdoor = fresh(this.outdoor) ? this.outdoor : undefined;
+    if (native && !(native.watts === 0 && outdoor && outdoor.watts > 100))
+      return native;
+    if (allowOutdoor && outdoor && this.outdoorEvidence >= 2)
+      return outdoor;
+    return undefined;
+  }
+}
