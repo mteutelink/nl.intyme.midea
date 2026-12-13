@@ -340,7 +340,10 @@ export class MideaDevice extends Homey.Device {
   private async _invalidateOutdoorEnergy() {
     this._outdoorEnergy.breakContinuity();
     this._telemetryReadAt.delete('measure_power');
-    if (this.hasCapability('measure_power')) {
+    if (
+      this.hasCapability('measure_power') &&
+      this.getCapabilityValue('measure_power') !== null
+    ) {
       try {
         await this.setCapabilityValue('measure_power', null);
       } catch (error) {

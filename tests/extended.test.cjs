@@ -469,3 +469,17 @@ test('all-zero native energy frames are not published as measurements', async ()
     ['measure_power', 0], ['meter_power', 12], ['measure_cycle_energy', 0],
   ]));
 });
+
+test('confirmed outdoor energy is prioritized with shorter opt-in sampling interval', () => {
+  const {FeatureManager} = require('../.homeybuild/drivers/airco/feature-manager');
+  const manager = new FeatureManager();
+  const settings = {midea_energy_source: 'outdoor', midea_auto_telemetry: false, midea_telemetry_compressor: true};
+  manager.record('telemetry.1', [['measure_compressor_frequency', 50]], 1000, true);
+  manager.record('telemetry.7', [['measure_outdoor_unit_power', 1000]], 1000, true);
+  const keys = now => manager.nextBatch({}, caps({}), settings, now).map(t => t.key);
+  assert(!keys(4999).includes('telemetry.7'));
+  assert.deepEqual(keys(6000), ['telemetry.7']);
+  assert.deepEqual(keys(16000), ['telemetry.7', 'telemetry.1']);
+  manager.record('telemetry.7', null, 16000, true);
+  assert(!keys(21000).includes('telemetry.7'));
+});

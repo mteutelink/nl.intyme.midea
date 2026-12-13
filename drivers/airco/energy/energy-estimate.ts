@@ -52,8 +52,8 @@ export class OutdoorEnergyTracker {
     const maxGap = Math.min(
       120000,
       Math.max(
-        45000,
-        Number.isFinite(seconds) && seconds > 0 ? seconds * 2500 : 45000,
+        15000,
+        Number.isFinite(seconds) && seconds > 0 ? seconds * 3000 : 45000,
       ),
     );
     if (previous && at > previous.at && at - previous.at <= maxGap)

@@ -36,3 +36,12 @@ test('calibration is neutral by default and bounds explicit correction', () => {
   assert.equal(calibratedOutdoorPower(1000, NaN), 1000);
   assert.equal(calibratedOutdoorPower(1000, 151), 1000);
 });
+
+test('fast sampling integrates elapsed time but skips long gaps', () => {
+  const t = new OutdoorEnergyTracker();
+  t.load(0, 0);
+  t.observe(calibratedOutdoorPower(1000, 107), 1000, 5);
+  const total = t.observe(1070, 6000, 5);
+  assert(Math.abs(total - 1070 * 5 / 3600000) < 1e-10);
+  assert.equal(t.observe(1070, 26000, 5), total);
+});
