@@ -274,9 +274,8 @@ export class MideaDevice extends Homey.Device {
       settings,
     );
     if (
-      source === 'outdoor' &&
       this.hasCapability('measure_power') &&
-      !this.isMideaTelemetryFresh('measure_power')
+      (source === 'disabled' || !this.isMideaTelemetryFresh('measure_power'))
     )
       await this._invalidateOutdoorEnergy();
     if (!tasks.length) return;
@@ -303,14 +302,20 @@ export class MideaDevice extends Homey.Device {
           }
         }
         if (
-          source === 'outdoor' &&
-          task.key === 'telemetry.7' &&
-          !readings.some(([id]) => id === 'measure_outdoor_unit_power')
+          (source === 'outdoor' &&
+            task.key === 'telemetry.7' &&
+            !readings.some(([id]) => id === 'measure_outdoor_unit_power')) ||
+          (task.key === 'energy' &&
+            !readings.some(([id]) => id === 'measure_power'))
         ) {
           await this._invalidateOutdoorEnergy();
         }
       } catch (error) {
-        if (source === 'outdoor') await this._invalidateOutdoorEnergy();
+        if (
+          task.key === 'energy' ||
+          (source === 'outdoor' && task.key === 'telemetry.7')
+        )
+          await this._invalidateOutdoorEnergy();
         this._featureManager.record(task.key, null);
         this.log(
           'Optional query failed: ' + task.key,
@@ -553,6 +558,8 @@ export class MideaDevice extends Homey.Device {
       for (const id of ['measure_current', 'measure_voltage']) {
         if (this.hasCapability(id)) await this.removeCapability(id);
       }
+      // Never retain an old live power value before a new confirmed sample.
+      await this._invalidateOutdoorEnergy();
       if (connectedDevice) {
         this._device = connectedDevice;
       } else {
@@ -764,8 +771,7 @@ export class MideaDevice extends Homey.Device {
       this._failureCount = 0;
     } catch (err) {
       this._filterTracker.breakContinuity();
-      if (energySource(this.getSettings().midea_energy_source) === 'outdoor')
-        await this._invalidateOutdoorEnergy();
+      await this._invalidateOutdoorEnergy();
       if (initializing) throw err;
       // Keep polling so the device can become available again after a network outage.
       this._failureCount++;
@@ -869,6 +875,7 @@ export class MideaDevice extends Homey.Device {
       assertFilterInterval(newSettings.midea_filter_interval);
     if (
       changedKeys.includes('midea_energy_source') ||
+      changedKeys.includes('midea_energy_format') ||
       changedKeys.includes('midea_energy_calibration_percent')
     ) {
       this._energyEpoch++;

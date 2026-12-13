@@ -449,3 +449,23 @@ test('compressor telemetry never exposes grid current or voltage', async () => {
     ]),
   );
 });
+
+test('all-zero native energy frames are not published as measurements', async () => {
+  let frame = {realTimePower: 0, totalEnergy: 0, currentEnergy: 0};
+  const e = mocked({
+    GetPowerUsageCommand: class {
+      async execute() {
+        return frame;
+      }
+    },
+  });
+  const task = e.extendedTasks({}, caps({energyStats: true}), {
+    midea_energy_source: 'native',
+    midea_energy_format: 'bcd',
+  }).find(t => t.key === 'energy');
+  assert.equal(JSON.stringify(await task.read()), '[]');
+  frame = {realTimePower: 0, totalEnergy: 12, currentEnergy: 0};
+  assert.equal(JSON.stringify(await task.read()), JSON.stringify([
+    ['measure_power', 0], ['meter_power', 12], ['measure_cycle_energy', 0],
+  ]));
+});

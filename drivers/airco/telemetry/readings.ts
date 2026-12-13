@@ -152,6 +152,14 @@ export function extendedTasks(
       read: async () => {
         const r = await new GetPowerUsageCommand(device, format).execute();
         const readings: Reading[] = [];
+        // Some appliances reply with an all-zero placeholder even under load.
+        // Do not publish it as a valid native power/energy measurement.
+        if (
+          r.realTimePower === 0 &&
+          r.totalEnergy === 0 &&
+          r.currentEnergy === 0
+        )
+          return readings;
         if (numeric(r.realTimePower))
           readings.push(['measure_power', r.realTimePower]);
         if (numeric(r.totalEnergy))

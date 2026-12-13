@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const {
   OutdoorEnergyTracker,
   energySource,
+  calibratedOutdoorPower,
 } = require('../.homeybuild/drivers/airco/energy-estimate');
 test('outdoor energy integrates trapezoids in kWh and preserves baseline', () => {
   const t = new OutdoorEnergyTracker();
@@ -24,4 +25,14 @@ test('gaps, invalid data and explicit continuity breaks do not add energy', () =
   t.breakContinuity();
   assert.equal(t.observe(2000, 145000, 15), 0);
   assert.equal(energySource('unknown'), 'auto');
+});
+
+test('calibration is neutral by default and bounds explicit correction', () => {
+  assert.equal(calibratedOutdoorPower(1000, undefined), 1000);
+  assert.equal(calibratedOutdoorPower(1000, 100), 1000);
+  assert.equal(calibratedOutdoorPower(1000, 107), 1070);
+  assert.equal(calibratedOutdoorPower(0, 107), 0);
+  assert.equal(calibratedOutdoorPower(1000, 0), 1000);
+  assert.equal(calibratedOutdoorPower(1000, NaN), 1000);
+  assert.equal(calibratedOutdoorPower(1000, 151), 1000);
 });

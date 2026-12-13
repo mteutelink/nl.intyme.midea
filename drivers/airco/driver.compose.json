@@ -84,5 +84,11 @@
     "small": "{{driverAssetsPath}}/images/driver-small.png",
     "large": "{{driverAssetsPath}}/images/driver-large.png",
     "xlarge": "{{driverAssetsPath}}/images/driver-xlarge.png"
+  },
+  "energy": {
+    "approximation": {
+      "usageOn": 0,
+      "usageOff": 0
+    }
   }
 }
