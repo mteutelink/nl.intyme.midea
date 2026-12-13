@@ -406,7 +406,7 @@ test('confirmed dynamic telemetry has priority while background probes are throt
   assert(next.includes('telemetry.7'));
   assert(next.includes('telemetry.2'));
   assert.equal(
-    manager.nextBatch({}, caps({}), {midea_auto_telemetry: false}, 32000)
+    manager.nextBatch({}, caps({}), {midea_auto_telemetry: false, midea_energy_source: 'disabled'}, 32000)
       .length,
     0,
   );

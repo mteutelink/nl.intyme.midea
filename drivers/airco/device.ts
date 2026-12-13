@@ -245,9 +245,10 @@ export class MideaDevice extends Homey.Device {
     const settings = this._featureSettings();
     const source = energySource(settings.midea_energy_source);
     const energyEpoch = this._energyEpoch;
-    const powerOn = state.toStateSnapshot().powerOn === true;
+    const reportedPower = state.toStateSnapshot().powerOn;
+    const powerOn = reportedPower === true;
     this._energyStateAt = Date.now();
-    this._energyStateOn = powerOn;
+    this._energyStateOn = typeof reportedPower === 'boolean' ? reportedPower : undefined;
     for (const [id, value] of basicExtendedReadings(
       state,
       this._capabilities,
@@ -347,8 +348,11 @@ export class MideaDevice extends Homey.Device {
         break;
       }
     }
-    if (source === 'auto' && energyEpoch === this._energyEpoch)
-      await this._publishAutoEnergy(powerOn, energyEpoch);
+    if (source === 'auto' && energyEpoch === this._energyEpoch) {
+      if (typeof reportedPower === 'boolean')
+        await this._publishAutoEnergy(powerOn, energyEpoch);
+      else await this._invalidateOutdoorEnergy();
+    }
     // Diagnostic evidence contains feature identifiers and probe outcomes only.
     try {
       await this.setStoreValue(
@@ -381,7 +385,12 @@ export class MideaDevice extends Homey.Device {
     this._lastAutoSample = sample;
     // Native W and outdoor W share a monotonic local kWh counter. Never splice
     // unrelated cumulative counters when automatically switching sources.
-    await this._publishOutdoorEnergy(sample.watts, epoch, sample.at, true);
+    try {
+      await this._publishOutdoorEnergy(sample.watts, epoch, sample.at, true);
+    } catch (error) {
+      await this._invalidateOutdoorEnergy();
+      this.log('Cannot publish automatic energy sample', String(error));
+    }
   }
 
   private async _invalidateOutdoorEnergy() {

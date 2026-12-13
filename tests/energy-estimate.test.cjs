@@ -45,3 +45,33 @@ test('fast sampling integrates elapsed time but skips long gaps', () => {
   assert(Math.abs(total - 1070 * 5 / 3600000) < 1e-10);
   assert.equal(t.observe(1070, 26000, 5), total);
 });
+
+const {AutoEnergySelector, safeOutdoorFallback} =
+  require('../.homeybuild/drivers/airco/energy-estimate');
+
+test('auto mode needs positive outdoor evidence, prefers native and expires stale data', () => {
+  const selector = new AutoEnergySelector();
+  selector.observe('outdoor', 0, 1000, true);
+  assert.equal(selector.choose(1000, true), undefined);
+  selector.observe('outdoor', 800, 2000, true);
+  assert.equal(selector.choose(2000, true), undefined);
+  selector.observe('outdoor', 850, 3000, true);
+  assert.equal(selector.choose(3000, true).watts, 850);
+  assert.equal(selector.choose(3000, false), undefined);
+  selector.observe('native', 900, 4000, true);
+  assert.equal(selector.choose(4000, true).source, 'native');
+  selector.observe('native', 0, 5000, true);
+  assert.equal(selector.choose(5000, true).source, 'outdoor');
+  assert.equal(selector.choose(5000, false), undefined);
+  selector.invalidate('native');
+  assert.equal(selector.choose(50000, true), undefined);
+});
+
+test('outdoor fallback suppresses ambiguous simultaneous or stale peer states', () => {
+  assert.equal(safeOutdoorFallback(false, []), true);
+  assert.equal(safeOutdoorFallback(true, [{powerOn: false, fresh: true}]), true);
+  assert.equal(safeOutdoorFallback(true, [{powerOn: true, fresh: true}]), false);
+  assert.equal(safeOutdoorFallback(true, [{powerOn: false, fresh: false}]), false);
+  assert.equal(safeOutdoorFallback(true, [{powerOn: undefined, fresh: true}]), false);
+  assert.equal(safeOutdoorFallback(false, [{powerOn: false, fresh: true}]), false);
+});
