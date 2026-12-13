@@ -137,7 +137,6 @@ export class FeatureManager {
     key: string,
     readings: Reading[] | null,
     now = Date.now(),
-    fastOutdoor = false,
   ) {
     const previous = this.results[key];
     if (readings && readings.length) {
@@ -146,13 +145,7 @@ export class FeatureManager {
         failures: 0,
         nextAt:
           now +
-          ((key === 'telemetry.7' || key === 'energy') && fastOutdoor
-            ? 4000
-            : FAST_KEYS.has(key)
-              ? 14000
-              : key === 'telemetry.0'
-                ? 300000
-                : 60000),
+          (FAST_KEYS.has(key) ? 14000 : key === 'telemetry.0' ? 300000 : 60000),
         capabilities: [
           ...new Set([
             ...(previous?.capabilities ?? []),

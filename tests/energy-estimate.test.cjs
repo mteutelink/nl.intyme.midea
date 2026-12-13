@@ -3,7 +3,6 @@ const assert = require('node:assert/strict');
 const {
   OutdoorEnergyTracker,
   energySource,
-  calibratedOutdoorPower,
 } = require('../.homeybuild/drivers/airco/energy-estimate');
 test('outdoor energy integrates trapezoids in kWh and preserves baseline', () => {
   const t = new OutdoorEnergyTracker();
@@ -27,20 +26,10 @@ test('gaps, invalid data and explicit continuity breaks do not add energy', () =
   assert.equal(energySource('unknown'), 'auto');
 });
 
-test('calibration is neutral by default and bounds explicit correction', () => {
-  assert.equal(calibratedOutdoorPower(1000, undefined), 1000);
-  assert.equal(calibratedOutdoorPower(1000, 100), 1000);
-  assert.equal(calibratedOutdoorPower(1000, 107), 1070);
-  assert.equal(calibratedOutdoorPower(0, 107), 0);
-  assert.equal(calibratedOutdoorPower(1000, 0), 1000);
-  assert.equal(calibratedOutdoorPower(1000, NaN), 1000);
-  assert.equal(calibratedOutdoorPower(1000, 151), 1000);
-});
-
 test('fast sampling integrates elapsed time but skips long gaps', () => {
   const t = new OutdoorEnergyTracker();
   t.load(0, 0);
-  t.observe(calibratedOutdoorPower(1000, 107), 1000, 5);
+  t.observe(1070, 1000, 5);
   const total = t.observe(1070, 6000, 5);
   assert(Math.abs(total - 1070 * 5 / 3600000) < 1e-10);
   assert.equal(t.observe(1070, 26000, 5), total);
@@ -76,22 +65,7 @@ test('outdoor fallback suppresses ambiguous simultaneous or stale peer states', 
   assert.equal(safeOutdoorFallback(false, [{powerOn: false, fresh: true}]), false);
 });
 
-const {OutdoorPairEvidence, energyQualityText} =
-  require('../.homeybuild/drivers/airco/energy-estimate');
-
-test('distinct simultaneous compressor signals require repeated fresh evidence', () => {
-  const e = new OutdoorPairEvidence();
-  const sample = (at, watts, hz, on = true) => ({
-    on, stateAt: at, watts, wattsAt: at, hz, hzAt: at,
-  });
-  assert.equal(e.observe(sample(1000, 900, 45), sample(1000, 1500, 70), 1000), false);
-  assert.equal(e.observe(sample(1000, 900, 45), sample(1000, 1500, 70), 2000), false);
-  assert.equal(e.observe(sample(15000, 900, 45), sample(15000, 1500, 70), 15000), false);
-  assert.equal(e.observe(sample(30000, 900, 45), sample(30000, 1500, 70), 30000), true);
-  assert.equal(e.observe(sample(31000, 900, 45), sample(31000, 910, 45), 31000), false);
-  assert.equal(e.observe(sample(32000, 900, 45), sample(32000, 1500, 70), 55000), false);
-  assert.equal(e.observe(sample(56000, 900, 45), sample(56000, 1500, 70, false), 56000), false);
-});
+const {energyQualityText} = require('../.homeybuild/drivers/airco/energy-estimate');
 
 test('energy quality text distinguishes estimates and missing readings', () => {
   assert.notEqual(energyQualityText('native', 'nl'), energyQualityText('estimated', 'nl'));

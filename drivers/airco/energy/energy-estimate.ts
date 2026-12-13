@@ -11,18 +11,6 @@ export function energySource(value: unknown): EnergySource {
 const nonnegative = (x: unknown): x is number =>
   typeof x === 'number' && Number.isFinite(x) && x >= 0;
 
-/** Apply an explicit per-installation calibration; never guess a model factor. */
-export function calibratedOutdoorPower(watts: number, percent: unknown): number {
-  const factor =
-    typeof percent === 'number' &&
-    Number.isFinite(percent) &&
-    percent >= 50 &&
-    percent <= 150
-      ? percent / 100
-      : 1;
-  return watts * factor;
-}
-
 export class OutdoorEnergyTracker {
   private total = 0;
   private loaded = false;
@@ -129,65 +117,6 @@ export class AutoEnergySelector {
     if (allowOutdoor && outdoor && this.outdoorEvidence >= 2)
       return outdoor;
     return undefined;
-  }
-}
-
-export type OutdoorSignal = {
-  on: boolean | undefined;
-  stateAt: number;
-  watts: unknown;
-  wattsAt: number;
-  hz: unknown;
-  hzAt: number;
-};
-
-/** Evidence of distinct simultaneous signals, not proof of wiring topology. */
-export class OutdoorPairEvidence {
-  private count = 0;
-  private firstAt = 0;
-  private lastAt = 0;
-  private lastPair = '';
-  private sign = 0;
-
-  observe(a: OutdoorSignal, b: OutdoorSignal, now: number): boolean {
-    const fresh = (at: number) => at > 0 && at <= now && now - at <= 20000;
-    if (
-      a.on !== true || b.on !== true ||
-      ![a.stateAt, b.stateAt, a.wattsAt, b.wattsAt, a.hzAt, b.hzAt].every(fresh) ||
-      Math.abs(a.wattsAt - b.wattsAt) > 5000 ||
-      Math.abs(a.hzAt - b.hzAt) > 5000 ||
-      !nonnegative(a.watts) || !nonnegative(b.watts) ||
-      !nonnegative(a.hz) || !nonnegative(b.hz) ||
-      a.watts < 150 || b.watts < 150 || a.hz < 10 || b.hz < 10
-    ) {
-      this.count = 0;
-      this.lastPair = '';
-      return false;
-    }
-    const sign = Math.sign(a.hz - b.hz);
-    const distinct = Math.abs(a.hz - b.hz) >= 12 &&
-      Math.abs(a.watts - b.watts) >= 150;
-    if (!distinct) {
-      this.count = 0;
-      this.lastPair = '';
-      return false;
-    }
-    const pair = [a.hzAt, b.hzAt, a.wattsAt, b.wattsAt].join(':');
-    if (this.count === 0 || sign !== this.sign || now - this.lastAt > 30000) {
-      this.count = 0;
-      this.firstAt = now;
-      this.lastPair = '';
-    }
-    // Require a new compressor sample from both sides, not repeated polling of
-    // the same evidence. The signal must remain distinct over at least 20s.
-    const previous = this.lastPair.split(':').map(Number);
-    if (!this.lastPair || (a.hzAt > previous[0] && b.hzAt > previous[1])) {
-      this.count++;
-      this.lastAt = now;
-      this.lastPair = pair;
-      this.sign = sign;
-    }
-    return this.count >= 3 && now - this.firstAt >= 20000;
   }
 }
 
