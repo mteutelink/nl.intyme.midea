@@ -71,3 +71,42 @@ test('energy quality text distinguishes estimates and missing readings', () => {
   assert.notEqual(energyQualityText('native', 'nl'), energyQualityText('estimated', 'nl'));
   assert.notEqual(energyQualityText('ambiguous', 'en'), energyQualityText('unavailable', 'en'));
 });
+
+const {externalMeterAllowed, EXTERNAL_ENERGY_INTERVAL} =
+  require('../.homeybuild/drivers/airco/energy-estimate');
+
+test('external meter requires exclusion confirmation and a unique matching key', () => {
+  assert.equal(energySource('external'), 'external');
+  assert.equal(externalMeterAllowed('external', 'Office', true, ' office ', []), true);
+  assert.equal(externalMeterAllowed('auto', 'Office', true, 'Office', []), false);
+  assert.equal(externalMeterAllowed('external', 'Office', false, 'Office', []), false);
+  assert.equal(externalMeterAllowed('external', 'Office', true, 'Other', []), false);
+  assert.equal(externalMeterAllowed('external', 'Office', true, 'Office', ['OFFICE']), false);
+  assert.equal(externalMeterAllowed('external', '', true, '', []), false);
+});
+
+test('external cumulative energy uses deltas without importing meter history', () => {
+  const t = new OutdoorEnergyTracker();
+  t.load(2, 3);
+  assert.equal(t.observe(600, 1000, EXTERNAL_ENERGY_INTERVAL, 1000), 3);
+  const a = t.observe(600, 61000, EXTERNAL_ENERGY_INTERVAL, 1000.01);
+  assert(Math.abs(a - 3.01) < 1e-10);
+  assert.equal(t.observe(600, 121000, EXTERNAL_ENERGY_INTERVAL, 0), a);
+  const b = t.observe(600, 181000, EXTERNAL_ENERGY_INTERVAL, 0.02);
+  assert(Math.abs(b - 3.03) < 1e-10);
+  assert.equal(t.observe(600, 361000, EXTERNAL_ENERGY_INTERVAL, 2), b);
+  assert.equal(t.observe(600, 361000, EXTERNAL_ENERGY_INTERVAL, 3), undefined);
+  assert.equal(t.observe(600, 421000, EXTERNAL_ENERGY_INTERVAL, NaN), undefined);
+  assert.equal(t.observe(600, 481000, EXTERNAL_ENERGY_INTERVAL, 4), b);
+});
+
+test('external power-only integration includes standby and stops across source changes', () => {
+  const t = new OutdoorEnergyTracker();
+  t.load(0, 0);
+  assert.equal(t.observe(2, 1000, EXTERNAL_ENERGY_INTERVAL), 0);
+  const a = t.observe(2, 61000, EXTERNAL_ENERGY_INTERVAL);
+  assert(Math.abs(a - 2 * 60 / 3600000) < 1e-10);
+  t.breakContinuity();
+  assert.equal(t.observe(600, 121000, 15), a);
+  assert.equal(t.observe(600, 136000, 15, 500), a);
+});

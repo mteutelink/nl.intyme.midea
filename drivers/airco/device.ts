@@ -12,6 +12,10 @@ import {
   safeOutdoorFallback,
   EnergyQuality,
   energyQualityText,
+  externalMeterAllowed,
+  externalMeterKey,
+  EXTERNAL_ENERGY_INTERVAL,
+  EXTERNAL_ENERGY_TIMEOUT,
 } from './energy-estimate';
 import {
   FILTER_STORE,
@@ -108,6 +112,8 @@ export class MideaDevice extends Homey.Device {
   private _energyStateAt = 0;
   private _energyStateOn?: boolean;
   private _pollTickBusy = false;
+  private _externalEnergyTimeout?: ReturnType<typeof setTimeout>;
+  private _externalEnergyAt = 0;
 
   private _warnCapabilityOnce(stage: string, id: string, error: unknown) {
     const key = stage + ':' + id;
@@ -288,6 +294,7 @@ export class MideaDevice extends Homey.Device {
       settings,
     );
     if (
+      source !== 'external' &&
       this.hasCapability('measure_power') &&
       (source === 'disabled' || !this.isMideaTelemetryFresh('measure_power'))
     )
@@ -433,7 +440,13 @@ export class MideaDevice extends Homey.Device {
     }
   }
 
-  private async _publishOutdoorEnergy(watts: number, epoch: number, at = Date.now()) {
+  private async _publishOutdoorEnergy(
+    watts: number,
+    epoch: number,
+    at = Date.now(),
+    interval = Math.max(15, Number(this.getSettings().polling_interval) || 15),
+    meterKwh?: number,
+  ) {
     if (epoch !== this._energyEpoch) return;
     this._outdoorEnergy.load(
       this.getStoreValue(ENERGY_STORE),
@@ -444,7 +457,8 @@ export class MideaDevice extends Homey.Device {
     const total = this._outdoorEnergy.observe(
       watts,
       at,
-      Math.max(15, Number(this.getSettings().polling_interval) || 15),
+      interval,
+      meterKwh,
     );
     if (total === undefined) return;
     // Save before publishing so a restart never loses a published estimate.
@@ -456,6 +470,85 @@ export class MideaDevice extends Homey.Device {
       'meter_power',
       Math.floor(total * 10000) / 10000,
     );
+  }
+
+  private _clearExternalEnergyTimeout() {
+    if (this._externalEnergyTimeout !== undefined)
+      this.homey.clearTimeout(this._externalEnergyTimeout);
+    this._externalEnergyTimeout = undefined;
+    this._externalEnergyAt = 0;
+  }
+
+  private _externalPeerKeys(): unknown[] {
+    return this.driver.getDevices()
+      .filter(device => device !== this)
+      .map(device => device.getSettings())
+      .filter(settings => energySource(settings.midea_energy_source) === 'external')
+      .map(settings => settings.midea_external_meter_key);
+  }
+
+  /** Flow input is deliberately permission-free. Exclusion is user-confirmed. */
+  public receiveExternalEnergy(
+    key: unknown,
+    watts: unknown,
+    meterKwh?: unknown,
+  ) {
+    const receivedAt = Date.now();
+    return this._serial(async () => {
+      const settings = this.getSettings();
+      if (!externalMeterAllowed(
+        settings.midea_energy_source,
+        settings.midea_external_meter_key,
+        settings.midea_external_meter_excluded,
+        key,
+        this._externalPeerKeys(),
+      )) throw new Error('External energy meter is not configured, excluded or unique');
+
+      if (
+        typeof watts !== 'number' || !Number.isFinite(watts) || watts < 0 ||
+        (meterKwh !== undefined && (
+          typeof meterKwh !== 'number' || !Number.isFinite(meterKwh) || meterKwh < 0
+        ))
+      ) {
+        this._clearExternalEnergyTimeout();
+        await this._invalidateOutdoorEnergy();
+        throw new Error('Invalid external energy measurement');
+      }
+      if (Date.now() - receivedAt >= EXTERNAL_ENERGY_TIMEOUT)
+        throw new Error('External energy measurement expired before processing');
+      const epoch = this._energyEpoch;
+      if (this._externalEnergyAt && receivedAt <= this._externalEnergyAt)
+        return;
+      if (this._externalEnergyAt && receivedAt - this._externalEnergyAt > EXTERNAL_ENERGY_TIMEOUT)
+        this._outdoorEnergy.breakContinuity();
+      this._lastAutoSample = undefined;
+      try {
+        await this._publishOutdoorEnergy(
+          watts, epoch, receivedAt, EXTERNAL_ENERGY_INTERVAL,
+          meterKwh as number | undefined,
+        );
+        if (epoch !== this._energyEpoch) return;
+        await this._publishEnergyQuality('external');
+      } catch (error) {
+        this._clearExternalEnergyTimeout();
+        await this._invalidateOutdoorEnergy();
+        throw error;
+      }
+      if (epoch !== this._energyEpoch) return;
+      this._clearExternalEnergyTimeout();
+      this._externalEnergyAt = receivedAt;
+      this._externalEnergyTimeout = this.homey.setTimeout(() => {
+        void this._serial(async () => {
+          if (
+            epoch !== this._energyEpoch ||
+            this._externalEnergyAt !== receivedAt ||
+            energySource(this.getSettings().midea_energy_source) !== 'external'
+          ) return;
+          this._clearExternalEnergyTimeout();
+          await this._invalidateOutdoorEnergy();
+        }).catch(error => this.error('External energy expiry failed', error));
+      }, Math.max(0, EXTERNAL_ENERGY_TIMEOUT - (Date.now() - receivedAt)));
+    });
   }
 
   private _registerCore() {
@@ -625,6 +718,7 @@ export class MideaDevice extends Homey.Device {
     this._diagnostics.ready = false;
     this._failureCount = 0;
     this._telemetryReadAt.clear();
+    this._clearExternalEnergyTimeout();
     this._outdoorEnergy.breakContinuity();
     this._energyEpoch++;
     this._autoEnergy.reset();
@@ -862,7 +956,8 @@ export class MideaDevice extends Homey.Device {
       this._energyStateAt = 0;
       this._autoEnergy.invalidate('native');
       this._autoEnergy.invalidate('outdoor');
-      await this._invalidateOutdoorEnergy();
+      if (energySource(this.getSettings().midea_energy_source) !== 'external')
+        await this._invalidateOutdoorEnergy();
       if (initializing) throw err;
       // Keep polling so the device can become available again after a network outage.
       this._failureCount++;
@@ -965,10 +1060,25 @@ export class MideaDevice extends Homey.Device {
     if (changedKeys.includes('midea_filter_interval'))
       assertFilterInterval(newSettings.midea_filter_interval);
     if (
-      changedKeys.includes('midea_energy_source') ||
-      changedKeys.includes('midea_energy_format')
+      changedKeys.some(key => [
+        'midea_energy_source',
+        'midea_energy_format',
+        'midea_external_meter_key',
+        'midea_external_meter_excluded',
+      ].includes(key))
     ) {
+      if (
+        energySource(newSettings.midea_energy_source) === 'external' &&
+        !externalMeterAllowed(
+          newSettings.midea_energy_source,
+          newSettings.midea_external_meter_key,
+          newSettings.midea_external_meter_excluded,
+          externalMeterKey(newSettings.midea_external_meter_key),
+          this._externalPeerKeys(),
+        )
+      ) throw new Error('Enter a unique meter name and confirm exclusion from Homey Energy first');
       this._energyEpoch++;
+      this._clearExternalEnergyTimeout();
       this._autoEnergy.reset();
       await this._invalidateOutdoorEnergy();
       this._featureManager.reset();
@@ -1033,6 +1143,8 @@ export class MideaDevice extends Homey.Device {
   async onDeleted() {
     this._diagnostics.stop('device-deleted');
     this._diagnostics.ready = false;
+    this._energyEpoch++;
+    this._clearExternalEnergyTimeout();
     this.homey.clearInterval(this._intervalId);
     this._device?.close();
     this.log('Midea AC [' + this.getName() + '] has been deleted');

@@ -1,9 +1,9 @@
 // Estimated outdoor-unit energy, not a calibrated whole-appliance meter.
 export const ENERGY_STORE = 'mideaOutdoorEnergyV1';
-export type EnergySource = 'auto' | 'native' | 'outdoor' | 'disabled';
+export type EnergySource = 'auto' | 'native' | 'outdoor' | 'external' | 'disabled';
 
 export function energySource(value: unknown): EnergySource {
-  return value === 'native' || value === 'outdoor' || value === 'disabled'
+  return value === 'native' || value === 'outdoor' || value === 'external' || value === 'disabled'
     ? value
     : 'auto';
 }
@@ -14,7 +14,7 @@ const nonnegative = (x: unknown): x is number =>
 export class OutdoorEnergyTracker {
   private total = 0;
   private loaded = false;
-  private last?: {watts: number; at: number};
+  private last?: {watts: number; at: number; meterKwh?: number};
 
   load(saved: unknown, baseline: unknown) {
     if (!this.loaded) {
@@ -28,13 +28,23 @@ export class OutdoorEnergyTracker {
     this.last = undefined;
   }
 
-  observe(watts: unknown, at: number, interval: unknown): number | undefined {
-    if (!nonnegative(watts) || !Number.isFinite(at)) {
+  observe(
+    watts: unknown,
+    at: number,
+    interval: unknown,
+    meterKwh?: unknown,
+  ): number | undefined {
+    if (
+      !nonnegative(watts) ||
+      !Number.isFinite(at) ||
+      (meterKwh !== undefined && !nonnegative(meterKwh))
+    ) {
       this.breakContinuity();
       return undefined;
     }
     const previous = this.last;
-    this.last = {watts, at};
+    if (previous && at <= previous.at) return undefined;
+    this.last = {watts, at, meterKwh};
     const seconds = Number(interval);
     // Allow normal scheduling jitter and one missed poll, but never bridge long gaps.
     const maxGap = Math.min(
@@ -44,9 +54,16 @@ export class OutdoorEnergyTracker {
         Number.isFinite(seconds) && seconds > 0 ? seconds * 3000 : 45000,
       ),
     );
-    if (previous && at > previous.at && at - previous.at <= maxGap)
-      this.total +=
-        (((previous.watts + watts) / 2) * (at - previous.at)) / 3600000000;
+    if (previous && at - previous.at <= maxGap) {
+      if (previous.meterKwh !== undefined && meterKwh !== undefined) {
+        // A reset or replacement starts a new baseline, never negative energy.
+        if (meterKwh >= previous.meterKwh)
+          this.total += meterKwh - previous.meterKwh;
+      } else if (previous.meterKwh === undefined && meterKwh === undefined) {
+        this.total +=
+          (((previous.watts + watts) / 2) * (at - previous.at)) / 3600000000;
+      }
+    }
     return this.total;
   }
 }
@@ -120,13 +137,44 @@ export class AutoEnergySelector {
   }
 }
 
-export type EnergyQuality = 'native' | 'estimated' | 'ambiguous' | 'unavailable' | 'disabled';
+export const EXTERNAL_ENERGY_INTERVAL = 60;
+export const EXTERNAL_ENERGY_TIMEOUT = 120000;
+
+export function externalMeterKey(value: unknown): string {
+  return typeof value === 'string' ? value.trim().toLowerCase() : '';
+}
+
+export function externalMeterAllowed(
+  source: unknown,
+  configuredKey: unknown,
+  excluded: unknown,
+  sampleKey: unknown,
+  peerKeys: unknown[],
+): boolean {
+  const key = externalMeterKey(configuredKey);
+  return (
+    energySource(source) === 'external' &&
+    key.length > 0 &&
+    excluded === true &&
+    externalMeterKey(sampleKey) === key &&
+    !peerKeys.some(peer => externalMeterKey(peer) === key)
+  );
+}
+
+export type EnergyQuality =
+  | 'native'
+  | 'estimated'
+  | 'external'
+  | 'ambiguous'
+  | 'unavailable'
+  | 'disabled';
 
 export function energyQualityText(quality: EnergyQuality, language: string): string {
   const nl = language === 'nl';
   const labels = {
     native: nl ? 'Native vermogen (kWh berekend)' : 'Native power (integrated kWh)',
     estimated: nl ? 'Geschat buitenunitvermogen' : 'Estimated outdoor power',
+    external: nl ? 'Externe energiemeter' : 'External energy meter',
     ambiguous: nl ? 'Buitenunit niet eenduidig' : 'Outdoor unit ambiguous',
     unavailable: nl ? 'Geen geldige energiemeting' : 'No valid energy sample',
     disabled: nl ? 'Energiemeting uitgeschakeld' : 'Energy measurement disabled',

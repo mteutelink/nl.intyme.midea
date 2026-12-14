@@ -124,6 +124,18 @@ class MideaDriver extends Homey.Driver {
         report: await args.device.probeMideaEnergy(),
       }));
     this.homey.flow
+      .getActionCard('midea_external_power')
+      .registerRunListener(async args => {
+        await args.device.receiveExternalEnergy(args.meter, args.watts);
+        return true;
+      });
+    this.homey.flow
+      .getActionCard('midea_external_energy')
+      .registerRunListener(async args => {
+        await args.device.receiveExternalEnergy(args.meter, args.watts, args.kwh);
+        return true;
+      });
+    this.homey.flow
       .getActionCard('midea_reset_filter')
       .registerRunListener(async args => {
         await args.device.resetMideaFilter();

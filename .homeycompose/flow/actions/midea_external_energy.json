@@ -1,0 +1,48 @@
+{
+  "id": "midea_external_energy",
+  "title": {
+    "en": "Receive external power and energy",
+    "nl": "Extern vermogen en energie ontvangen"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=onoff"
+    },
+    {
+      "name": "meter",
+      "type": "text",
+      "title": {
+        "en": "Meter name / key",
+        "nl": "Meternaam / sleutel"
+      }
+    },
+    {
+      "name": "watts",
+      "type": "number",
+      "min": 0,
+      "title": {
+        "en": "Power (W)",
+        "nl": "Vermogen (W)"
+      }
+    },
+    {
+      "name": "kwh",
+      "type": "number",
+      "min": 0,
+      "title": {
+        "en": "Meter total (kWh)",
+        "nl": "Meterstand (kWh)"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "Receive [[watts]] W and [[kwh]] kWh from [[meter]]",
+    "nl": "Ontvang [[watts]] W en [[kwh]] kWh van [[meter]]"
+  },
+  "hint": {
+    "en": "Run every minute with fresh tags from the same dedicated meter. Exclude the physical meter from Homey Energy first.",
+    "nl": "Voer elke minuut uit met actuele tags van dezelfde eigen meter. Sluit de fysieke meter eerst uit van Homey Energie."
+  }
+}

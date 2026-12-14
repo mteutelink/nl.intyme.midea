@@ -16,7 +16,7 @@ Via de geavanceerde apparaatinstellingen. Standaardwaarden zijn die van het mani
 
 | Instelling / ID | Standaard / bereik | Uitleg |
 | --- | --- | --- |
-| Bron energiemeting (`midea_energy_source`) | auto | auto: native-only; native: groep 04 met bekende ondersteuning en decodering; outdoor: groep 07 met geschatte cumulatieve kWh; disabled: geen nieuwe energieverzameling via deze bronselectie. De schatting is niet gekalibreerd voor de gehele airco. |
+| Bron energiemeting (`midea_energy_source`) | auto | auto: geldige groep 04 of voorzichtige groep 07; external: externe meter via Flow; native: groep 04 met bekende ondersteuning en decodering; outdoor: groep 07 met geschatte cumulatieve kWh; disabled: geen nieuwe energieverzameling via deze bronselectie. De schatting is niet gekalibreerd voor de gehele airco. |
 | Energieformaat (controleer voor jouw model) (`midea_energy_format`) | auto | Native groep 04: auto (alleen bevestigd BCD), disabled, bcd, binary (/10), binary100 (/100), mixed, bcdEnergyBinaryPower. Alleen een handmatig formaat kiezen als het model is gecontroleerd; geen invloed op groep 07. |
 
 ### Onderhoud en bediening
@@ -72,7 +72,7 @@ Available in advanced device settings. Defaults are manifest defaults for new de
 
 | Setting / ID | Default / range | Explanation |
 | --- | --- | --- |
-| Energy measurement source (`midea_energy_source`) | auto | auto: native-only; native: group 04 with known support and decoding; outdoor: group 07 with estimated cumulative kWh; disabled: no new energy collection through this selector. Estimate is not calibrated for whole-appliance consumption. |
+| Energy measurement source (`midea_energy_source`) | auto | auto: valid group 04 or conservative group 07; external: external meter via Flow; native: group 04 with known support and decoding; outdoor: group 07 with estimated cumulative kWh; disabled: no new energy collection through this selector. Estimate is not calibrated for whole-appliance consumption. |
 | Energy encoding (verify on your model) (`midea_energy_format`) | auto | Native group 04 decoding: auto (confirmed BCD only), disabled, bcd, binary (/10), binary100 (/100), mixed, bcdEnergyBinaryPower. Select a manual format only after model verification; does not affect group 07. |
 
 ### Maintenance and controls
@@ -112,3 +112,13 @@ Available in advanced device settings. Defaults are manifest defaults for new de
 - All three widgets offer in-widget device selection; not a separate manifest setting. Maintenance supports multiple devices. Technical and Maintenance have no additional widget settings.
 - Snapshots refresh every five seconds, not configurable and distinct from physical polling.
 
+
+## Externe energiemeter / External energy meter (experimental)
+
+**NL:** Optioneel; de automatische Midea-meting blijft standaard. Gebruik een fysieke meter die alleen deze airco meet. Kies bij de meter in Homey *Geavanceerde instellingen → Uitsluiten van Energie*. Verberg de meter desgewenst via *Apparaten → Verborgen apparaten*; hij blijft vindbaar en Flows blijven behouden. Verbergen alleen voorkomt geen dubbeltelling.
+
+Kies daarna bij de airco **Externe energiemeter (via Flow)**, geef een unieke meternaam op en bevestig dat de fysieke meter is uitgesloten. Maak een Flow die elke minuut de actuele vermogentag en, indien aanwezig, de cumulatieve kWh-tag van dezelfde meter naar de kaart **Extern vermogen ontvangen** of **Extern vermogen en energie ontvangen** stuurt. Gebruik dezelfde meternaam/sleutel in de kaart. Gebruik uitsluitend één van beide kaarten. Stuur geen waarde als de bron onbereikbaar is. De app kan zonder brede Homey API-permissie niet controleren of een tag actueel is of werkelijk van de genoemde meter afkomstig is; stuur daarom geen herhaalde oude tags. Dezelfde opgegeven sleutel mag niet bij meerdere airco's worden gebruikt. Deel een fysieke meter niet over verschillende sleutels. Bij een gedeelde buitenunit moet de installatie als geheel slechts eenmaal worden geregistreerd; deze Flow-koppeling detecteert de fysieke topologie niet.
+
+De app gebruikt werkelijke kWh-verschillen of integreert vermogen over de tijd. Een meterreset, bronwissel of lange meetonderbreking leidt niet tot geïmporteerd historisch verbruik. Na twee minuten zonder nieuwe Flow-metingen vervalt de actuele waarde; er is geen automatische terugval naar de interne meting. Bij ontkoppelen: stop de Flow, zet de airco terug op Automatisch of Uitgeschakeld en herstel de uitsluiting/zichtbaarheid van de meter zelf, zoals gewenst. De app kan de meterinstellingen niet automatisch wijzigen of verifiëren. Controleer Homey Energy op andere virtuele of fysieke dubbeltellingen.
+
+**EN:** Optional Flow-based external source. Use a meter dedicated to this AC. Exclude it from Homey Energy first and optionally hide it using Homey's Hidden Devices. In AC settings select External energy meter, enter a unique meter name/key and confirm exclusion. Send fresh power and optional cumulative kWh tags from that same meter every minute using exactly one of the two new Flow actions. Use the same key. Do not send stale tags or share a physical meter across ACs/keys. The app cannot verify the tag's source, freshness or exclusion without broad Homey API permission. The app integrates W or uses kWh differences, skips resets and gaps, and expires live power after two minutes without input. No silent native fallback. On unlink, stop the Flow, switch the AC source, and manually restore the meter's previous Energy and visibility settings. Shared outdoor topology is not detected.
