@@ -327,6 +327,8 @@ export class MideaDevice extends Homey.Device {
         for (const [id, value] of readings) {
           // In automatic mode one estimator owns both Homey energy capabilities.
           if (source === 'auto' && task.key === 'energy') continue;
+          if ((id === 'measure_temperature' && this._externalClimate.temperature) ||
+              (id === 'measure_humidity' && this._externalClimate.humidity)) continue;
           await this._publishExtended(id, value);
           this._telemetryReadAt.set(id, Date.now());
           if (task.key === 'energy' && id === 'measure_power')
@@ -512,6 +514,11 @@ export class MideaDevice extends Homey.Device {
     this._lastAutoSample = undefined;
     this._featureManager.reset();
     await this._invalidateOutdoorEnergy();
+    if (this.hasCapability('measure_power')) {
+      const remaining = this.getCapabilityValue('measure_power');
+      if (remaining !== null && remaining !== undefined && remaining !== 0)
+        throw new Error('Cannot confirm AC live power was cleared; meter settings unchanged');
+    }
     if (this.hasCapability('measure_cycle_energy'))
       await this.setCapabilityValue('measure_cycle_energy', null);
   }
@@ -570,7 +577,7 @@ export class MideaDevice extends Homey.Device {
         this._writeMeterRecord({...link, phase: 'active'});
       } catch (error) {
         try {
-          await this._restoreMeterLink(link);
+          await this._restoreMeterLink(link, true);
         } catch (restoreError) {
           this.error('External meter recovery required', restoreError);
           throw new Error('Link failed; original settings recorded. Retry unlink: ' + String(error));
@@ -582,13 +589,13 @@ export class MideaDevice extends Homey.Device {
     }));
   }
 
-  private async _restoreMeterLink(link: MeterLink) {
+  private async _restoreMeterLink(link: MeterLink, rollback = false) {
     this._writeMeterRecord({...link, phase: 'restoring'});
     await this._resetEnergyForLink();
     // Stop mirroring BEFORE restoring the physical meter to Energy.
     await this.setSettings({midea_energy_source: 'disabled'});
     await this._externalSensors.restore(link);
-    if (link.priorExcluded && link.previousSource !== 'external')
+    if ((rollback || link.priorExcluded) && link.previousSource !== 'external')
       await this.setSettings({midea_energy_source: energySource(link.previousSource)});
     // If the physical meter is included again, keep AC energy disabled to avoid
     // immediately double counting its native power. Users can opt back into auto.
@@ -681,6 +688,7 @@ export class MideaDevice extends Homey.Device {
         this._lastAutoSample = undefined;
         await this._publishOutdoorEnergy(watts, this._energyEpoch, now, EXTERNAL_POLL_SECONDS, kwh);
         await this._publishEnergyQuality('external');
+        this._capabilityWarnings.delete('external-energy:measure_power');
       } catch (error) {
         await this._invalidateOutdoorEnergy();
         this._warnCapabilityOnce('external-energy', 'measure_power', error);
@@ -700,6 +708,7 @@ export class MideaDevice extends Homey.Device {
         if (value === undefined) throw new Error('External climate reading unavailable or stale');
         await this._publishExtended(capability, value, true);
         this._telemetryReadAt.set(capability, now);
+        this._capabilityWarnings.delete('external-climate:' + capability);
       } catch (error) {
         this._telemetryReadAt.delete(capability);
         if (this.hasCapability(capability)) await this.setCapabilityValue(capability, null);
