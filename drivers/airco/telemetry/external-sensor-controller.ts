@@ -19,7 +19,14 @@ type SensorHost = {
   serial<T>(operation: () => Promise<T>): Promise<T>;
   resetEnergy(): Promise<void>;
   invalidateEnergy(): Promise<void>;
-  publishEnergy(watts: number, at: number, kwh?: number): Promise<void>;
+  discardCounter(): Promise<void>;
+  publishEnergy(
+    watts: number,
+    at: number,
+    meterId: string,
+    hasCounter: boolean,
+    kwh?: number,
+  ): Promise<void>;
   publishClimate(capability: string, value: number, at: number): Promise<void>;
   clearFreshness(capability: string): void;
   clearWarning(stage: string, capability: string): void;
@@ -33,6 +40,10 @@ export class ExternalSensorController {
   private deleted = false;
   private climate: ClimateLinks = {};
   private energyBlocked = false;
+  private excluded?: boolean;
+  private climateStatus: Partial<Record<keyof ClimateLinks, {
+    name?: string; available: boolean;
+  }>> = {};
   private readonly api: ExternalSensors;
 
   constructor(
@@ -51,6 +62,8 @@ export class ExternalSensorController {
 
   public start() {
     this.deleted = false;
+    this.excluded = undefined;
+    this.climateStatus = {};
     this.climate = (this.device.getStoreValue(CLIMATE_STORE) ||
       {}) as ClimateLinks;
     this.startPolling();
@@ -87,6 +100,17 @@ export class ExternalSensorController {
     return Object.values(this.journal()).find(
       link => link.owner === this.owner(),
     );
+  }
+
+  public sourceStatus() {
+    const link = this.meterLink();
+    const climate = (kind: keyof ClimateLinks) =>
+      this.climate[kind] ? this.climateStatus[kind] || {available: false} : null;
+    return {
+      energy: link ? {name: link.name, excluded: this.excluded} : null,
+      temperature: climate('temperature'),
+      humidity: climate('humidity'),
+    };
   }
 
   public async externalSensorOptions() {
@@ -177,6 +201,7 @@ export class ExternalSensorController {
         )
           throw new Error('Energy exclusion or visibility not confirmed');
         this.writeRecord({...link, phase: 'active'});
+        this.excluded = true;
       } catch (error) {
         try {
           await this.restoreMeterLink(link, true);
@@ -207,6 +232,7 @@ export class ExternalSensorController {
     // If the physical meter is included again, keep AC energy disabled to avoid
     // immediately double counting its native power. Users can opt back into auto.
     this.removeRecord(link.id);
+    this.excluded = undefined;
   }
 
   public unlinkExternalEnergy() {
@@ -255,6 +281,7 @@ export class ExternalSensorController {
       const previous = this.climate;
       await this.device.setStoreValue(CLIMATE_STORE, links);
       this.climate = links;
+      this.climateStatus = {};
       for (const [kind, capability] of [
         ['temperature', 'measure_temperature'],
         ['humidity', 'measure_humidity'],
@@ -302,8 +329,11 @@ export class ExternalSensorController {
         )
           throw new Error('External meter link is incomplete');
         const meter = await get(link.id);
-        if (!canMeasureEnergy(meter) || meter.settings?.energy_exclude !== true)
+        this.excluded = meter.settings?.energy_exclude === true;
+        if (!canMeasureEnergy(meter) || !this.excluded) {
+          await this.host.discardCounter();
           throw new Error('External meter is not excluded from Homey Energy');
+        }
         const watts = readSensorValue(
           meter, 'measure_power', now, 300000, 0, Infinity,
         );
@@ -312,9 +342,12 @@ export class ExternalSensorController {
         const kwh = readSensorValue(
           meter, 'meter_power', now, Infinity, 0, Infinity,
         );
-        await this.host.publishEnergy(watts, now, kwh);
+        await this.host.publishEnergy(
+          watts, now, link.id, meter.capabilities?.includes('meter_power') === true, kwh,
+        );
         this.host.clearWarning('external-energy', 'measure_power');
       } catch (error) {
+        if (this.excluded !== false) this.excluded = undefined;
         await this.host.invalidateEnergy();
         this.host.warnOnce('external-energy', 'measure_power', error);
       }
@@ -327,6 +360,7 @@ export class ExternalSensorController {
       if (!ref) continue;
       try {
         const sensor = await get(ref.id);
+        this.climateStatus[kind] = {name: sensor.name, available: false};
         if (!supportsSensor(sensor, ref.capability, capability))
           throw new Error('External climate capability removed');
         const value = readSensorValue(
@@ -335,8 +369,10 @@ export class ExternalSensorController {
         if (value === undefined)
           throw new Error('External climate reading unavailable or stale');
         await this.host.publishClimate(capability, value, now);
+        this.climateStatus[kind] = {name: sensor.name, available: true};
         this.host.clearWarning('external-climate', capability);
       } catch (error) {
+        this.climateStatus[kind] = {...this.climateStatus[kind], available: false};
         this.host.clearFreshness(capability);
         if (this.device.hasCapability(capability))
           await this.device.setCapabilityValue(capability, null);

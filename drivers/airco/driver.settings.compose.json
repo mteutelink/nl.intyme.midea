@@ -151,8 +151,8 @@
           }
         ],
         "hint": {
-          "en": "Automatic uses supported Midea readings. To link or unlink a dedicated external energy meter, use Repair → External sensors.",
-          "nl": "Automatisch gebruikt ondersteunde Midea-metingen. Koppel of ontkoppel een eigen externe energiemeter via Repareren → Externe sensoren."
+          "en": "Automatic uses supported Midea readings. For multi-split systems, count the shared outdoor unit only once; disable energy on the other indoor units. Link meters via Repair → External sensors.",
+          "nl": "Automatisch gebruikt ondersteunde Midea-metingen. Registreer een gedeelde buitenunit bij multi-split slechts eenmaal; schakel energie bij de andere binnenunits uit. Koppel meters via Repareren → Externe sensoren."
         }
       },
       {

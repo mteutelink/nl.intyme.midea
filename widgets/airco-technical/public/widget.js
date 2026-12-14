@@ -393,6 +393,58 @@ function ring(svg, x, y, r, fraction, color, offset = 0, width = 12) {
 }
 
 const technicalDetailsExpanded = new Set();
+const sensorSourcesExpanded = new Set();
+
+function renderSensorSources(d, nl) {
+  const sources = d.sensorSources;
+  if (!sources) return null;
+  const details = el('details', 'technical-details');
+  details.open = sensorSourcesExpanded.has(d.id);
+  details.append(el('summary', 'sub', nl ? 'Meetbronnen' : 'Sensor sources'));
+  const body = el('div', 'stack technical-details-body');
+  const quality = {
+    native: nl ? 'Midea · groep 04' : 'Midea · group 04',
+    estimated: nl ? 'Buitenunit · schatting' : 'Outdoor unit · estimate',
+    external: nl ? 'Externe meter' : 'External meter',
+    disabled: nl ? 'Uitgeschakeld' : 'Disabled',
+    unavailable: nl ? 'Geen geldige meting' : 'No valid measurement',
+  };
+  for (const [kind, label, unit] of [
+    ['energy', nl ? 'Vermogen' : 'Power', 'W'],
+    ['temperature', nl ? 'Temperatuur' : 'Temperature', '°C'],
+    ['humidity', nl ? 'Luchtvochtigheid' : 'Humidity', '%'],
+  ]) {
+    const source = sources[kind];
+    if (!source) continue;
+    const external = source.source === 'external';
+    const name = kind === 'energy'
+      ? external ? source.name || quality.external : quality[source.quality] || quality.unavailable
+      : external ? source.name || (nl ? 'Externe sensor' : 'External sensor') : 'Midea';
+    body.append(
+      append(
+        el('div', 'row spread'),
+        append(el('div', 'stack grow'), el('span', '', label), el('small', 'sub', name)),
+        el('span', 'value', source.available ? number(source.value, unit) : '—'),
+      ),
+    );
+  }
+  if (sources.energy?.source === 'external') {
+    const excluded = sources.energy.excluded;
+    body.append(el('small', 'sub', excluded === true
+      ? nl ? 'Meter uitgesloten van Energie' : 'Meter excluded from Energy'
+      : excluded === false
+        ? nl ? 'Meter niet uitgesloten — meting geblokkeerd' : 'Meter not excluded — reading blocked'
+        : nl ? 'Uitsluiting niet bevestigd' : 'Exclusion not confirmed'));
+  }
+  details.append(body);
+  details.addEventListener('toggle', () => {
+    if (!details.isConnected) return;
+    if (details.open) sensorSourcesExpanded.add(d.id);
+    else sensorSourcesExpanded.delete(d.id);
+    updateHeight();
+  });
+  return details;
+}
 
 function renderDevice(d) {
   const nl = data.language === 'nl',
@@ -557,6 +609,8 @@ function renderDevice(d) {
     }
     box.append(svg);
   }
+  const sensorSources = renderSensorSources(d, nl);
+  if (sensorSources) box.append(sensorSources);
   const detailsBody = el('div', 'stack technical-details-body');
   if (!d.available)
     detailsBody.append(
@@ -624,6 +678,8 @@ function renderDevice(d) {
       d.available &&
       Number.isFinite(a) &&
       Number.isFinite(b) &&
+      (ambient !== 'measure_temperature' ||
+        d.sensorSources?.temperature?.source !== 'external') &&
       (ambient !== 'measure_temperature.outside' ||
         d.outdoorTemperatureFresh === true)
     )

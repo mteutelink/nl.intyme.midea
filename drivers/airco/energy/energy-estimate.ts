@@ -22,14 +22,58 @@ const nonnegative = (x: unknown): x is number =>
 export class OutdoorEnergyTracker {
   private total = 0;
   private loaded = false;
+  private external?: {id: string; kwh: number};
   private last?: {watts: number; at: number; meterKwh?: number};
 
   load(saved: unknown, baseline: unknown) {
     if (!this.loaded) {
-      this.total = nonnegative(saved) ? saved : 0;
+      const state = saved && typeof saved === 'object'
+        ? saved as {total?: unknown; external?: {id?: unknown; kwh?: unknown}}
+        : undefined;
+      this.total = nonnegative(saved) ? saved :
+        nonnegative(state?.total) ? state.total : 0;
+      if (typeof state?.external?.id === 'string' &&
+          nonnegative(state.external.kwh))
+        this.external = {id: state.external.id, kwh: state.external.kwh};
       this.loaded = true;
     }
     if (nonnegative(baseline)) this.total = Math.max(this.total, baseline);
+  }
+
+  snapshot() {
+    return {total: this.total, external: this.external};
+  }
+
+  resetExternal() {
+    this.external = undefined;
+    this.breakContinuity();
+  }
+
+  /** A verified dedicated physical counter can bridge an app restart.
+   * Never integrate W while its cumulative counter is temporarily unavailable.
+   */
+  observeExternal(
+    id: string,
+    watts: number,
+    at: number,
+    interval: number,
+    hasCounter: boolean,
+    kwh?: number,
+  ): number | undefined {
+    if (!id || !nonnegative(watts) || !Number.isFinite(at)) {
+      this.breakContinuity();
+      return undefined;
+    }
+    if (hasCounter) {
+      this.breakContinuity();
+      if (!nonnegative(kwh)) return this.total;
+      if (this.external?.id === id && kwh >= this.external.kwh)
+        this.total += kwh - this.external.kwh;
+      this.external = {id, kwh};
+      return this.total;
+    }
+    if (this.external) this.resetExternal();
+    return this.observe(watts, at, interval);
   }
 
   breakContinuity() {
@@ -82,17 +126,6 @@ export type AutoPowerSample = {
   at: number;
 };
 
-/** No topology inference from a model name or an absent response. */
-export function safeOutdoorFallback(
-  powerOn: boolean,
-  peers: Array<{powerOn: boolean | undefined; fresh: boolean}>,
-): boolean {
-  return (
-    peers.length === 0 ||
-    (powerOn && peers.every(peer => peer.fresh && peer.powerOn === false))
-  );
-}
-
 /** Prefer a supported native sample, then a proven nonzero outdoor signal.
  * A zero-only outdoor response never establishes support.
  */
@@ -132,14 +165,14 @@ export class AutoEnergySelector {
     else this.outdoor = undefined;
   }
 
-  choose(now: number, allowOutdoor: boolean): AutoPowerSample | undefined {
+  choose(now: number): AutoPowerSample | undefined {
     const fresh = (sample?: AutoPowerSample) =>
       sample !== undefined && now >= sample.at && now - sample.at <= 45000;
     const native = fresh(this.native) ? this.native : undefined;
     const outdoor = fresh(this.outdoor) ? this.outdoor : undefined;
     if (native && !(native.watts === 0 && outdoor && outdoor.watts > 100))
       return native;
-    if (allowOutdoor && outdoor && this.outdoorEvidence >= 2)
+    if (outdoor && this.outdoorEvidence >= 2)
       return outdoor;
     return undefined;
   }
@@ -149,7 +182,6 @@ export type EnergyQuality =
   | 'native'
   | 'estimated'
   | 'external'
-  | 'ambiguous'
   | 'unavailable'
   | 'disabled';
 
@@ -162,7 +194,6 @@ export function energyQualityText(
     native: nl ? 'Native vermogen (kWh berekend)' : 'Native power (integrated kWh)',
     estimated: nl ? 'Geschat buitenunitvermogen' : 'Estimated outdoor power',
     external: nl ? 'Externe energiemeter' : 'External energy meter',
-    ambiguous: nl ? 'Buitenunit niet eenduidig' : 'Outdoor unit ambiguous',
     unavailable: nl ? 'Geen geldige energiemeting' : 'No valid energy sample',
     disabled: nl ? 'Energiemeting uitgeschakeld' : 'Energy measurement disabled',
   };
