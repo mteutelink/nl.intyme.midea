@@ -6,8 +6,8 @@
 - `drivers/airco/driver.ts`: Homey Flow registration and pairing/repair entry points.
 - `connection/`: authenticated address recovery and pairing/repair.
 - `control/`: native climate commands, reported state mapping and extended controls.
-- `telemetry/`: optional readings, polling scheduler, freshness and bounded read-only diagnostic sessions.
-- `energy/`: persistent outdoor-unit energy estimate.
+- `telemetry/`: optional readings, polling scheduler, freshness and bounded read-only diagnostic sessions. `external-sensors.ts` is the local Homey API adapter and validation; `external-sensor-controller.ts` owns each air conditioner's external sensor links, polling and recovery. No central sensor poller. Only meter ownership and restoration records are shared.
+- `energy/`: source selection and persistent energy accounting, using measured cumulative differences where available and integrating measured power otherwise.
 - `maintenance/`: local filter counter and opt-in physical filter reset.
 - `capabilities/`: extended capability model and Flow comparisons.
 - Existing top-level imports remain as compatibility facades. Device settings IDs, Flow IDs and capability IDs are stable.
