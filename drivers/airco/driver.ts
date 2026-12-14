@@ -346,11 +346,15 @@ class MideaDriver extends Homey.Driver {
   }
 
   async onRepair(session: any, device: MideaDevice): Promise<void> {
-    session.setHandler('externalSensorOptions', () => device.externalSensorOptions());
+    session.setHandler('externalSensorOptions', () =>
+      device.externalSensorOptions(),
+    );
     session.setHandler('linkExternalEnergy', (data: any) =>
       device.linkExternalEnergy(data.id, data.hide === true),
     );
-    session.setHandler('unlinkExternalEnergy', () => device.unlinkExternalEnergy());
+    session.setHandler('unlinkExternalEnergy', () =>
+      device.unlinkExternalEnergy(),
+    );
     session.setHandler('saveExternalClimate', (data: any) =>
       device.saveExternalClimate(data.temperature, data.humidity),
     );

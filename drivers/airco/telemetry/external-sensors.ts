@@ -16,7 +16,10 @@ type HomeyDevice = {
   settings?: Record<string, unknown>;
   energy?: {cumulative?: unknown};
   capabilities?: string[];
-  capabilitiesObj?: Record<string, {value?: unknown; lastUpdated?: string | number}>;
+  capabilitiesObj?: Record<
+    string,
+    {value?: unknown; lastUpdated?: string | number}
+  >;
 };
 
 export type SensorRef = {id: string; capability: string};
@@ -39,9 +42,14 @@ type LocalApi = {
 };
 
 let transactionTail: Promise<void> = Promise.resolve();
-export function serializeMeterTransaction<T>(work: () => Promise<T>): Promise<T> {
+export function serializeMeterTransaction<T>(
+  work: () => Promise<T>,
+): Promise<T> {
   const operation = transactionTail.then(work, work);
-  transactionTail = operation.then(() => undefined, () => undefined);
+  transactionTail = operation.then(
+    () => undefined,
+    () => undefined,
+  );
   return operation;
 }
 
@@ -49,24 +57,39 @@ const validId = (id: unknown): id is string =>
   typeof id === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(id);
 
 export function isExternalDevice(device: HomeyDevice): boolean {
-  return validId(device?.id) &&
-    ![device.driverId, device.ownerUri].some(value =>
-      typeof value === 'string' && value.includes('nl.intyme.midea'),
-    );
+  return (
+    validId(device?.id) &&
+    ![device.driverId, device.ownerUri].some(
+      value => typeof value === 'string' && value.includes('nl.intyme.midea'),
+    )
+  );
 }
 
 export function canMeasureEnergy(device: HomeyDevice): boolean {
-  return isExternalDevice(device) &&
+  return (
+    isExternalDevice(device) &&
     device.capabilities?.includes('measure_power') === true &&
     device.settings?.energy_cumulative_include !== true &&
-    !['solarpanel', 'battery', 'car', 'evcharger'].includes(device.virtualClass || device.class || '') &&
-    !(device.energy?.cumulative === true && device.settings?.energy_cumulative_include !== false);
+    !['solarpanel', 'battery', 'car', 'evcharger'].includes(
+      device.virtualClass || device.class || '',
+    ) &&
+    !(
+      device.energy?.cumulative === true &&
+      device.settings?.energy_cumulative_include !== false
+    )
+  );
 }
 
-export function supportsSensor(device: HomeyDevice, capability: string, base: string): boolean {
-  return isExternalDevice(device) &&
+export function supportsSensor(
+  device: HomeyDevice,
+  capability: string,
+  base: string,
+): boolean {
+  return (
+    isExternalDevice(device) &&
     (capability === base || capability.startsWith(base + '.')) &&
-    device.capabilities?.includes(capability) === true;
+    device.capabilities?.includes(capability) === true
+  );
 }
 
 export function readSensorValue(
@@ -80,13 +103,22 @@ export function readSensorValue(
   if (device.available !== true) return undefined;
   const entry = device.capabilitiesObj?.[capability];
   const value = entry?.value;
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max)
+  if (
+    typeof value !== 'number' ||
+    !Number.isFinite(value) ||
+    value < min ||
+    value > max
+  )
     return undefined;
   if (Number.isFinite(maxAgeMs)) {
     const timestamp = typeof entry?.lastUpdated === 'number'
       ? entry.lastUpdated
       : Date.parse(entry?.lastUpdated || '');
-    if (!Number.isFinite(timestamp) || timestamp > now + 5000 || now - timestamp > maxAgeMs)
+    if (
+      !Number.isFinite(timestamp) ||
+      timestamp > now + 5000 ||
+      now - timestamp > maxAgeMs
+    )
       return undefined;
   }
   return value;
@@ -102,8 +134,11 @@ export class ExternalSensors {
 
   async list(): Promise<HomeyDevice[]> {
     const devices = await this.api.get('/manager/devices/device');
-    if (!devices || typeof devices !== 'object') throw new Error('Homey device list unavailable');
-    return Object.values(devices as Record<string, HomeyDevice>).filter(isExternalDevice);
+    if (!devices || typeof devices !== 'object')
+      throw new Error('Homey device list unavailable');
+    return Object.values(devices as Record<string, HomeyDevice>).filter(
+      isExternalDevice,
+    );
   }
 
   async get(id: string): Promise<HomeyDevice> {
@@ -114,10 +149,14 @@ export class ExternalSensors {
   }
 
   async setExcluded(id: string, value: boolean): Promise<void> {
-    await this.api.put(this.path(id) + '/settings', {settings: {energy_exclude: value}});
+    await this.api.put(this.path(id) + '/settings', {
+      settings: {energy_exclude: value},
+    });
     const device = await this.get(id);
     if (device.settings?.energy_exclude !== value)
-      throw new Error('Homey did not confirm Energy exclusion; no mirrored energy will be published');
+      throw new Error(
+        'Homey did not confirm Energy exclusion; no mirrored energy will be published',
+      );
   }
 
   async setHidden(id: string, value: boolean): Promise<void> {
@@ -134,8 +173,14 @@ export class ExternalSensors {
     if (!link.priorExcluded && device.settings?.energy_exclude === true)
       await this.setExcluded(link.id, false);
     const restored = await this.get(link.id);
-    if (restored.settings?.energy_exclude !== link.priorExcluded ||
-        (link.hide && link.priorHidden !== undefined && restored.hidden !== link.priorHidden))
-      throw new Error('Meter restoration not confirmed; retry unlink in External sensors');
+    if (
+      restored.settings?.energy_exclude !== link.priorExcluded ||
+      (link.hide &&
+        link.priorHidden !== undefined &&
+        restored.hidden !== link.priorHidden)
+    )
+      throw new Error(
+        'Meter restoration not confirmed; retry unlink in External sensors',
+      );
   }
 }

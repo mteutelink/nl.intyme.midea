@@ -1,12 +1,26 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {ExternalSensors, readSensorValue, supportsSensor, canMeasureEnergy, serializeMeterTransaction} =
-  require('../.homeybuild/drivers/airco/telemetry/external-sensors');
+const {
+  ExternalSensors,
+  readSensorValue,
+  supportsSensor,
+  canMeasureEnergy,
+  serializeMeterTransaction,
+} = require('../.homeybuild/drivers/airco/telemetry/external-sensors');
 
 const now = Date.now();
 const device = () => ({
-  id: 'meter-1', name: 'Dedicated socket', available: true, hidden: false,
-  settings: {energy_exclude: false}, capabilities: ['measure_power', 'meter_power', 'measure_temperature.room', 'measure_humidity'],
+  id: 'meter-1',
+  name: 'Dedicated socket',
+  available: true,
+  hidden: false,
+  settings: {energy_exclude: false},
+  capabilities: [
+    'measure_power',
+    'meter_power',
+    'measure_temperature.room',
+    'measure_humidity',
+  ],
   capabilitiesObj: {
     measure_power: {value: 2, lastUpdated: new Date(now).toISOString()},
     meter_power: {value: 120, lastUpdated: new Date(now - 3600000).toISOString()},
@@ -77,8 +91,97 @@ test('meter transactions are serialized and a failed operation does not poison t
     order.push('first end');
     throw new Error('failed');
   });
-  const second = serializeMeterTransaction(async () => { order.push('second'); });
+  const second = serializeMeterTransaction(async () => {
+    order.push('second');
+  });
   await assert.rejects(first);
   await second;
   assert.deepEqual(order, ['first', 'first end', 'second']);
+});
+
+const {ExternalSensorController} = require(
+  '../.homeybuild/drivers/airco/telemetry/external-sensor-controller',
+);
+
+function controllerFixture() {
+  const meter = device();
+  const log = [];
+  const settings = {midea_energy_source: 'auto'};
+  const store = new Map();
+  const appSettings = new Map();
+  const peers = [];
+  const homey = {
+    settings: {
+      get: key => appSettings.get(key),
+      set: (key, value) => appSettings.set(key, value),
+    },
+    api: {
+      get: async () => meter,
+      put: async (path, body) => {
+        if (body.settings) {
+          log.push('exclude:' + body.settings.energy_exclude);
+          Object.assign(meter.settings, body.settings);
+        }
+        if (body.device) {
+          log.push('hide:' + body.device.hidden);
+          Object.assign(meter, body.device);
+        }
+      },
+    },
+  };
+  const makeDevice = id => {
+    const acSettings = {...settings};
+    const ac = {
+      homey,
+      driver: {getDevices: () => peers},
+      getData: () => ({id}),
+      getSettings: () => acSettings,
+      setSettings: async patch => {
+        log.push('source:' + patch.midea_energy_source);
+        Object.assign(acSettings, patch);
+      },
+      getStoreValue: key => store.get(id + key),
+      setStoreValue: async (key, value) => store.set(id + key, value),
+      hasCapability: () => false,
+      error: () => {},
+      log: () => {},
+    };
+    peers.push(ac);
+    const host = {
+      serial: work => work(),
+      resetEnergy: async () => {
+        log.push('reset');
+      },
+      invalidateEnergy: async () => {},
+      publishEnergy: async () => {},
+      publishClimate: async () => {},
+      clearFreshness: () => {},
+      clearWarning: () => {},
+      warnOnce: () => {},
+    };
+    return new ExternalSensorController(ac, host);
+  };
+
+  return {meter, log, makeDevice};
+}
+
+test('link and unlink preserve one energy owner and restore the meter', async () => {
+  const {meter, log, makeDevice} = controllerFixture();
+  const first = makeDevice('ac-1');
+  const second = makeDevice('ac-2');
+  await first.linkExternalEnergy(meter.id, true);
+  assert.equal(first.meterLink().phase, 'active');
+  assert.equal(meter.settings.energy_exclude, true);
+  assert.equal(meter.hidden, true);
+  await assert.rejects(second.linkExternalEnergy(meter.id, true));
+  assert.deepEqual(log, [
+    'reset', 'source:external', 'exclude:true', 'hide:true',
+  ]);
+  await first.unlinkExternalEnergy();
+  assert.equal(first.meterLink(), undefined);
+  assert.equal(meter.settings.energy_exclude, false);
+  assert.equal(meter.hidden, false);
+  assert.deepEqual(log.slice(4), [
+    'reset', 'source:disabled', 'hide:false', 'exclude:false',
+  ]);
 });

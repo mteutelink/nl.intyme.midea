@@ -234,7 +234,11 @@ export class MideaDevice extends Homey.Device {
       this._registerListener(id, this._extendedListeners);
   }
 
-  private async _publishExtended(id: string, value: boolean | number | string, externalClimate = false) {
+  private async _publishExtended(
+    id: string,
+    value: boolean | number | string,
+    externalClimate = false,
+  ) {
     if (!externalClimate && this._external.overrides(id)) return;
     if (!validReading(value)) return;
     if (swingingLouverCapabilities(this._reportedSwingMode).includes(id))
@@ -272,7 +276,9 @@ export class MideaDevice extends Homey.Device {
 
   private async _pollExtended(state: DeviceState, initializing: boolean) {
     const settings = this._featureSettings();
-    const source = this._external.meterLink() ? 'external' : energySource(settings.midea_energy_source);
+    const source = this._external.meterLink()
+      ? 'external'
+      : energySource(settings.midea_energy_source);
     if (source === 'external') settings.midea_energy_source = 'external';
     const energyEpoch = this._energyEpoch;
     const reportedPower = state.toStateSnapshot().powerOn;
@@ -941,7 +947,10 @@ export class MideaDevice extends Homey.Device {
       this._energyStateAt = 0;
       this._autoEnergy.invalidate('native');
       this._autoEnergy.invalidate('outdoor');
-      if (!this._external.meterLink() && energySource(this.getSettings().midea_energy_source) !== 'external')
+      if (
+        !this._external.meterLink() &&
+        energySource(this.getSettings().midea_energy_source) !== 'external'
+      )
         await this._invalidateOutdoorEnergy();
       if (initializing) throw err;
       // Keep polling so the device can become available again after a network outage.
@@ -1044,11 +1053,19 @@ export class MideaDevice extends Homey.Device {
     }
     if (changedKeys.includes('midea_filter_interval'))
       assertFilterInterval(newSettings.midea_filter_interval);
-    if (changedKeys.includes('midea_energy_source') || changedKeys.includes('midea_energy_format')) {
+    if (
+      changedKeys.includes('midea_energy_source') ||
+      changedKeys.includes('midea_energy_format')
+    ) {
       if (changedKeys.includes('midea_energy_source')) {
         const link = this._external.meterLink();
-        if (link || energySource(newSettings.midea_energy_source) === 'external')
-          throw new Error('Manage the external meter through Repair → External sensors');
+        if (
+          link ||
+          energySource(newSettings.midea_energy_source) === 'external'
+        )
+          throw new Error(
+            'Manage the external meter through Repair → External sensors',
+          );
       }
       await this._serial(() => this._resetEnergyForLink());
     }

@@ -1,9 +1,17 @@
 // Estimated outdoor-unit energy, not a calibrated whole-appliance meter.
 export const ENERGY_STORE = 'mideaOutdoorEnergyV1';
-export type EnergySource = 'auto' | 'native' | 'outdoor' | 'external' | 'disabled';
+export type EnergySource =
+  | 'auto'
+  | 'native'
+  | 'outdoor'
+  | 'external'
+  | 'disabled';
 
 export function energySource(value: unknown): EnergySource {
-  return value === 'native' || value === 'outdoor' || value === 'external' || value === 'disabled'
+  return value === 'native' ||
+    value === 'outdoor' ||
+    value === 'external' ||
+    value === 'disabled'
     ? value
     : 'auto';
 }
@@ -145,7 +153,10 @@ export type EnergyQuality =
   | 'unavailable'
   | 'disabled';
 
-export function energyQualityText(quality: EnergyQuality, language: string): string {
+export function energyQualityText(
+  quality: EnergyQuality,
+  language: string,
+): string {
   const nl = language === 'nl';
   const labels = {
     native: nl ? 'Native vermogen (kWh berekend)' : 'Native power (integrated kWh)',
