@@ -464,7 +464,12 @@ export class MideaDevice extends Homey.Device {
     this._loadEnergyTracker();
     const total = external
       ? this._outdoorEnergy.observeExternal(
-          external.id, watts, at, interval, external.hasCounter, external.kwh,
+          external.id,
+          watts,
+          at,
+          interval,
+          external.hasCounter,
+          external.kwh,
         )
       : this._outdoorEnergy.observe(watts, at, interval);
     if (total === undefined) return;

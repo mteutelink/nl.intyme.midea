@@ -1,4 +1,4 @@
-// Estimated outdoor-unit energy, not a calibrated whole-appliance meter.
+// Measured cumulative energy or estimated energy from measured power.
 export const ENERGY_STORE = 'mideaOutdoorEnergyV1';
 export type EnergySource =
   | 'auto'
@@ -23,17 +23,26 @@ export class OutdoorEnergyTracker {
   private total = 0;
   private loaded = false;
   private external?: {id: string; kwh: number};
-  private last?: {watts: number; at: number; meterKwh?: number};
+  private last?: {watts: number; at: number};
 
   load(saved: unknown, baseline: unknown) {
     if (!this.loaded) {
-      const state = saved && typeof saved === 'object'
-        ? saved as {total?: unknown; external?: {id?: unknown; kwh?: unknown}}
-        : undefined;
-      this.total = nonnegative(saved) ? saved :
-        nonnegative(state?.total) ? state.total : 0;
-      if (typeof state?.external?.id === 'string' &&
-          nonnegative(state.external.kwh))
+      const state =
+        saved && typeof saved === 'object'
+          ? (saved as {
+              total?: unknown;
+              external?: {id?: unknown; kwh?: unknown};
+            })
+          : undefined;
+      this.total = nonnegative(saved)
+        ? saved
+        : nonnegative(state?.total)
+          ? state.total
+          : 0;
+      if (
+        typeof state?.external?.id === 'string' &&
+        nonnegative(state.external.kwh)
+      )
         this.external = {id: state.external.id, kwh: state.external.kwh};
       this.loaded = true;
     }
@@ -41,7 +50,9 @@ export class OutdoorEnergyTracker {
   }
 
   snapshot() {
-    return {total: this.total, external: this.external};
+    return this.external
+      ? {total: this.total, external: {...this.external}}
+      : {total: this.total};
   }
 
   resetExternal() {
@@ -80,23 +91,14 @@ export class OutdoorEnergyTracker {
     this.last = undefined;
   }
 
-  observe(
-    watts: unknown,
-    at: number,
-    interval: unknown,
-    meterKwh?: unknown,
-  ): number | undefined {
-    if (
-      !nonnegative(watts) ||
-      !Number.isFinite(at) ||
-      (meterKwh !== undefined && !nonnegative(meterKwh))
-    ) {
+  observe(watts: unknown, at: number, interval: unknown): number | undefined {
+    if (!nonnegative(watts) || !Number.isFinite(at)) {
       this.breakContinuity();
       return undefined;
     }
     const previous = this.last;
     if (previous && at <= previous.at) return undefined;
-    this.last = {watts, at, meterKwh};
+    this.last = {watts, at};
     const seconds = Number(interval);
     // Allow normal scheduling jitter and one missed poll, but never bridge long gaps.
     const maxGap = Math.min(
@@ -106,16 +108,9 @@ export class OutdoorEnergyTracker {
         Number.isFinite(seconds) && seconds > 0 ? seconds * 3000 : 45000,
       ),
     );
-    if (previous && at - previous.at <= maxGap) {
-      if (previous.meterKwh !== undefined && meterKwh !== undefined) {
-        // A reset or replacement starts a new baseline, never negative energy.
-        if (meterKwh >= previous.meterKwh)
-          this.total += meterKwh - previous.meterKwh;
-      } else if (previous.meterKwh === undefined && meterKwh === undefined) {
-        this.total +=
-          (((previous.watts + watts) / 2) * (at - previous.at)) / 3600000000;
-      }
-    }
+    if (previous && at - previous.at <= maxGap)
+      this.total +=
+        (((previous.watts + watts) / 2) * (at - previous.at)) / 3600000000;
     return this.total;
   }
 }

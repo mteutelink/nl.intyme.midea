@@ -153,6 +153,7 @@ function controllerFixture() {
         log.push('reset');
       },
       invalidateEnergy: async () => {},
+      discardCounter: async () => {},
       publishEnergy: async () => {},
       publishClimate: async () => {},
       clearFreshness: () => {},

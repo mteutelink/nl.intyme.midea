@@ -343,7 +343,11 @@ export class ExternalSensorController {
           meter, 'meter_power', now, Infinity, 0, Infinity,
         );
         await this.host.publishEnergy(
-          watts, now, link.id, meter.capabilities?.includes('meter_power') === true, kwh,
+          watts,
+          now,
+          link.id,
+          meter.capabilities?.includes('meter_power') === true,
+          kwh,
         );
         this.host.clearWarning('external-energy', 'measure_power');
       } catch (error) {
