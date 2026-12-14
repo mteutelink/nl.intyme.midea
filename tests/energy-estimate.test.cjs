@@ -72,18 +72,7 @@ test('energy quality text distinguishes estimates and missing readings', () => {
   assert.notEqual(energyQualityText('ambiguous', 'en'), energyQualityText('unavailable', 'en'));
 });
 
-const {externalMeterAllowed, EXTERNAL_ENERGY_INTERVAL} =
-  require('../.homeybuild/drivers/airco/energy-estimate');
-
-test('external meter requires exclusion confirmation and a unique matching key', () => {
-  assert.equal(energySource('external'), 'external');
-  assert.equal(externalMeterAllowed('external', 'Office', true, ' office ', []), true);
-  assert.equal(externalMeterAllowed('auto', 'Office', true, 'Office', []), false);
-  assert.equal(externalMeterAllowed('external', 'Office', false, 'Office', []), false);
-  assert.equal(externalMeterAllowed('external', 'Office', true, 'Other', []), false);
-  assert.equal(externalMeterAllowed('external', 'Office', true, 'Office', ['OFFICE']), false);
-  assert.equal(externalMeterAllowed('external', '', true, '', []), false);
-});
+const EXTERNAL_ENERGY_INTERVAL = 60;
 
 test('external cumulative energy uses deltas without importing meter history', () => {
   const t = new OutdoorEnergyTracker();

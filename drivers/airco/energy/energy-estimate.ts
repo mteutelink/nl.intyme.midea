@@ -137,30 +137,6 @@ export class AutoEnergySelector {
   }
 }
 
-export const EXTERNAL_ENERGY_INTERVAL = 60;
-export const EXTERNAL_ENERGY_TIMEOUT = 120000;
-
-export function externalMeterKey(value: unknown): string {
-  return typeof value === 'string' ? value.trim().toLowerCase() : '';
-}
-
-export function externalMeterAllowed(
-  source: unknown,
-  configuredKey: unknown,
-  excluded: unknown,
-  sampleKey: unknown,
-  peerKeys: unknown[],
-): boolean {
-  const key = externalMeterKey(configuredKey);
-  return (
-    energySource(source) === 'external' &&
-    key.length > 0 &&
-    excluded === true &&
-    externalMeterKey(sampleKey) === key &&
-    !peerKeys.some(peer => externalMeterKey(peer) === key)
-  );
-}
-
 export type EnergyQuality =
   | 'native'
   | 'estimated'

@@ -21,7 +21,8 @@
     "climate"
   ],
   "permissions": [
-    "homey:manager:geolocation"
+    "homey:manager:geolocation",
+    "homey:manager:api"
   ],
   "images": {
     "small": "/assets/images/app-small.png",

@@ -138,8 +138,8 @@
           {
             "id": "external",
             "label": {
-              "en": "External energy meter (via Flow)",
-              "nl": "Externe energiemeter (via Flow)"
+              "en": "Linked external energy meter",
+              "nl": "Gekoppelde externe energiemeter"
             }
           },
           {
@@ -151,34 +151,8 @@
           }
         ],
         "hint": {
-          "en": "Automatic uses supported Midea readings. External uses a dedicated meter via Flow; exclude that meter from Energy first.",
-          "nl": "Automatisch gebruikt ondersteunde Midea-metingen. Extern gebruikt een eigen meter via Flow; sluit die meter eerst uit van Energie."
-        }
-      },
-      {
-        "id": "midea_external_meter_key",
-        "type": "text",
-        "label": {
-          "en": "External meter name / unique key",
-          "nl": "Externe meternaam / unieke sleutel"
-        },
-        "value": "",
-        "hint": {
-          "en": "Use exactly the same unique name in the Flow action. One dedicated physical meter per air conditioner.",
-          "nl": "Gebruik exact dezelfde unieke naam in de Flow-actie. Eén eigen fysieke meter per airco."
-        }
-      },
-      {
-        "id": "midea_external_meter_excluded",
-        "type": "checkbox",
-        "label": {
-          "en": "External meter excluded from Homey Energy",
-          "nl": "Externe meter uitgesloten van Homey Energie"
-        },
-        "value": false,
-        "hint": {
-          "en": "Confirm only after excluding the meter in Homey. Hiding alone does not exclude it.",
-          "nl": "Bevestig pas nadat de meter in Homey is uitgesloten. Alleen verbergen is onvoldoende."
+          "en": "Automatic uses supported Midea readings. To link or unlink a dedicated external energy meter, use Repair → External sensors.",
+          "nl": "Automatisch gebruikt ondersteunde Midea-metingen. Koppel of ontkoppel een eigen externe energiemeter via Repareren → Externe sensoren."
         }
       },
       {

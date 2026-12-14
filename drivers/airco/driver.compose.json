@@ -71,6 +71,9 @@
   ],
   "repair": [
     {
+      "id": "external_sensors"
+    },
+    {
       "id": "token_and_key",
       "navigation": {
         "next": "login_credentials"
