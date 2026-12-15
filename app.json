@@ -11650,7 +11650,7 @@
         "en": "W",
         "nl": "W"
       },
-      "icon": "/assets/capabilities/measure_outdoor_unit_power.svg"
+      "icon": "/assets/capabilities/midea_external_power.svg"
     },
     "midea_external_energy": {
       "type": "number",
@@ -11667,7 +11667,7 @@
         "en": "kWh",
         "nl": "kWh"
       },
-      "icon": "/assets/capabilities/measure_cycle_energy.svg"
+      "icon": "/assets/capabilities/midea_external_energy.svg"
     }
   }
 }
