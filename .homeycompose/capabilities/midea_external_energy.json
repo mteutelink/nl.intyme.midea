@@ -1,0 +1,17 @@
+{
+  "type": "number",
+  "title": {
+    "en": "External energy",
+    "nl": "Externe energie"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 3,
+  "units": {
+    "en": "kWh",
+    "nl": "kWh"
+  },
+  "icon": "/assets/capabilities/measure_cycle_energy.svg"
+}

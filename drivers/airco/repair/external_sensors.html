@@ -14,9 +14,20 @@
         <p id="energy-state"></p>
         <p id="energy-note">
           The meter must measure this air conditioner or its complete
-          multi-split system. Disable energy on the other indoor units. The app
-          mirrors the meter and automatically prevents double counting without
-          changing the meter. Select None to disconnect.
+          multi-split system. Disable energy on the other indoor units.
+        </p>
+        <p id="energy-accounting-note">
+          The external meter stays responsible for Homey Energy. Midea displays
+          its actual watts and kWh (if available) as External power and External
+          energy, including Flow tags. Midea pauses its own energy measurement
+          without counting these values again or changing the meter's settings.
+          A meter that is excluded from Energy will not be counted.
+        </p>
+        <p id="energy-unlink-note">
+          Select None to disconnect. If the meter still counts in Homey Energy,
+          Midea keeps internal energy measurement disabled to prevent duplicates.
+          Once the meter no longer measures this air conditioner, select Auto
+          in the air conditioner's advanced settings to resume internal measurement.
         </p>
       </div>
       <div class="homey-form-group">
@@ -76,7 +87,11 @@
             'Koppel een eigen energiemeter of gedeelde kamersensoren. Geen Flows nodig.',
           'energy-label': 'Energiemeter',
           'energy-note':
-            'De meter moet deze airco of de volledige multi-splitinstallatie meten. Schakel energie bij de andere binnenunits uit. De app neemt de metingen over en voorkomt automatisch dubbeltelling zonder de meter te wijzigen. Kies Geen om te ontkoppelen.',
+            'De meter moet deze airco of de volledige multi-splitinstallatie meten. Schakel energie bij de andere binnenunits uit.',
+          'energy-accounting-note':
+            'De externe meter blijft verantwoordelijk voor Homey Energie. Midea toont de werkelijke watt- en kWh-waarden (indien beschikbaar) als Extern vermogen en Externe energie, ook als Flow-tags. Midea pauzeert zijn eigen energiemeting zonder ze nogmaals te tellen of de meterinstellingen te wijzigen. Een meter die is uitgesloten van Energie telt niet mee.',
+          'energy-unlink-note':
+            'Kies Geen om te ontkoppelen. Als de meter nog meetelt in Homey Energie, blijft de interne meting van Midea uit om dubbeltelling te voorkomen. Meet de meter deze airco niet meer, kies dan Auto bij de geavanceerde instellingen van de airco om de interne meting te hervatten.',
           'temperature-label': 'Temperatuursensor',
           'humidity-label': 'Luchtvochtigheidssensor',
           'climate-note':
@@ -161,10 +176,13 @@
                 : t('recovery needed', 'herstel nodig')) +
               (data.countedBy === 'meter'
                 ? t(' · Homey Energy: meter', ' · Homey Energie: meter')
-                : data.countedBy === 'airco'
-                  ? t(' · Homey Energy: air conditioner', ' · Homey Energie: airco')
-                  : '')
-            : t('No energy meter linked', 'Geen energiemeter gekoppeld');
+                : data.countedBy === 'none'
+                  ? t(' · Meter excluded from Energy', ' · Meter uitgesloten van Energie')
+                  : t(' · Energy status unknown', ' · Energiestatus onbekend'))
+            : t('No energy meter linked', 'Geen energiemeter gekoppeld') +
+              (data.source === 'disabled'
+                ? t(' · Internal energy disabled', ' · Interne energiemeting uit')
+                : '');
           fill(
             el('temperature-sensor'),
             data.temperature,

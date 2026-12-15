@@ -47,6 +47,15 @@ function renderSensorSources(d, nl) {
       ),
     );
   }
+  if (Number.isFinite(sources.energy?.total)) {
+    body.append(
+      append(
+        el('div', 'row spread'),
+        el('span', '', nl ? 'Energie' : 'Energy'),
+        el('span', 'value', number(sources.energy.total, 'kWh')),
+      ),
+    );
+  }
   if (sources.energy?.source === 'external') {
     const countedBy = sources.energy.countedBy;
     body.append(
@@ -57,13 +66,13 @@ function renderSensorSources(d, nl) {
           ? nl
             ? 'Homey Energie telt de externe meter'
             : 'Homey Energy counts the external meter'
-          : countedBy === 'airco'
+          : countedBy === 'none'
             ? nl
-              ? 'Homey Energie telt de airco'
-              : 'Homey Energy counts the air conditioner'
+              ? 'Externe meter uitgesloten van Homey Energie'
+              : 'External meter excluded from Homey Energy'
             : nl
-              ? 'Energiebron niet bevestigd — meting geblokkeerd'
-              : 'Energy ownership not confirmed — reading blocked',
+              ? 'Energiestatus van de externe meter onbekend'
+              : 'External meter Energy status unknown',
       ),
     );
   }
@@ -329,7 +338,9 @@ function renderDevice(d) {
       [
         'measure_compressor_current',
         'measure_compressor_voltage',
-        'measure_power',
+        ...(d.sensorSources?.energy?.source === 'external'
+          ? ['midea_external_power', 'midea_external_energy']
+          : ['measure_power', 'meter_power']),
         'measure_outdoor_unit_power',
       ],
     ],

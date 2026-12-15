@@ -70,47 +70,12 @@ test('energy quality text distinguishes estimates and missing readings', () => {
   );
 });
 
-test('external power-only integration includes standby and skips long gaps', () => {
+test('internal energy resumes its old total without adding linked meter usage', () => {
   const t = new OutdoorEnergyTracker();
-  t.load(0, 0);
-  assert.equal(t.observeExternal('socket', 2, 1000, 15, false), 0);
-  const a = t.observeExternal('socket', 2, 16000, 15, false);
-  assert(Math.abs(a - (2 * 15) / 3600000) < 1e-10);
-  assert.equal(t.observeExternal('socket', 2, 180000, 15, false), a);
-  t.resetExternal();
-  assert.equal(t.observeExternal('socket', 600, 195000, 15, true, 500), a);
-});
-
-test('verified external counter survives restart, gaps and reset', () => {
-  const first = new OutdoorEnergyTracker();
-  first.load(25, 0);
-  assert.equal(first.observeExternal('socket-a', 600, 1000, 15, true, 150), 25);
-  const next = new OutdoorEnergyTracker();
-  next.load(first.snapshot(), 25);
-  assert(
-    Math.abs(
-      next.observeExternal('socket-a', 600, 3601000, 15, true, 151.2) - 26.2,
-    ) < 1e-10,
-  );
-  const total = next.snapshot().total;
-  assert.equal(next.observeExternal('socket-a', 500, 3616000, 15, true), total);
-  assert.equal(
-    next.observeExternal('socket-a', 500, 3631000, 15, true, 0),
-    total,
-  );
-  assert(
-    Math.abs(
-      next.observeExternal('socket-a', 500, 3646000, 15, true, 0.1) - 26.3,
-    ) < 1e-10,
-  );
-  const afterReset = next.snapshot().total;
-  assert.equal(
-    next.observeExternal('socket-b', 500, 3661000, 15, true, 900),
-    afterReset,
-  );
-  next.resetExternal();
-  assert.equal(
-    next.observeExternal('socket-b', 500, 3676000, 15, true, 901),
-    afterReset,
-  );
+  // Migrate an old saved counter without reusing its external meter baseline.
+  t.load({total: 25, external: {id: 'socket', kwh: 150}}, 0);
+  assert.equal(t.observe(600, 1000, 15), 25);
+  t.breakContinuity();
+  assert.equal(t.observe(600, 3601000, 15), 25);
+  assert.deepEqual(t.snapshot(), {total: 25});
 });

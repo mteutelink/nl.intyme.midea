@@ -1,7 +1,11 @@
 import {publishReportedState} from './control/state-mapping';
 import {TelemetryDiagnostics} from './telemetry/diagnostics';
 import {ExternalSensorController} from './telemetry/external-sensor-controller';
-import {EXTERNAL_POLL_SECONDS, SensorRef} from './telemetry/external-sensors';
+import {
+  EXTERNAL_POWER,
+  EXTERNAL_ENERGY,
+  SensorRef,
+} from './telemetry/external-sensors';
 import {telemetryFresh} from './telemetry/freshness';
 import {recoverDeviceAddress} from './connection/address-recovery';
 import {applyClimateControl} from './control/climate-control';
@@ -112,18 +116,8 @@ export class MideaDevice extends Homey.Device {
     serial: operation => this._serial(operation),
     resetEnergy: () => this._resetEnergyForLink(),
     invalidateEnergy: () => this._invalidateOutdoorEnergy(),
-    discardCounter: () => this._discardExternalCounter(),
-    publishEnergy: async (watts, at, meterId, hasCounter, kwh) => {
-      this._lastAutoSample = undefined;
-      await this._publishOutdoorEnergy(
-        watts,
-        this._energyEpoch,
-        at,
-        EXTERNAL_POLL_SECONDS,
-        {id: meterId, hasCounter, kwh},
-      );
-      await this._publishEnergyQuality('external');
-    },
+    suppressStandardEnergy: () => this._suppressStandardEnergy(),
+    publishEnergy: (watts, at, kwh) => this._publishExternalEnergy(watts, at, kwh),
     publishClimate: async (capability, value, at) => {
       await this._publishExtended(capability, value, true);
       this._telemetryReadAt.set(capability, at);
@@ -443,22 +437,50 @@ export class MideaDevice extends Homey.Device {
     }
   }
 
+  private async _clearEnergyCapability(id: string) {
+    this._telemetryReadAt.delete(id);
+    if (this.hasCapability(id) && this.getCapabilityValue(id) !== null)
+      await this.setCapabilityValue(id, null);
+  }
+
+  private async _suppressStandardEnergy() {
+    await this._clearEnergyCapability('measure_power');
+    this._telemetryReadAt.delete('meter_power');
+    if (this.hasCapability('measure_power')) {
+      const remaining = this.getCapabilityValue('measure_power');
+      if (remaining !== null && remaining !== undefined && remaining !== 0)
+        throw new Error('Cannot clear AC live power; external reading blocked');
+    }
+    // Never update meter_power while linked. Its old cumulative value is
+    // retained so existing history and flows are not broken.
+  }
+
+  private async _publishExternalEnergy(watts: number, at: number, kwh?: number) {
+    // Display the socket's actual values, not another accounting counter.
+    await this._publishExtended(EXTERNAL_POWER, watts);
+    this._telemetryReadAt.set(EXTERNAL_POWER, at);
+    if (kwh !== undefined) {
+      await this._publishExtended(EXTERNAL_ENERGY, kwh);
+      this._telemetryReadAt.set(EXTERNAL_ENERGY, at);
+    } else {
+      await this._clearEnergyCapability(EXTERNAL_ENERGY);
+    }
+    await this._publishEnergyQuality('external');
+  }
+
   private async _invalidateOutdoorEnergy(quality?: EnergyQuality) {
     this._outdoorEnergy.breakContinuity();
     this._lastAutoSample = undefined;
-    this._telemetryReadAt.delete('measure_power');
+    this._telemetryReadAt.delete('meter_power');
     await this._publishEnergyQuality(
       quality ??
         (energySource(this.getSettings().midea_energy_source) === 'disabled'
           ? 'disabled'
           : 'unavailable'),
     );
-    if (
-      this.hasCapability('measure_power') &&
-      this.getCapabilityValue('measure_power') !== null
-    ) {
+    for (const id of ['measure_power', EXTERNAL_POWER, EXTERNAL_ENERGY]) {
       try {
-        await this.setCapabilityValue('measure_power', null);
+        await this._clearEnergyCapability(id);
       } catch (error) {
         this.log('Cannot clear unavailable energy reading', String(error));
       }
@@ -470,20 +492,15 @@ export class MideaDevice extends Homey.Device {
     epoch: number,
     at = Date.now(),
     interval = Math.max(15, Number(this.getSettings().polling_interval) || 15),
-    external?: {id: string; hasCounter: boolean; kwh?: number},
   ) {
-    if (epoch !== this._energyEpoch) return;
+    if (
+      epoch !== this._energyEpoch ||
+      this._external.meterLink() ||
+      energySource(this.getSettings().midea_energy_source) === 'external'
+    )
+      return;
     this._loadEnergyTracker();
-    const total = external
-      ? this._outdoorEnergy.observeExternal(
-          external.id,
-          watts,
-          at,
-          interval,
-          external.hasCounter,
-          external.kwh,
-        )
-      : this._outdoorEnergy.observe(watts, at, interval);
+    const total = this._outdoorEnergy.observe(watts, at, interval);
     if (total === undefined) return;
     // Save before publishing so a restart never loses a published estimate.
     await this.setStoreValue(ENERGY_STORE, this._outdoorEnergy.snapshot());
@@ -494,6 +511,7 @@ export class MideaDevice extends Homey.Device {
       'meter_power',
       Math.floor(total * 10000) / 10000,
     );
+    this._telemetryReadAt.set('meter_power', Date.now());
   }
 
   private _loadEnergyTracker() {
@@ -505,26 +523,13 @@ export class MideaDevice extends Homey.Device {
     );
   }
 
-  private async _discardExternalCounter() {
-    this._loadEnergyTracker();
-    this._outdoorEnergy.resetExternal();
-    await this.setStoreValue(ENERGY_STORE, this._outdoorEnergy.snapshot());
-  }
-
   private async _resetEnergyForLink() {
     this._energyEpoch++;
     this._autoEnergy.reset();
     this._lastAutoSample = undefined;
     this._featureManager.reset();
     await this._invalidateOutdoorEnergy();
-    await this._discardExternalCounter();
-    if (this.hasCapability('measure_power')) {
-      const remaining = this.getCapabilityValue('measure_power');
-      if (remaining !== null && remaining !== undefined && remaining !== 0)
-        throw new Error(
-          'Cannot confirm AC live power was cleared; meter settings unchanged',
-        );
-    }
+    await this._suppressStandardEnergy();
     if (this.hasCapability('measure_cycle_energy'))
       await this.setCapabilityValue('measure_cycle_energy', null);
   }
@@ -540,6 +545,9 @@ export class MideaDevice extends Homey.Device {
         : null;
     };
 
+    const powerCapability = links.energy ? EXTERNAL_POWER : 'measure_power';
+    const energyCapability = links.energy ? EXTERNAL_ENERGY : 'meter_power';
+
     return {
       energy: {
         source: energySource(this.getSettings().midea_energy_source),
@@ -548,10 +556,13 @@ export class MideaDevice extends Homey.Device {
         excluded: links.energy?.excluded,
         countedBy: links.energy?.countedBy,
         available:
-          this.isMideaTelemetryFresh('measure_power') &&
-          value('measure_power') !== null,
-        value: this.isMideaTelemetryFresh('measure_power')
-          ? value('measure_power')
+          this.isMideaTelemetryFresh(powerCapability) &&
+          value(powerCapability) !== null,
+        value: this.isMideaTelemetryFresh(powerCapability)
+          ? value(powerCapability)
+          : null,
+        total: this.isMideaTelemetryFresh(energyCapability)
+          ? value(energyCapability)
           : null,
       },
       temperature: {

@@ -1,4 +1,4 @@
-// Measured cumulative energy or estimated energy from measured power.
+// Estimated energy from internal measured power.
 export const ENERGY_STORE = 'mideaOutdoorEnergyV1';
 export type EnergySource =
   | 'auto'
@@ -22,7 +22,6 @@ const nonnegative = (x: unknown): x is number =>
 export class OutdoorEnergyTracker {
   private total = 0;
   private loaded = false;
-  private external?: {id: string; kwh: number};
   private last?: {watts: number; at: number};
 
   load(saved: unknown, baseline: unknown) {
@@ -31,7 +30,6 @@ export class OutdoorEnergyTracker {
         saved && typeof saved === 'object'
           ? (saved as {
               total?: unknown;
-              external?: {id?: unknown; kwh?: unknown};
             })
           : undefined;
       this.total = nonnegative(saved)
@@ -39,52 +37,13 @@ export class OutdoorEnergyTracker {
         : nonnegative(state?.total)
           ? state.total
           : 0;
-      if (
-        typeof state?.external?.id === 'string' &&
-        nonnegative(state.external.kwh)
-      )
-        this.external = {id: state.external.id, kwh: state.external.kwh};
       this.loaded = true;
     }
     if (nonnegative(baseline)) this.total = Math.max(this.total, baseline);
   }
 
   snapshot() {
-    return this.external
-      ? {total: this.total, external: {...this.external}}
-      : {total: this.total};
-  }
-
-  resetExternal() {
-    this.external = undefined;
-    this.breakContinuity();
-  }
-
-  /** A verified dedicated physical counter can bridge an app restart.
-   * Never integrate W while its cumulative counter is temporarily unavailable.
-   */
-  observeExternal(
-    id: string,
-    watts: number,
-    at: number,
-    interval: number,
-    hasCounter: boolean,
-    kwh?: number,
-  ): number | undefined {
-    if (!id || !nonnegative(watts) || !Number.isFinite(at)) {
-      this.breakContinuity();
-      return undefined;
-    }
-    if (hasCounter) {
-      this.breakContinuity();
-      if (!nonnegative(kwh)) return this.total;
-      if (this.external?.id === id && kwh >= this.external.kwh)
-        this.total += kwh - this.external.kwh;
-      this.external = {id, kwh};
-      return this.total;
-    }
-    if (this.external) this.resetExternal();
-    return this.observe(watts, at, interval);
+    return {total: this.total};
   }
 
   breakContinuity() {

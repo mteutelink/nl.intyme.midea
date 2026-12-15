@@ -10,7 +10,7 @@ const html = fs.readFileSync(
 );
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
-async function mount() {
+async function mount({language = 'en', countedBy = 'meter'} = {}) {
   const elements = new Map(
     Array.from(html.matchAll(/\bid="([^"]+)"/g), ([, id]) => [
       id,
@@ -42,7 +42,7 @@ async function mount() {
   const calls = [];
   const errors = [];
   const Homey = {
-    getLanguage: () => 'en',
+    getLanguage: () => language,
     showLoadingOverlay() {},
     hideLoadingOverlay() {},
     error: error => errors.push(error),
@@ -53,6 +53,8 @@ async function mount() {
         if (event === 'externalSensorOptions')
           return callback(null, {
             link,
+            countedBy,
+            source: link ? 'external' : 'disabled',
             meters,
             temperature: [
               {id: 'temp', name: 'Room temp', capability: 'measure_temperature', available: true},
@@ -154,4 +156,13 @@ test('temperature and humidity selections are automatically saved and cleared in
   assert.equal(f.climate.temperature, null);
   assert.equal(f.climate.humidity.id, 'humid');
   assert.equal(f.errors.length, 0);
+});
+
+test('Dutch explanation and Energy status distinguish display from Energy accounting', async () => {
+  const f = await mount({language: 'nl', countedBy: 'none'});
+  assert.match(f.elements.get('energy-accounting-note').textContent, /zonder ze nogmaals te tellen/);
+  assert.match(f.elements.get('energy-unlink-note').textContent, /dubbeltelling/);
+  assert.match(f.elements.get('energy-state').textContent, /Interne energiemeting uit/);
+  await f.select('energy-meter', 'meter-a');
+  assert.match(f.elements.get('energy-state').textContent, /Meter uitgesloten van Energie/);
 });

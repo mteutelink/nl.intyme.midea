@@ -2,13 +2,14 @@
 export const METER_JOURNAL = 'mideaExternalMeterJournalV1';
 export const CLIMATE_STORE = 'mideaExternalClimateV1';
 export const EXTERNAL_POLL_SECONDS = 15;
+export const EXTERNAL_POWER = 'midea_external_power';
+export const EXTERNAL_ENERGY = 'midea_external_energy';
 
 type HomeyDevice = {
   id: string;
   name: string;
   driverId?: string;
   ownerUri?: string;
-  data?: {id?: unknown};
   class?: string;
   virtualClass?: string;
   zone?: string;
@@ -32,7 +33,6 @@ export type MeterLink = {
   phase: 'pending' | 'active' | 'restoring';
   priorExcluded: boolean;
   readOnly?: true;
-  priorAcExcluded?: boolean;
   priorHidden?: boolean;
   hide: boolean;
   previousSource: string;
@@ -67,17 +67,6 @@ export function serializeMeterTransaction<T>(
 
 const validId = (id: unknown): id is string =>
   typeof id === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(id);
-
-function isMideaAirco(device: HomeyDevice, owner: string): boolean {
-  return (
-    validId(device?.id) &&
-    (device.driverId === 'homey:app:nl.intyme.midea:airco' ||
-      (device.ownerUri === 'homey:app:nl.intyme.midea' &&
-        device.driverId === 'airco')) &&
-    device.data?.id != null &&
-    String(device.data.id) === owner
-  );
-}
 
 export function isExternalDevice(device: HomeyDevice): boolean {
   return (
@@ -149,8 +138,6 @@ export function readSensorValue(
 }
 
 export class ExternalSensors {
-  private ownDeviceId?: string;
-
   constructor(private readonly api: LocalApi) {}
 
   private path(id: string): string {
@@ -158,39 +145,13 @@ export class ExternalSensors {
     return '/manager/devices/device/' + encodeURIComponent(id);
   }
 
-  private async allDevices(): Promise<HomeyDevice[]> {
+  async list(): Promise<HomeyDevice[]> {
     const devices = await this.api.get('/manager/devices/device');
     if (!devices || typeof devices !== 'object')
       throw new Error('Homey device list unavailable');
-    return Object.values(devices as Record<string, HomeyDevice>);
-  }
-
-  async list(): Promise<HomeyDevice[]> {
-    return (await this.allDevices()).filter(isExternalDevice);
-  }
-
-  /** Homey-generated Energy settings may not be exposed in SDK getSettings. */
-  async ownEnergyExcluded(owner: string): Promise<boolean> {
-    let device: HomeyDevice;
-    if (this.ownDeviceId) {
-      device = (await this.api.get(this.path(this.ownDeviceId))) as HomeyDevice;
-      if (!isMideaAirco(device, owner) || device.id !== this.ownDeviceId) {
-        this.ownDeviceId = undefined;
-        throw new Error('Homey AC device identity changed');
-      }
-    } else {
-      const matches = (await this.allDevices()).filter(candidate =>
-        isMideaAirco(candidate, owner),
-      );
-      if (matches.length !== 1)
-        throw new Error('Cannot identify this AC in the Homey device list');
-      device = matches[0];
-      this.ownDeviceId = device.id;
-    }
-    const excluded = device.settings?.energy_exclude;
-    if (typeof excluded !== 'boolean')
-      throw new Error('Homey does not expose this AC Energy exclusion setting');
-    return excluded;
+    return Object.values(devices as Record<string, HomeyDevice>).filter(
+      isExternalDevice,
+    );
   }
 
   async get(id: string): Promise<HomeyDevice> {
