@@ -47,8 +47,8 @@ export function serializeMeterTransaction<T>(
 ): Promise<T> {
   const operation = transactionTail.then(work, work);
   transactionTail = operation.then(
-    () => undefined,
-    () => undefined,
+    (): void => undefined,
+    (): void => undefined,
   );
   return operation;
 }
