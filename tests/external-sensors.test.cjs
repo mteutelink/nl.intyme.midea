@@ -334,3 +334,50 @@ test('if accounting changes and Homey refuses the adjustment, the active link st
   assert.equal(log.filter(item => item.startsWith('publish:')).length, publishedCount);
   assert.equal(log.at(-1), 'invalidate');
 });
+
+test('unlink recovers an old manually excluded meter that the user has since re-included', async () => {
+  const {meter, log, makeDevice, appSettings} = controllerFixture();
+  const {controller, acSettings} = makeDevice('ac-1');
+  acSettings.midea_energy_source = 'disabled';
+  appSettings.set('mideaExternalMeterJournalV1', {
+    [meter.id]: {
+      id: meter.id,
+      owner: 'ac-1',
+      name: meter.name,
+      phase: 'restoring',
+      priorExcluded: true,
+      priorHidden: false,
+      hide: false,
+      previousSource: 'auto',
+    },
+  });
+  await controller.unlinkExternalEnergy();
+  assert.equal(controller.meterLink(), undefined);
+  assert.equal(meter.settings.energy_exclude, false);
+  assert.equal(acSettings.midea_energy_source, 'disabled');
+  assert.deepEqual(log, ['reset', 'source:disabled']);
+});
+
+test('legacy restoration verifies only changed settings, never restores a manual exclusion', async () => {
+  const meter = device();
+  meter.hidden = true;
+  const api = new ExternalSensors({
+    get: async () => meter,
+    put: async (path, body) => {
+      assert(!body.settings);
+      Object.assign(meter, body.device);
+    },
+  });
+  await api.restore({
+    id: meter.id,
+    owner: 'ac',
+    name: meter.name,
+    phase: 'restoring',
+    priorExcluded: true,
+    priorHidden: false,
+    hide: true,
+    previousSource: 'auto',
+  });
+  assert.equal(meter.hidden, false);
+  assert.equal(meter.settings.energy_exclude, false);
+});

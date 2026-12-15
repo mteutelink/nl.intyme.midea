@@ -38,6 +38,14 @@ export type MeterLink = {
 };
 export type MeterJournal = Record<string, MeterLink>;
 
+/** Only legacy properties that the app could actually have changed need restoring. */
+export function needsMeterRestore(link: MeterLink): boolean {
+  return (
+    !link.readOnly &&
+    (!link.priorExcluded || (link.hide && link.priorHidden === false))
+  );
+}
+
 type LocalApi = {
   get(uri: string): Promise<any>;
   put(uri: string, body: unknown): Promise<any>;
@@ -173,17 +181,18 @@ export class ExternalSensors {
 
   /** Restore only properties changed by our link. Each write is verified. */
   async restore(link: MeterLink): Promise<void> {
+    if (!needsMeterRestore(link)) return;
+    const restoreExcluded = !link.priorExcluded;
+    const restoreHidden = link.hide && link.priorHidden === false;
     const device = await this.get(link.id);
-    if (link.hide && link.priorHidden === false && device.hidden === true)
+    if (restoreHidden && device.hidden === true)
       await this.setHidden(link.id, false);
-    if (!link.priorExcluded && device.settings?.energy_exclude === true)
+    if (restoreExcluded && device.settings?.energy_exclude === true)
       await this.setExcluded(link.id, false);
     const restored = await this.get(link.id);
     if (
-      restored.settings?.energy_exclude !== link.priorExcluded ||
-      (link.hide &&
-        link.priorHidden !== undefined &&
-        restored.hidden !== link.priorHidden)
+      (restoreExcluded && restored.settings?.energy_exclude !== false) ||
+      (restoreHidden && restored.hidden !== false)
     )
       throw new Error(
         'Meter restoration not confirmed; retry unlink in External sensors',

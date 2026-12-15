@@ -11,6 +11,7 @@ import {
   CLIMATE_STORE,
   EXTERNAL_POLL_SECONDS,
   canMeasureEnergy,
+  needsMeterRestore,
   supportsSensor,
   readSensorValue,
   serializeMeterTransaction,
@@ -288,20 +289,16 @@ export class ExternalSensorController {
     // Stop mirroring BEFORE changing the accounting preference.
     await this.device.setSettings({midea_energy_source: 'disabled'});
     let meterExcluded = false;
-    if (link.readOnly) {
-      if (typeof link.priorAcExcluded === 'boolean')
-        await this.setOwnExcluded(link.priorAcExcluded);
-      // The physical meter was never changed by this link.
-      try {
-        meterExcluded =
-          (await this.api.get(link.id)).settings?.energy_exclude === true;
-      } catch {
-        // If the physical meter cannot be checked, keep AC Energy disabled.
-      }
-    } else {
-      // Only legacy links may need to restore a previously changed meter.
-      await this.api.restore(link);
-      meterExcluded = link.priorExcluded;
+    if (link.readOnly && typeof link.priorAcExcluded === 'boolean')
+      await this.setOwnExcluded(link.priorAcExcluded);
+    if (needsMeterRestore(link)) await this.api.restore(link);
+    // The meter may have been manually re-included after linking. Never try
+    // to restore an exclusion setting the app did not originally change.
+    try {
+      meterExcluded =
+        (await this.api.get(link.id)).settings?.energy_exclude === true;
+    } catch {
+      // If the physical meter cannot be checked, keep AC Energy disabled.
     }
     if ((rollback || meterExcluded) && link.previousSource !== 'external')
       await this.device.setSettings({
@@ -338,7 +335,7 @@ export class ExternalSensorController {
       )
         throw new Error('Use External sensors on the linked air conditioner');
       this.writeRecord({...link, phase: 'restoring'});
-      if (!link.readOnly) await this.api.restore(link);
+      if (needsMeterRestore(link)) await this.api.restore(link);
       this.removeRecord(id);
     });
   }
@@ -421,7 +418,7 @@ export class ExternalSensorController {
         }
         // Old links to already-excluded, visible meters made no external changes.
         // They can migrate safely without affecting their stored kWh baseline.
-        if (!link.readOnly && link.priorExcluded && !link.hide) {
+        if (!link.readOnly && !needsMeterRestore(link)) {
           const migrated: MeterLink = {
             ...link,
             readOnly: true,
