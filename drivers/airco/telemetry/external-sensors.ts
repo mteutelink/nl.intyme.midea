@@ -1,4 +1,4 @@
-/** Local Homey Web API adapter. No external service, tokens or npm dependency. */
+/** Local Homey Web API device adapter. No external service or npm dependency. */
 export const METER_JOURNAL = 'mideaExternalMeterJournalV1';
 export const CLIMATE_STORE = 'mideaExternalClimateV1';
 export const EXTERNAL_POLL_SECONDS = 15;

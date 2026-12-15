@@ -1,5 +1,6 @@
 import type Homey from 'homey';
 import {energySource} from '../energy-estimate';
+import {ownerApi} from './homey-owner-api';
 import {
   ExternalSensors,
   MeterJournal,
@@ -55,8 +56,9 @@ export class ExternalSensorController {
   constructor(
     private readonly device: Homey.Device,
     private readonly host: SensorHost,
+    api = new ExternalSensors(ownerApi(device.homey.api)),
   ) {
-    this.api = new ExternalSensors(device.homey.api);
+    this.api = api;
   }
 
   public overrides(capability: string): boolean {

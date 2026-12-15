@@ -200,7 +200,7 @@ function controllerFixture() {
       clearWarning: () => {},
       warnOnce: () => {},
     };
-    return new ExternalSensorController(ac, host);
+    return new ExternalSensorController(ac, host, new ExternalSensors(homey.api));
   };
 
   return {meter, log, makeDevice};
