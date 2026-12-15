@@ -137,6 +137,9 @@ test('failed capability refresh keeps cached support and does not remove control
   const messages = [];
 
   class HomeyDevice {
+
+    homey = {api: {}, settings: {get: () => undefined}};
+
     getStoreValue(key) {
       return stored[key];
     }
@@ -200,25 +203,9 @@ test('failed capability refresh keeps cached support and does not remove control
       require: name =>
         name === 'homey'
           ? {Device: HomeyDevice}
-          : name === './control/climate-control' ||
-              name === './connection/address-recovery' ||
-              name === './telemetry/freshness' ||
-              name === './telemetry/diagnostics' ||
-              name === './control/state-mapping'
+          : name.startsWith('./')
             ? require('../.homeybuild/drivers/airco/' + name.slice(2))
-            : name === './energy-estimate'
-              ? require('../.homeybuild/drivers/airco/energy-estimate')
-              : name === './filter-maintenance'
-                ? require('../.homeybuild/drivers/airco/filter-maintenance')
-                : name === './flow-comparisons'
-                  ? require('../.homeybuild/drivers/airco/flow-comparisons')
-                  : name === './feature-manager'
-                    ? require('../.homeybuild/drivers/airco/feature-manager')
-                    : name === './extended'
-                      ? require('../.homeybuild/drivers/airco/extended')
-                      : name === './capabilities'
-                        ? require('../.homeybuild/drivers/airco/capabilities')
-                        : mockedLib,
+            : mockedLib,
     },
   );
   const device = new mod.exports();
@@ -253,6 +240,9 @@ test('unreported temperature and frost fields never reset Homey readings to zero
   const updated = {};
 
   class HomeyDevice {
+
+    homey = {api: {}, settings: {get: () => undefined}};
+
     log() {}
 
     error() {}
@@ -289,25 +279,9 @@ test('unreported temperature and frost fields never reset Homey readings to zero
       require: name =>
         name === 'homey'
           ? {Device: HomeyDevice}
-          : name === './control/climate-control' ||
-              name === './connection/address-recovery' ||
-              name === './telemetry/freshness' ||
-              name === './telemetry/diagnostics' ||
-              name === './control/state-mapping'
+          : name.startsWith('./')
             ? require('../.homeybuild/drivers/airco/' + name.slice(2))
-            : name === './energy-estimate'
-              ? require('../.homeybuild/drivers/airco/energy-estimate')
-              : name === './filter-maintenance'
-                ? require('../.homeybuild/drivers/airco/filter-maintenance')
-                : name === './flow-comparisons'
-                  ? require('../.homeybuild/drivers/airco/flow-comparisons')
-                  : name === './feature-manager'
-                    ? require('../.homeybuild/drivers/airco/feature-manager')
-                    : name === './extended'
-                      ? require('../.homeybuild/drivers/airco/extended')
-                      : name === './capabilities'
-                        ? require('../.homeybuild/drivers/airco/capabilities')
-                        : lib,
+            : lib,
     },
   );
   const data = Buffer.alloc(17);
@@ -404,6 +378,9 @@ test('optional controls never optimistically write missing Homey capabilities', 
     let written, reported;
 
     class HomeyDevice {
+
+      homey = {api: {}, settings: {get: () => undefined}};
+
       log() {}
 
       error() {}
@@ -447,25 +424,9 @@ test('optional controls never optimistically write missing Homey capabilities', 
         require: name =>
           name === 'homey'
             ? {Device: HomeyDevice}
-            : name === './control/climate-control' ||
-                name === './connection/address-recovery' ||
-                name === './telemetry/freshness' ||
-                name === './telemetry/diagnostics' ||
-                name === './control/state-mapping'
+            : name.startsWith('./')
               ? require('../.homeybuild/drivers/airco/' + name.slice(2))
-              : name === './energy-estimate'
-                ? require('../.homeybuild/drivers/airco/energy-estimate')
-                : name === './filter-maintenance'
-                  ? require('../.homeybuild/drivers/airco/filter-maintenance')
-                  : name === './flow-comparisons'
-                    ? require('../.homeybuild/drivers/airco/flow-comparisons')
-                    : name === './feature-manager'
-                      ? require('../.homeybuild/drivers/airco/feature-manager')
-                      : name === './extended'
-                        ? require('../.homeybuild/drivers/airco/extended')
-                        : name === './capabilities'
-                          ? require('../.homeybuild/drivers/airco/capabilities')
-                          : mockedLib,
+              : mockedLib,
       },
     );
     const device = new mod.exports();

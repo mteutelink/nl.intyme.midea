@@ -186,10 +186,20 @@ test('automatic feature manager probes reads with throttling and backs off failu
     new FeatureManager().next(
       {},
       caps({}),
-      {midea_auto_telemetry: false},
+      {midea_auto_telemetry: false, midea_energy_source: 'disabled'},
       1000,
     ),
     undefined,
+  );
+  // Energy discovery is independent of optional telemetry discovery.
+  assert.equal(
+    new FeatureManager().next(
+      {},
+      caps({}),
+      {midea_auto_telemetry: false, midea_energy_source: 'auto'},
+      1000,
+    )?.key,
+    'telemetry.7',
   );
 });
 test('only advertised properties are queried, raw read-only properties cannot be written', async () => {

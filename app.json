@@ -11585,7 +11585,7 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": false,
-      "icon": "/assets/capabilities/measure_cycle_energy.svg"
+      "icon": "/assets/capabilities/midea_energy_quality.svg"
     }
   }
 }

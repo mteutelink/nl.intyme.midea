@@ -35,6 +35,9 @@ function fixture(id = 42, failure) {
   };
 
   class HomeyDevice {
+
+    homey = {api: {}, settings: {get: () => undefined}};
+
     getData() {
       return {id: 42};
     }
@@ -63,21 +66,9 @@ function fixture(id = 42, failure) {
     require: name =>
       name === 'homey'
         ? {default: {Device: HomeyDevice}}
-        : name === './control/climate-control' ||
-            name === './connection/address-recovery' ||
-            name === './telemetry/freshness' ||
-            name === './telemetry/diagnostics' ||
-            name === './control/state-mapping'
+        : name.startsWith('./')
           ? require('../.homeybuild/drivers/airco/' + name.slice(2))
-          : name === './energy-estimate'
-            ? require('../.homeybuild/drivers/airco/energy-estimate')
-            : name === './filter-maintenance'
-              ? require('../.homeybuild/drivers/airco/filter-maintenance')
-              : name === './flow-comparisons'
-                ? require('../.homeybuild/drivers/airco/flow-comparisons')
-                : name === './feature-manager'
-                  ? require('../.homeybuild/drivers/airco/feature-manager')
-                  : library,
+          : library,
   });
   const device = new mod.exports();
   device._device = {
