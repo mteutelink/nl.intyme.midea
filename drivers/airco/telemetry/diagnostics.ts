@@ -64,10 +64,12 @@ export class TelemetryDiagnostics {
     try {
       return await this.host.serial(async () => {
         if (!this.ready) throw new Error('Device not ready');
+
         const snapshot = () => ({
           powerOn: this.host.getCapabilityValue('onoff'),
           mode: this.host.getCapabilityValue('thermostat_mode'),
         });
+
         const before = snapshot();
         const [result] = await discoverTelemetry(
           this.host.getDevice(),

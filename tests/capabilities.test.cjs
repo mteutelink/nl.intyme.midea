@@ -137,7 +137,6 @@ test('failed capability refresh keeps cached support and does not remove control
   const messages = [];
 
   class HomeyDevice {
-
     homey = {api: {}, settings: {get: () => undefined}};
 
     getStoreValue(key) {
@@ -240,7 +239,6 @@ test('unreported temperature and frost fields never reset Homey readings to zero
   const updated = {};
 
   class HomeyDevice {
-
     homey = {api: {}, settings: {get: () => undefined}};
 
     log() {}
@@ -378,7 +376,6 @@ test('optional controls never optimistically write missing Homey capabilities', 
     let written, reported;
 
     class HomeyDevice {
-
       homey = {api: {}, settings: {get: () => undefined}};
 
       log() {}

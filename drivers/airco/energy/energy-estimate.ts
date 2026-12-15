@@ -163,12 +163,12 @@ export class AutoEnergySelector {
   choose(now: number): AutoPowerSample | undefined {
     const fresh = (sample?: AutoPowerSample) =>
       sample !== undefined && now >= sample.at && now - sample.at <= 45000;
+
     const native = fresh(this.native) ? this.native : undefined;
     const outdoor = fresh(this.outdoor) ? this.outdoor : undefined;
     if (native && !(native.watts === 0 && outdoor && outdoor.watts > 100))
       return native;
-    if (outdoor && this.outdoorEvidence >= 2)
-      return outdoor;
+    if (outdoor && this.outdoorEvidence >= 2) return outdoor;
     return undefined;
   }
 }
@@ -186,11 +186,15 @@ export function energyQualityText(
 ): string {
   const nl = language === 'nl';
   const labels = {
-    native: nl ? 'Native vermogen (kWh berekend)' : 'Native power (integrated kWh)',
+    native: nl
+      ? 'Native vermogen (kWh berekend)'
+      : 'Native power (integrated kWh)',
     estimated: nl ? 'Geschat buitenunitvermogen' : 'Estimated outdoor power',
     external: nl ? 'Externe energiemeter' : 'External energy meter',
     unavailable: nl ? 'Geen geldige energiemeting' : 'No valid energy sample',
-    disabled: nl ? 'Energiemeting uitgeschakeld' : 'Energy measurement disabled',
+    disabled: nl
+      ? 'Energiemeting uitgeschakeld'
+      : 'Energy measurement disabled',
   };
   return labels[quality];
 }

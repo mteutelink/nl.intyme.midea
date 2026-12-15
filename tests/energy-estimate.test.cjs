@@ -31,12 +31,13 @@ test('fast sampling integrates elapsed time but skips long gaps', () => {
   t.load(0, 0);
   t.observe(1070, 1000, 5);
   const total = t.observe(1070, 6000, 5);
-  assert(Math.abs(total - 1070 * 5 / 3600000) < 1e-10);
+  assert(Math.abs(total - (1070 * 5) / 3600000) < 1e-10);
   assert.equal(t.observe(1070, 26000, 5), total);
 });
 
-const {AutoEnergySelector} =
-  require('../.homeybuild/drivers/airco/energy-estimate');
+const {
+  AutoEnergySelector,
+} = require('../.homeybuild/drivers/airco/energy-estimate');
 
 test('auto mode needs positive outdoor evidence, prefers native and expires stale data', () => {
   const selector = new AutoEnergySelector();
@@ -54,11 +55,19 @@ test('auto mode needs positive outdoor evidence, prefers native and expires stal
   assert.equal(selector.choose(50000), undefined);
 });
 
-const {energyQualityText} = require('../.homeybuild/drivers/airco/energy-estimate');
+const {
+  energyQualityText,
+} = require('../.homeybuild/drivers/airco/energy-estimate');
 
 test('energy quality text distinguishes estimates and missing readings', () => {
-  assert.notEqual(energyQualityText('native', 'nl'), energyQualityText('estimated', 'nl'));
-  assert.notEqual(energyQualityText('disabled', 'en'), energyQualityText('unavailable', 'en'));
+  assert.notEqual(
+    energyQualityText('native', 'nl'),
+    energyQualityText('estimated', 'nl'),
+  );
+  assert.notEqual(
+    energyQualityText('disabled', 'en'),
+    energyQualityText('unavailable', 'en'),
+  );
 });
 
 test('external power-only integration includes standby and skips long gaps', () => {
@@ -78,13 +87,30 @@ test('verified external counter survives restart, gaps and reset', () => {
   assert.equal(first.observeExternal('socket-a', 600, 1000, 15, true, 150), 25);
   const next = new OutdoorEnergyTracker();
   next.load(first.snapshot(), 25);
-  assert(Math.abs(next.observeExternal('socket-a', 600, 3601000, 15, true, 151.2) - 26.2) < 1e-10);
+  assert(
+    Math.abs(
+      next.observeExternal('socket-a', 600, 3601000, 15, true, 151.2) - 26.2,
+    ) < 1e-10,
+  );
   const total = next.snapshot().total;
   assert.equal(next.observeExternal('socket-a', 500, 3616000, 15, true), total);
-  assert.equal(next.observeExternal('socket-a', 500, 3631000, 15, true, 0), total);
-  assert(Math.abs(next.observeExternal('socket-a', 500, 3646000, 15, true, 0.1) - 26.3) < 1e-10);
+  assert.equal(
+    next.observeExternal('socket-a', 500, 3631000, 15, true, 0),
+    total,
+  );
+  assert(
+    Math.abs(
+      next.observeExternal('socket-a', 500, 3646000, 15, true, 0.1) - 26.3,
+    ) < 1e-10,
+  );
   const afterReset = next.snapshot().total;
-  assert.equal(next.observeExternal('socket-b', 500, 3661000, 15, true, 900), afterReset);
+  assert.equal(
+    next.observeExternal('socket-b', 500, 3661000, 15, true, 900),
+    afterReset,
+  );
   next.resetExternal();
-  assert.equal(next.observeExternal('socket-b', 500, 3676000, 15, true, 901), afterReset);
+  assert.equal(
+    next.observeExternal('socket-b', 500, 3676000, 15, true, 901),
+    afterReset,
+  );
 });

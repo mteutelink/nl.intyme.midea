@@ -417,24 +417,49 @@ function renderSensorSources(d, nl) {
     const source = sources[kind];
     if (!source) continue;
     const external = source.source === 'external';
-    const name = kind === 'energy'
-      ? external ? source.name || quality.external : quality[source.quality] || quality.unavailable
-      : external ? source.name || (nl ? 'Externe sensor' : 'External sensor') : 'Midea';
+    const name =
+      kind === 'energy'
+        ? external
+          ? source.name || quality.external
+          : quality[source.quality] || quality.unavailable
+        : external
+          ? source.name || (nl ? 'Externe sensor' : 'External sensor')
+          : 'Midea';
     body.append(
       append(
         el('div', 'row spread'),
-        append(el('div', 'stack grow'), el('span', '', label), el('small', 'sub', name)),
-        el('span', 'value', source.available ? number(source.value, unit) : '—'),
+        append(
+          el('div', 'stack grow'),
+          el('span', '', label),
+          el('small', 'sub', name),
+        ),
+        el(
+          'span',
+          'value',
+          source.available ? number(source.value, unit) : '—',
+        ),
       ),
     );
   }
   if (sources.energy?.source === 'external') {
     const excluded = sources.energy.excluded;
-    body.append(el('small', 'sub', excluded === true
-      ? nl ? 'Meter uitgesloten van Energie' : 'Meter excluded from Energy'
-      : excluded === false
-        ? nl ? 'Meter niet uitgesloten — meting geblokkeerd' : 'Meter not excluded — reading blocked'
-        : nl ? 'Uitsluiting niet bevestigd' : 'Exclusion not confirmed'));
+    body.append(
+      el(
+        'small',
+        'sub',
+        excluded === true
+          ? nl
+            ? 'Meter uitgesloten van Energie'
+            : 'Meter excluded from Energy'
+          : excluded === false
+            ? nl
+              ? 'Meter niet uitgesloten — meting geblokkeerd'
+              : 'Meter not excluded — reading blocked'
+            : nl
+              ? 'Uitsluiting niet bevestigd'
+              : 'Exclusion not confirmed',
+      ),
+    );
   }
   details.append(body);
   details.addEventListener('toggle', () => {

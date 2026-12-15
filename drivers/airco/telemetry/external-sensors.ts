@@ -42,6 +42,7 @@ type LocalApi = {
 };
 
 let transactionTail: Promise<void> = Promise.resolve();
+
 export function serializeMeterTransaction<T>(
   work: () => Promise<T>,
 ): Promise<T> {
@@ -111,9 +112,10 @@ export function readSensorValue(
   )
     return undefined;
   if (Number.isFinite(maxAgeMs)) {
-    const timestamp = typeof entry?.lastUpdated === 'number'
-      ? entry.lastUpdated
-      : Date.parse(entry?.lastUpdated || '');
+    const timestamp =
+      typeof entry?.lastUpdated === 'number'
+        ? entry.lastUpdated
+        : Date.parse(entry?.lastUpdated || '');
     if (
       !Number.isFinite(timestamp) ||
       timestamp > now + 5000 ||
@@ -142,9 +144,11 @@ export class ExternalSensors {
   }
 
   async get(id: string): Promise<HomeyDevice> {
-    const device = await this.api.get(this.path(id)) as HomeyDevice;
+    const device = (await this.api.get(this.path(id))) as HomeyDevice;
     if (!device || device.id !== id || !isExternalDevice(device))
-      throw new Error('External sensor unavailable or belongs to the Midea app');
+      throw new Error(
+        'External sensor unavailable or belongs to the Midea app',
+      );
     return device;
   }
 

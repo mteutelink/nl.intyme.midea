@@ -75,7 +75,9 @@ export class FeatureManager {
     const tasks = extendedTasks(device, caps, {
       ...settings,
       midea_auto_telemetry: settings.midea_auto_telemetry !== false,
-      midea_auto_energy: settings.midea_energy_source === 'auto' || settings.midea_energy_source === undefined,
+      midea_auto_energy:
+        settings.midea_energy_source === 'auto' ||
+        settings.midea_energy_source === undefined,
       midea_confirmed_readings: Object.values(this.results).flatMap(
         result => result.capabilities,
       ),
@@ -98,7 +100,9 @@ export class FeatureManager {
     const tasks = extendedTasks(device, caps, {
       ...settings,
       midea_auto_telemetry: settings.midea_auto_telemetry !== false,
-      midea_auto_energy: settings.midea_energy_source === 'auto' || settings.midea_energy_source === undefined,
+      midea_auto_energy:
+        settings.midea_energy_source === 'auto' ||
+        settings.midea_energy_source === undefined,
       midea_confirmed_readings: Object.values(this.results).flatMap(
         result => result.capabilities,
       ),
@@ -106,14 +110,18 @@ export class FeatureManager {
     const automatic = settings.midea_energy_source === 'auto';
     const fast = tasks.filter(
       task =>
-        (FAST_KEYS.has(task.key) && this.results[task.key]?.status === 'confirmed') ||
+        (FAST_KEYS.has(task.key) &&
+          this.results[task.key]?.status === 'confirmed') ||
         (automatic && (task.key === 'telemetry.7' || task.key === 'energy')),
     );
     const due = fast.filter(
       task => (this.results[task.key]?.nextAt ?? 0) <= now,
     );
     // Energy samples get priority, but retain serialized reads and backoff.
-    if (settings.midea_energy_source === 'outdoor' || settings.midea_energy_source === 'auto')
+    if (
+      settings.midea_energy_source === 'outdoor' ||
+      settings.midea_energy_source === 'auto'
+    )
       due.sort(
         (a, b) =>
           Number(b.key === 'telemetry.7') - Number(a.key === 'telemetry.7'),
@@ -133,11 +141,7 @@ export class FeatureManager {
     return due;
   }
 
-  public record(
-    key: string,
-    readings: Reading[] | null,
-    now = Date.now(),
-  ) {
+  public record(key: string, readings: Reading[] | null, now = Date.now()) {
     const previous = this.results[key];
     if (readings && readings.length) {
       this.results[key] = {

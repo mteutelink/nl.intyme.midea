@@ -41,9 +41,15 @@ export class ExternalSensorController {
   private climate: ClimateLinks = {};
   private energyBlocked = false;
   private excluded?: boolean;
-  private climateStatus: Partial<Record<keyof ClimateLinks, {
-    name?: string; available: boolean;
-  }>> = {};
+  private climateStatus: Partial<
+    Record<
+      keyof ClimateLinks,
+      {
+        name?: string;
+        available: boolean;
+      }
+    >
+  > = {};
   private readonly api: ExternalSensors;
 
   constructor(
@@ -104,8 +110,12 @@ export class ExternalSensorController {
 
   public sourceStatus() {
     const link = this.meterLink();
+
     const climate = (kind: keyof ClimateLinks) =>
-      this.climate[kind] ? this.climateStatus[kind] || {available: false} : null;
+      this.climate[kind]
+        ? this.climateStatus[kind] || {available: false}
+        : null;
+
     return {
       energy: link ? {name: link.name, excluded: this.excluded} : null,
       temperature: climate('temperature'),
@@ -156,67 +166,71 @@ export class ExternalSensorController {
   }
 
   public linkExternalEnergy(id: string, hide: boolean) {
-    return this.host.serial(() => serializeMeterTransaction(async () => {
-      if (this.deleted) throw new Error('Air conditioner was deleted');
-      if (this.meterLink()) throw new Error('Unlink the existing meter first');
-      if (this.journal()[id])
-        throw new Error('Meter is already linked to another air conditioner');
-      const meter = await this.api.get(id);
-      if (!canMeasureEnergy(meter) || meter.available !== true)
-        throw new Error(
-          'Select an available dedicated power meter, not a whole-home meter',
-        );
-      const priorExcluded = meter.settings?.energy_exclude;
-      if (typeof priorExcluded !== 'boolean')
-        throw new Error('Cannot read the Energy exclusion setting');
-      if (hide && typeof meter.hidden !== 'boolean')
-        throw new Error(
-          'This Homey does not expose reversible device visibility; turn off Hide',
-        );
-      const previousSource = energySource(
-        this.device.getSettings().midea_energy_source,
-      );
-      const link: MeterLink = {
-        id,
-        owner: this.owner(),
-        name: meter.name,
-        phase: 'pending',
-        priorExcluded,
-        priorHidden: meter.hidden,
-        hide,
-        previousSource,
-      };
-      this.energyBlocked = true;
-      // Save original settings before changing another device.
-      this.writeRecord(link);
-      try {
-        await this.host.resetEnergy();
-        await this.device.setSettings({midea_energy_source: 'external'});
-        if (!priorExcluded) await this.api.setExcluded(id, true);
-        if (hide && meter.hidden === false) await this.api.setHidden(id, true);
-        const verified = await this.api.get(id);
-        if (
-          verified.settings?.energy_exclude !== true ||
-          (hide && verified.hidden !== true)
-        )
-          throw new Error('Energy exclusion or visibility not confirmed');
-        this.writeRecord({...link, phase: 'active'});
-        this.excluded = true;
-      } catch (error) {
-        try {
-          await this.restoreMeterLink(link, true);
-        } catch (restoreError) {
-          this.device.error('External meter recovery required', restoreError);
+    return this.host.serial(() =>
+      serializeMeterTransaction(async () => {
+        if (this.deleted) throw new Error('Air conditioner was deleted');
+        if (this.meterLink())
+          throw new Error('Unlink the existing meter first');
+        if (this.journal()[id])
+          throw new Error('Meter is already linked to another air conditioner');
+        const meter = await this.api.get(id);
+        if (!canMeasureEnergy(meter) || meter.available !== true)
           throw new Error(
-            'Link failed; original settings recorded. Retry unlink: ' +
-              String(error),
+            'Select an available dedicated power meter, not a whole-home meter',
           );
+        const priorExcluded = meter.settings?.energy_exclude;
+        if (typeof priorExcluded !== 'boolean')
+          throw new Error('Cannot read the Energy exclusion setting');
+        if (hide && typeof meter.hidden !== 'boolean')
+          throw new Error(
+            'This Homey does not expose reversible device visibility; turn off Hide',
+          );
+        const previousSource = energySource(
+          this.device.getSettings().midea_energy_source,
+        );
+        const link: MeterLink = {
+          id,
+          owner: this.owner(),
+          name: meter.name,
+          phase: 'pending',
+          priorExcluded,
+          priorHidden: meter.hidden,
+          hide,
+          previousSource,
+        };
+        this.energyBlocked = true;
+        // Save original settings before changing another device.
+        this.writeRecord(link);
+        try {
+          await this.host.resetEnergy();
+          await this.device.setSettings({midea_energy_source: 'external'});
+          if (!priorExcluded) await this.api.setExcluded(id, true);
+          if (hide && meter.hidden === false)
+            await this.api.setHidden(id, true);
+          const verified = await this.api.get(id);
+          if (
+            verified.settings?.energy_exclude !== true ||
+            (hide && verified.hidden !== true)
+          )
+            throw new Error('Energy exclusion or visibility not confirmed');
+          this.writeRecord({...link, phase: 'active'});
+          this.excluded = true;
+        } catch (error) {
+          try {
+            await this.restoreMeterLink(link, true);
+          } catch (restoreError) {
+            this.device.error('External meter recovery required', restoreError);
+            throw new Error(
+              'Link failed; original settings recorded. Retry unlink: ' +
+                String(error),
+            );
+          }
+          throw error;
+        } finally {
+          this.energyBlocked = false;
         }
-        throw error;
-      } finally {
-        this.energyBlocked = false;
-      }
-    }));
+      }),
+    );
   }
 
   private async restoreMeterLink(link: MeterLink, rollback = false) {
@@ -236,16 +250,18 @@ export class ExternalSensorController {
   }
 
   public unlinkExternalEnergy() {
-    return this.host.serial(() => serializeMeterTransaction(async () => {
-      const link = this.meterLink();
-      if (!link) return;
-      this.energyBlocked = true;
-      try {
-        await this.restoreMeterLink(link);
-      } finally {
-        this.energyBlocked = false;
-      }
-    }));
+    return this.host.serial(() =>
+      serializeMeterTransaction(async () => {
+        const link = this.meterLink();
+        if (!link) return;
+        this.energyBlocked = true;
+        try {
+          await this.restoreMeterLink(link);
+        } finally {
+          this.energyBlocked = false;
+        }
+      }),
+    );
   }
 
   /** Recovery remains possible if the original air conditioner was deleted. */
@@ -273,8 +289,11 @@ export class ExternalSensorController {
         ['humidity', humidity, 'measure_humidity'],
       ] as const) {
         if (!ref) continue;
-        if (typeof ref.id !== 'string' || typeof ref.capability !== 'string' ||
-            !supportsSensor(await this.api.get(ref.id), ref.capability, base))
+        if (
+          typeof ref.id !== 'string' ||
+          typeof ref.capability !== 'string' ||
+          !supportsSensor(await this.api.get(ref.id), ref.capability, base)
+        )
           throw new Error('Invalid external climate sensor');
         links[kind] = {id: ref.id, capability: ref.capability};
       }
@@ -300,7 +319,8 @@ export class ExternalSensorController {
     this.interval = this.device.homey.setInterval(() => {
       if (this.pollBusy || this.deleted) return;
       this.pollBusy = true;
-      void this.host.serial(() => this.poll())
+      void this.host
+        .serial(() => this.poll())
         .catch(error =>
           this.device.log('External sensor poll failed', String(error)),
         )
@@ -316,10 +336,12 @@ export class ExternalSensorController {
     const source = energySource(this.device.getSettings().midea_energy_source);
     const now = Date.now();
     const cache = new Map<string, ReturnType<ExternalSensors['get']>>();
+
     const get = (id: string) => {
       if (!cache.has(id)) cache.set(id, this.api.get(id));
       return cache.get(id)!;
     };
+
     if (source === 'external' || link) {
       try {
         if (
@@ -335,12 +357,22 @@ export class ExternalSensorController {
           throw new Error('External meter is not excluded from Homey Energy');
         }
         const watts = readSensorValue(
-          meter, 'measure_power', now, 300000, 0, Infinity,
+          meter,
+          'measure_power',
+          now,
+          300000,
+          0,
+          Infinity,
         );
         if (watts === undefined)
           throw new Error('External power unavailable or stale');
         const kwh = readSensorValue(
-          meter, 'meter_power', now, Infinity, 0, Infinity,
+          meter,
+          'meter_power',
+          now,
+          Infinity,
+          0,
+          Infinity,
         );
         await this.host.publishEnergy(
           watts,
@@ -368,7 +400,12 @@ export class ExternalSensorController {
         if (!supportsSensor(sensor, ref.capability, capability))
           throw new Error('External climate capability removed');
         const value = readSensorValue(
-          sensor, ref.capability, now, 7200000, min, max,
+          sensor,
+          ref.capability,
+          now,
+          7200000,
+          min,
+          max,
         );
         if (value === undefined)
           throw new Error('External climate reading unavailable or stale');
@@ -376,7 +413,10 @@ export class ExternalSensorController {
         this.climateStatus[kind] = {name: sensor.name, available: true};
         this.host.clearWarning('external-climate', capability);
       } catch (error) {
-        this.climateStatus[kind] = {...this.climateStatus[kind], available: false};
+        this.climateStatus[kind] = {
+          ...this.climateStatus[kind],
+          available: false,
+        };
         this.host.clearFreshness(capability);
         if (this.device.hasCapability(capability))
           await this.device.setCapabilityValue(capability, null);

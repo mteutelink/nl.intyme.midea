@@ -416,8 +416,12 @@ test('confirmed dynamic telemetry has priority while background probes are throt
   assert(next.includes('telemetry.7'));
   assert(next.includes('telemetry.2'));
   assert.equal(
-    manager.nextBatch({}, caps({}), {midea_auto_telemetry: false, midea_energy_source: 'disabled'}, 32000)
-      .length,
+    manager.nextBatch(
+      {},
+      caps({}),
+      {midea_auto_telemetry: false, midea_energy_source: 'disabled'},
+      32000,
+    ).length,
     0,
   );
 });
@@ -469,24 +473,40 @@ test('all-zero native energy frames are not published as measurements', async ()
       }
     },
   });
-  const task = e.extendedTasks({}, caps({energyStats: true}), {
-    midea_energy_source: 'native',
-    midea_energy_format: 'bcd',
-  }).find(t => t.key === 'energy');
+  const task = e
+    .extendedTasks({}, caps({energyStats: true}), {
+      midea_energy_source: 'native',
+      midea_energy_format: 'bcd',
+    })
+    .find(t => t.key === 'energy');
   assert.equal(JSON.stringify(await task.read()), '[]');
   frame = {realTimePower: 0, totalEnergy: 12, currentEnergy: 0};
-  assert.equal(JSON.stringify(await task.read()), JSON.stringify([
-    ['measure_power', 0], ['meter_power', 12], ['measure_cycle_energy', 0],
-  ]));
+  assert.equal(
+    JSON.stringify(await task.read()),
+    JSON.stringify([
+      ['measure_power', 0],
+      ['meter_power', 12],
+      ['measure_cycle_energy', 0],
+    ]),
+  );
 });
 
 test('automatic energy gets priority at the normal polling interval', () => {
-  const {FeatureManager} = require('../.homeybuild/drivers/airco/feature-manager');
+  const {
+    FeatureManager,
+  } = require('../.homeybuild/drivers/airco/feature-manager');
   const manager = new FeatureManager();
-  const settings = {midea_energy_source: 'auto', midea_auto_telemetry: false, midea_telemetry_compressor: true};
+  const settings = {
+    midea_energy_source: 'auto',
+    midea_auto_telemetry: false,
+    midea_telemetry_compressor: true,
+  };
   manager.record('telemetry.1', [['measure_compressor_frequency', 50]], 1000);
   manager.record('telemetry.7', [['measure_outdoor_unit_power', 1000]], 1000);
-  const keys = now => manager.nextBatch({}, caps({}), settings, now).map(t => t.key);
+
+  const keys = now =>
+    manager.nextBatch({}, caps({}), settings, now).map(t => t.key);
+
   assert(!keys(6000).includes('telemetry.7'));
   assert.deepEqual(keys(16000), ['telemetry.7', 'telemetry.1']);
   manager.record('telemetry.7', null, 16000);

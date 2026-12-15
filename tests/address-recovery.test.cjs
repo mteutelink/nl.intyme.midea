@@ -35,7 +35,6 @@ function fixture(id = 42, failure) {
   };
 
   class HomeyDevice {
-
     homey = {api: {}, settings: {get: () => undefined}};
 
     getData() {

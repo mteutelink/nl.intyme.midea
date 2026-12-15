@@ -247,8 +247,8 @@ export class MideaDevice extends Homey.Device {
       id === 'measure_power'
         ? {
             approximated:
-              energySource(this.getSettings().midea_energy_source) === 'outdoor' ||
-              this._lastAutoSample?.source === 'outdoor',
+              energySource(this.getSettings().midea_energy_source) ===
+                'outdoor' || this._lastAutoSample?.source === 'outdoor',
           }
         : extendedOptions(id, this._capabilities);
     if (options) await this._applyCapabilityOptions(id, options);
@@ -329,14 +329,14 @@ export class MideaDevice extends Homey.Device {
       try {
         const readings = await task.read();
         if (energyEpoch !== this._energyEpoch) break;
-        this._featureManager.record(
-          task.key,
-          readings,
-          Date.now(),
-        );
-        if (source === 'auto' && (task.key === 'energy' || task.key === 'telemetry.7')) {
+        this._featureManager.record(task.key, readings, Date.now());
+        if (
+          source === 'auto' &&
+          (task.key === 'energy' || task.key === 'telemetry.7')
+        ) {
           const kind = task.key === 'energy' ? 'native' : 'outdoor';
-          const id = kind === 'native' ? 'measure_power' : 'measure_outdoor_unit_power';
+          const id =
+            kind === 'native' ? 'measure_power' : 'measure_outdoor_unit_power';
           const watts = readings.find(([key]) => key === id)?.[1];
           this._autoEnergy.observe(kind, watts, Date.now(), powerOn);
         }
@@ -362,14 +362,17 @@ export class MideaDevice extends Homey.Device {
           (source === 'outdoor' &&
             task.key === 'telemetry.7' &&
             !readings.some(([id]) => id === 'measure_outdoor_unit_power')) ||
-          (source !== 'auto' && task.key === 'energy' &&
+          (source !== 'auto' &&
+            task.key === 'energy' &&
             !readings.some(([id]) => id === 'measure_power'))
         ) {
           await this._invalidateOutdoorEnergy();
         }
       } catch (error) {
-        if (source === 'auto' && task.key === 'energy') this._autoEnergy.invalidate('native');
-        if (source === 'auto' && task.key === 'telemetry.7') this._autoEnergy.invalidate('outdoor');
+        if (source === 'auto' && task.key === 'energy')
+          this._autoEnergy.invalidate('native');
+        if (source === 'auto' && task.key === 'telemetry.7')
+          this._autoEnergy.invalidate('outdoor');
         if (
           (source !== 'auto' && task.key === 'energy') ||
           (source === 'outdoor' && task.key === 'telemetry.7')
@@ -407,14 +410,21 @@ export class MideaDevice extends Homey.Device {
       await this._invalidateOutdoorEnergy();
       return;
     }
-    if (this._lastAutoSample?.source !== sample.source) this._outdoorEnergy.breakContinuity();
-    if (this._lastAutoSample?.source === sample.source && this._lastAutoSample.at === sample.at) return;
+    if (this._lastAutoSample?.source !== sample.source)
+      this._outdoorEnergy.breakContinuity();
+    if (
+      this._lastAutoSample?.source === sample.source &&
+      this._lastAutoSample.at === sample.at
+    )
+      return;
     this._lastAutoSample = sample;
     // Native W and outdoor W share a monotonic local kWh counter. Never splice
     // unrelated cumulative counters when automatically switching sources.
     try {
       await this._publishOutdoorEnergy(sample.watts, epoch, sample.at);
-      await this._publishEnergyQuality(sample.source === 'native' ? 'native' : 'estimated');
+      await this._publishEnergyQuality(
+        sample.source === 'native' ? 'native' : 'estimated',
+      );
     } catch (error) {
       await this._invalidateOutdoorEnergy();
       this.log('Cannot publish automatic energy sample', String(error));
@@ -438,8 +448,10 @@ export class MideaDevice extends Homey.Device {
     this._lastAutoSample = undefined;
     this._telemetryReadAt.delete('measure_power');
     await this._publishEnergyQuality(
-      quality ?? (energySource(this.getSettings().midea_energy_source) === 'disabled'
-        ? 'disabled' : 'unavailable'),
+      quality ??
+        (energySource(this.getSettings().midea_energy_source) === 'disabled'
+          ? 'disabled'
+          : 'unavailable'),
     );
     if (
       this.hasCapability('measure_power') &&
@@ -509,7 +521,9 @@ export class MideaDevice extends Homey.Device {
     if (this.hasCapability('measure_power')) {
       const remaining = this.getCapabilityValue('measure_power');
       if (remaining !== null && remaining !== undefined && remaining !== 0)
-        throw new Error('Cannot confirm AC live power was cleared; meter settings unchanged');
+        throw new Error(
+          'Cannot confirm AC live power was cleared; meter settings unchanged',
+        );
     }
     if (this.hasCapability('measure_cycle_energy'))
       await this.setCapabilityValue('measure_cycle_energy', null);
@@ -517,29 +531,35 @@ export class MideaDevice extends Homey.Device {
 
   public getSensorSources() {
     const links = this._external.sourceStatus();
+
     const value = (capability: string) => {
       if (!this.hasCapability(capability)) return null;
       const reading = this.getCapabilityValue(capability);
       return typeof reading === 'number' && Number.isFinite(reading)
-        ? reading : null;
+        ? reading
+        : null;
     };
+
     return {
       energy: {
         source: energySource(this.getSettings().midea_energy_source),
         quality: this._energyQuality,
         name: links.energy?.name,
         excluded: links.energy?.excluded,
-        available: this.isMideaTelemetryFresh('measure_power') &&
+        available:
+          this.isMideaTelemetryFresh('measure_power') &&
           value('measure_power') !== null,
         value: this.isMideaTelemetryFresh('measure_power')
-          ? value('measure_power') : null,
+          ? value('measure_power')
+          : null,
       },
       temperature: {
         source: links.temperature ? 'external' : 'internal',
         name: links.temperature?.name,
         available: links.temperature
           ? links.temperature.available
-          : this.getAvailable() === true && value('measure_temperature') !== null,
+          : this.getAvailable() === true &&
+            value('measure_temperature') !== null,
         value: value('measure_temperature'),
       },
       humidity: {
@@ -759,7 +779,10 @@ export class MideaDevice extends Homey.Device {
       // Never retain an old live power value before a new confirmed sample.
       await this._invalidateOutdoorEnergy();
       for (const capability of ['measure_temperature', 'measure_humidity']) {
-        if (this._external.overrides(capability) && this.hasCapability(capability))
+        if (
+          this._external.overrides(capability) &&
+          this.hasCapability(capability)
+        )
           await this.setCapabilityValue(capability, null);
       }
       if (connectedDevice) {
@@ -914,26 +937,29 @@ export class MideaDevice extends Homey.Device {
     if (this._intervalId) this.homey.clearInterval(this._intervalId);
 
     // SET POLLER
-    this._intervalId = this.homey.setInterval(async () => {
-      if (this._pollTickBusy) return;
-      this._pollTickBusy = true;
-      try {
-        await this._refreshState();
-      } catch (err) {
-        this.error(
-          'Error during polling: ' +
-            (err instanceof Error ? err.message : JSON.stringify(err)),
-        );
-        this.setUnavailable(
-          'Device [' +
-            this.getName() +
-            '] is unavailable; failure count: ' +
-            this._failureCount,
-        );
-      } finally {
-        this._pollTickBusy = false;
-      }
-    }, Math.max(15, pollingInterval || 15) * 1000);
+    this._intervalId = this.homey.setInterval(
+      async () => {
+        if (this._pollTickBusy) return;
+        this._pollTickBusy = true;
+        try {
+          await this._refreshState();
+        } catch (err) {
+          this.error(
+            'Error during polling: ' +
+              (err instanceof Error ? err.message : JSON.stringify(err)),
+          );
+          this.setUnavailable(
+            'Device [' +
+              this.getName() +
+              '] is unavailable; failure count: ' +
+              this._failureCount,
+          );
+        } finally {
+          this._pollTickBusy = false;
+        }
+      },
+      Math.max(15, pollingInterval || 15) * 1000,
+    );
   }
 
   /**
@@ -1166,7 +1192,10 @@ export class MideaDevice extends Homey.Device {
       await this.unlinkExternalEnergy();
     } catch (error) {
       // The app-level recovery journal remains accessible after device deletion.
-      this.error('External meter needs recovery through another AC repair screen', error);
+      this.error(
+        'External meter needs recovery through another AC repair screen',
+        error,
+      );
     }
     this._energyEpoch++;
     this._device?.close();
