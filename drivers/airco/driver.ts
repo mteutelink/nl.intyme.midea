@@ -350,7 +350,7 @@ class MideaDriver extends Homey.Driver {
       device.externalSensorOptions(),
     );
     session.setHandler('linkExternalEnergy', (data: any) =>
-      device.linkExternalEnergy(data.id, data.hide === true),
+      device.linkExternalEnergy(data.id),
     );
     session.setHandler('unlinkExternalEnergy', () =>
       device.unlinkExternalEnergy(),

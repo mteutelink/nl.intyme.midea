@@ -42,6 +42,7 @@ export class ExternalSensorController {
   private climate: ClimateLinks = {};
   private energyBlocked = false;
   private excluded?: boolean;
+  private countedBy?: 'meter' | 'airco';
   private climateStatus: Partial<
     Record<
       keyof ClimateLinks,
@@ -71,6 +72,7 @@ export class ExternalSensorController {
   public start() {
     this.deleted = false;
     this.excluded = undefined;
+    this.countedBy = undefined;
     this.climateStatus = {};
     this.climate = (this.device.getStoreValue(CLIMATE_STORE) ||
       {}) as ClimateLinks;
@@ -119,7 +121,9 @@ export class ExternalSensorController {
         : null;
 
     return {
-      energy: link ? {name: link.name, excluded: this.excluded} : null,
+      energy: link
+        ? {name: link.name, excluded: this.excluded, countedBy: this.countedBy}
+        : null,
       temperature: climate('temperature'),
       humidity: climate('humidity'),
     };
@@ -162,12 +166,51 @@ export class ExternalSensorController {
       temperature: climate('measure_temperature'),
       humidity: climate('measure_humidity'),
       link: this.meterLink() || null,
+      countedBy: this.countedBy,
       climate: this.device.getStoreValue(CLIMATE_STORE) || {},
       orphaned: Object.values(journal).filter(link => !owners.has(link.owner)),
     };
   }
 
-  public linkExternalEnergy(id: string, hide: boolean) {
+  private ownExcluded(): boolean {
+    const excluded = this.device.getSettings().energy_exclude;
+    if (typeof excluded !== 'boolean')
+      throw new Error('Cannot read AC Energy exclusion setting');
+    return excluded;
+  }
+
+  private async setOwnExcluded(excluded: boolean): Promise<void> {
+    if (this.ownExcluded() !== excluded)
+      await this.device.setSettings({energy_exclude: excluded});
+    if (this.ownExcluded() !== excluded)
+      throw new Error('Homey did not confirm AC Energy exclusion');
+  }
+
+  /** Only the Midea device is changed; never change the physical meter. */
+  private async confirmEnergyOwner(
+    link: MeterLink,
+    meterExcluded: boolean,
+  ): Promise<void> {
+    const acExcluded = !meterExcluded;
+    if (this.ownExcluded() !== acExcluded) {
+      this.countedBy = undefined;
+      await this.host.invalidateEnergy();
+      if (!link.readOnly)
+        throw new Error('Legacy meter link needs to be unlinked and re-linked');
+      await this.setOwnExcluded(acExcluded);
+      const verified = await this.api.get(link.id);
+      if (
+        !canMeasureEnergy(verified) ||
+        verified.settings?.energy_exclude !== meterExcluded ||
+        this.ownExcluded() !== acExcluded
+      )
+        throw new Error('Energy ownership changed during verification');
+    }
+    this.excluded = meterExcluded;
+    this.countedBy = meterExcluded ? 'airco' : 'meter';
+  }
+
+  public linkExternalEnergy(id: string) {
     return this.host.serial(() =>
       serializeMeterTransaction(async () => {
         if (this.deleted) throw new Error('Air conditioner was deleted');
@@ -183,51 +226,54 @@ export class ExternalSensorController {
         const priorExcluded = meter.settings?.energy_exclude;
         if (typeof priorExcluded !== 'boolean')
           throw new Error('Cannot read the Energy exclusion setting');
-        if (hide && typeof meter.hidden !== 'boolean')
-          throw new Error(
-            'This Homey does not expose reversible device visibility; turn off Hide',
-          );
         const previousSource = energySource(
           this.device.getSettings().midea_energy_source,
         );
-        const link: MeterLink = {
-          id,
-          owner: this.owner(),
-          name: meter.name,
-          phase: 'pending',
-          priorExcluded,
-          priorHidden: meter.hidden,
-          hide,
-          previousSource,
-        };
         this.energyBlocked = true;
-        // Save original settings before changing another device.
-        this.writeRecord(link);
+        this.countedBy = undefined;
         try {
+          // A device without a power capability may not yet have energy_exclude.
           await this.host.resetEnergy();
-          await this.device.setSettings({midea_energy_source: 'external'});
-          if (!priorExcluded) await this.api.setExcluded(id, true);
-          if (hide && meter.hidden === false)
-            await this.api.setHidden(id, true);
-          const verified = await this.api.get(id);
-          if (
-            verified.settings?.energy_exclude !== true ||
-            (hide && verified.hidden !== true)
-          )
-            throw new Error('Energy exclusion or visibility not confirmed');
-          this.writeRecord({...link, phase: 'active'});
-          this.excluded = true;
-        } catch (error) {
+          if (!this.device.hasCapability('measure_power'))
+            await this.device.addCapability('measure_power');
+          const priorAcExcluded = this.ownExcluded();
+          const link: MeterLink = {
+            id,
+            owner: this.owner(),
+            name: meter.name,
+            phase: 'pending',
+            priorExcluded,
+            priorAcExcluded,
+            hide: false,
+            previousSource,
+            readOnly: true,
+          };
+          // Journal the AC setting before changing it, for recovery/rollback.
+          this.writeRecord(link);
           try {
-            await this.restoreMeterLink(link, true);
-          } catch (restoreError) {
-            this.device.error('External meter recovery required', restoreError);
-            throw new Error(
-              'Link failed; original settings recorded. Retry unlink: ' +
-                String(error),
-            );
+            await this.device.setSettings({midea_energy_source: 'external'});
+            await this.confirmEnergyOwner(link, priorExcluded);
+            const verified = await this.api.get(id);
+            if (
+              !canMeasureEnergy(verified) ||
+              verified.available !== true ||
+              verified.settings?.energy_exclude !== priorExcluded ||
+              this.ownExcluded() !== !priorExcluded
+            )
+              throw new Error('Energy ownership could not be verified');
+            this.writeRecord({...link, phase: 'active'});
+          } catch (error) {
+            try {
+              await this.restoreMeterLink(link, true);
+            } catch (restoreError) {
+              this.device.error('External meter recovery required', restoreError);
+              throw new Error(
+                'Link failed; original settings recorded. Retry unlink: ' +
+                  String(error),
+              );
+            }
+            throw error;
           }
-          throw error;
         } finally {
           this.energyBlocked = false;
         }
@@ -237,16 +283,30 @@ export class ExternalSensorController {
 
   private async restoreMeterLink(link: MeterLink, rollback = false) {
     this.writeRecord({...link, phase: 'restoring'});
+    this.countedBy = undefined;
     await this.host.resetEnergy();
-    // Stop mirroring BEFORE restoring the physical meter to Energy.
+    // Stop mirroring BEFORE changing the accounting preference.
     await this.device.setSettings({midea_energy_source: 'disabled'});
-    await this.api.restore(link);
-    if ((rollback || link.priorExcluded) && link.previousSource !== 'external')
+    let meterExcluded = false;
+    if (link.readOnly) {
+      if (typeof link.priorAcExcluded === 'boolean')
+        await this.setOwnExcluded(link.priorAcExcluded);
+      // The physical meter was never changed by this link.
+      try {
+        meterExcluded =
+          (await this.api.get(link.id)).settings?.energy_exclude === true;
+      } catch {
+        // If the physical meter cannot be checked, keep AC Energy disabled.
+      }
+    } else {
+      // Only legacy links may need to restore a previously changed meter.
+      await this.api.restore(link);
+      meterExcluded = link.priorExcluded;
+    }
+    if ((rollback || meterExcluded) && link.previousSource !== 'external')
       await this.device.setSettings({
         midea_energy_source: energySource(link.previousSource),
       });
-    // If the physical meter is included again, keep AC energy disabled to avoid
-    // immediately double counting its native power. Users can opt back into auto.
     this.removeRecord(link.id);
     this.excluded = undefined;
   }
@@ -278,7 +338,7 @@ export class ExternalSensorController {
       )
         throw new Error('Use External sensors on the linked air conditioner');
       this.writeRecord({...link, phase: 'restoring'});
-      await this.api.restore(link);
+      if (!link.readOnly) await this.api.restore(link);
       this.removeRecord(id);
     });
   }
@@ -345,6 +405,7 @@ export class ExternalSensorController {
     };
 
     if (source === 'external' || link) {
+      let ownershipConfirmed = false;
       try {
         if (
           source !== 'external' ||
@@ -353,11 +414,25 @@ export class ExternalSensorController {
         )
           throw new Error('External meter link is incomplete');
         const meter = await get(link.id);
-        this.excluded = meter.settings?.energy_exclude === true;
-        if (!canMeasureEnergy(meter) || !this.excluded) {
+        const meterExcluded = meter.settings?.energy_exclude;
+        if (!canMeasureEnergy(meter) || typeof meterExcluded !== 'boolean') {
           await this.host.discardCounter();
-          throw new Error('External meter is not excluded from Homey Energy');
+          throw new Error('External meter Energy ownership is unknown');
         }
+        // Old links to already-excluded, visible meters made no external changes.
+        // They can migrate safely without affecting their stored kWh baseline.
+        if (!link.readOnly && link.priorExcluded && !link.hide) {
+          const migrated: MeterLink = {
+            ...link,
+            readOnly: true,
+            priorAcExcluded: this.ownExcluded(),
+          };
+          await serializeMeterTransaction(async () => this.writeRecord(migrated));
+          await this.confirmEnergyOwner(migrated, meterExcluded);
+        } else {
+          await this.confirmEnergyOwner(link, meterExcluded);
+        }
+        ownershipConfirmed = true;
         const watts = readSensorValue(
           meter,
           'measure_power',
@@ -385,7 +460,10 @@ export class ExternalSensorController {
         );
         this.host.clearWarning('external-energy', 'measure_power');
       } catch (error) {
-        if (this.excluded !== false) this.excluded = undefined;
+        if (!ownershipConfirmed) {
+          this.countedBy = undefined;
+          this.excluded = undefined;
+        }
         await this.host.invalidateEnergy();
         this.host.warnOnce('external-energy', 'measure_power', error);
       }

@@ -48,22 +48,22 @@ function renderSensorSources(d, nl) {
     );
   }
   if (sources.energy?.source === 'external') {
-    const excluded = sources.energy.excluded;
+    const countedBy = sources.energy.countedBy;
     body.append(
       el(
         'small',
         'sub',
-        excluded === true
+        countedBy === 'meter'
           ? nl
-            ? 'Meter uitgesloten van Energie'
-            : 'Meter excluded from Energy'
-          : excluded === false
+            ? 'Homey Energie telt de externe meter'
+            : 'Homey Energy counts the external meter'
+          : countedBy === 'airco'
             ? nl
-              ? 'Meter niet uitgesloten — meting geblokkeerd'
-              : 'Meter not excluded — reading blocked'
+              ? 'Homey Energie telt de airco'
+              : 'Homey Energy counts the air conditioner'
             : nl
-              ? 'Uitsluiting niet bevestigd'
-              : 'Exclusion not confirmed',
+              ? 'Energiebron niet bevestigd — meting geblokkeerd'
+              : 'Energy ownership not confirmed — reading blocked',
       ),
     );
   }

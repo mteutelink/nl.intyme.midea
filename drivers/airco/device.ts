@@ -546,6 +546,7 @@ export class MideaDevice extends Homey.Device {
         quality: this._energyQuality,
         name: links.energy?.name,
         excluded: links.energy?.excluded,
+        countedBy: links.energy?.countedBy,
         available:
           this.isMideaTelemetryFresh('measure_power') &&
           value('measure_power') !== null,
@@ -577,8 +578,8 @@ export class MideaDevice extends Homey.Device {
     return this._external.externalSensorOptions();
   }
 
-  public linkExternalEnergy(id: string, hide: boolean) {
-    return this._external.linkExternalEnergy(id, hide);
+  public linkExternalEnergy(id: string) {
+    return this._external.linkExternalEnergy(id);
   }
 
   public unlinkExternalEnergy() {

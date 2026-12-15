@@ -142,10 +142,11 @@ const {
   ExternalSensorController,
 } = require('../.homeybuild/drivers/airco/telemetry/external-sensor-controller');
 
-function controllerFixture() {
+function controllerFixture({meterExcluded = false, acExcluded = false, rejectOwn = false, ignoreOwn = false} = {}) {
   const meter = device();
+  meter.settings.energy_exclude = meterExcluded;
   const log = [];
-  const settings = {midea_energy_source: 'auto'};
+  const settings = {midea_energy_source: 'auto', energy_exclude: acExcluded};
   const store = new Map();
   const appSettings = new Map();
   const peers = [];
@@ -156,33 +157,33 @@ function controllerFixture() {
     },
     api: {
       get: async () => meter,
-      put: async (path, body) => {
-        if (body.settings) {
-          log.push('exclude:' + body.settings.energy_exclude);
-          Object.assign(meter.settings, body.settings);
-        }
-        if (body.device) {
-          log.push('hide:' + body.device.hidden);
-          Object.assign(meter, body.device);
-        }
+      put: async () => {
+        throw new Error('External write attempted');
       },
     },
   };
-
   const makeDevice = id => {
     const acSettings = {...settings};
+    const capabilities = new Set(['measure_power']);
     const ac = {
       homey,
       driver: {getDevices: () => peers},
       getData: () => ({id}),
       getSettings: () => acSettings,
       setSettings: async patch => {
-        log.push('source:' + patch.midea_energy_source);
+        if ('energy_exclude' in patch) {
+          log.push('own-exclude:' + patch.energy_exclude);
+          if (rejectOwn) throw new Error('AC exclusion refused');
+          if (ignoreOwn) return;
+        }
+        if ('midea_energy_source' in patch)
+          log.push('source:' + patch.midea_energy_source);
         Object.assign(acSettings, patch);
       },
       getStoreValue: key => store.get(id + key),
       setStoreValue: async (key, value) => store.set(id + key, value),
-      hasCapability: () => false,
+      hasCapability: capability => capabilities.has(capability),
+      addCapability: async capability => capabilities.add(capability),
       error: () => {},
       log: () => {},
     };
@@ -192,43 +193,144 @@ function controllerFixture() {
       resetEnergy: async () => {
         log.push('reset');
       },
-      invalidateEnergy: async () => {},
+      invalidateEnergy: async () => {
+        log.push('invalidate');
+      },
       discardCounter: async () => {},
-      publishEnergy: async () => {},
+      publishEnergy: async watts => {
+        log.push('publish:' + watts);
+      },
       publishClimate: async () => {},
       clearFreshness: () => {},
       clearWarning: () => {},
       warnOnce: () => {},
     };
-    return new ExternalSensorController(ac, host, new ExternalSensors(homey.api));
+    const controller = new ExternalSensorController(ac, host, new ExternalSensors(homey.api));
+    return {controller, acSettings};
   };
 
-  return {meter, log, makeDevice};
+  return {meter, log, makeDevice, appSettings};
 }
 
-test('link and unlink preserve one energy owner and restore the meter', async () => {
+test('linking an included physical meter excludes only the AC, keeps its readings, and restores settings on unlink', async () => {
   const {meter, log, makeDevice} = controllerFixture();
-  const first = makeDevice('ac-1');
-  const second = makeDevice('ac-2');
-  await first.linkExternalEnergy(meter.id, true);
+  const {controller: first, acSettings} = makeDevice('ac-1');
+  const {controller: second} = makeDevice('ac-2');
+  await first.linkExternalEnergy(meter.id);
   assert.equal(first.meterLink().phase, 'active');
-  assert.equal(meter.settings.energy_exclude, true);
-  assert.equal(meter.hidden, true);
-  await assert.rejects(second.linkExternalEnergy(meter.id, true));
+  assert.equal(first.meterLink().readOnly, true);
+  assert.equal(meter.settings.energy_exclude, false);
+  assert.equal(meter.hidden, false);
+  assert.equal(acSettings.energy_exclude, true);
+  assert.equal(first.sourceStatus().energy.countedBy, 'meter');
+  await assert.rejects(second.linkExternalEnergy(meter.id));
+  await first.poll();
+  assert(log.includes('publish:2'));
   assert.deepEqual(log, [
     'reset',
     'source:external',
-    'exclude:true',
-    'hide:true',
+    'invalidate',
+    'own-exclude:true',
+    'publish:2',
   ]);
   await first.unlinkExternalEnergy();
   assert.equal(first.meterLink(), undefined);
   assert.equal(meter.settings.energy_exclude, false);
   assert.equal(meter.hidden, false);
-  assert.deepEqual(log.slice(4), [
+  assert.equal(acSettings.energy_exclude, false);
+  assert.equal(acSettings.midea_energy_source, 'disabled');
+  assert.deepEqual(log.slice(5), [
     'reset',
     'source:disabled',
-    'hide:false',
-    'exclude:false',
+    'own-exclude:false',
   ]);
+});
+
+test('already excluded physical meter stays excluded while the AC owns Energy accounting', async () => {
+  const {meter, log, makeDevice} = controllerFixture({meterExcluded: true});
+  const {controller, acSettings} = makeDevice('ac-1');
+  await controller.linkExternalEnergy(meter.id);
+  assert.equal(controller.sourceStatus().energy.countedBy, 'airco');
+  assert.equal(acSettings.energy_exclude, false);
+  await controller.poll();
+  assert(log.includes('publish:2'));
+  await controller.unlinkExternalEnergy();
+  assert.equal(meter.settings.energy_exclude, true);
+  assert.equal(acSettings.midea_energy_source, 'auto');
+  assert.equal(acSettings.energy_exclude, false);
+  assert(!log.some(item => item.startsWith('own-exclude')));
+});
+
+test('changing physical meter exclusion switches the accounting owner before publishing', async () => {
+  const {meter, log, makeDevice} = controllerFixture();
+  const {controller, acSettings} = makeDevice('ac-1');
+  await controller.linkExternalEnergy(meter.id);
+  meter.settings.energy_exclude = true;
+  await controller.poll();
+  assert.equal(acSettings.energy_exclude, false);
+  assert.equal(controller.sourceStatus().energy.countedBy, 'airco');
+  assert.deepEqual(log.slice(-3), ['invalidate', 'own-exclude:false', 'publish:2']);
+  meter.settings.energy_exclude = false;
+  await controller.poll();
+  assert.equal(acSettings.energy_exclude, true);
+  assert.equal(controller.sourceStatus().energy.countedBy, 'meter');
+  assert.deepEqual(log.slice(-3), ['invalidate', 'own-exclude:true', 'publish:2']);
+});
+
+test('an AC exclusion write failure rolls back safely without changing the meter or publishing', async () => {
+  const {meter, log, makeDevice} = controllerFixture({rejectOwn: true});
+  const {controller, acSettings} = makeDevice('ac-1');
+  await assert.rejects(controller.linkExternalEnergy(meter.id), /AC exclusion refused/);
+  assert.equal(controller.meterLink(), undefined);
+  assert.equal(acSettings.midea_energy_source, 'auto');
+  assert.equal(acSettings.energy_exclude, false);
+  assert.equal(meter.settings.energy_exclude, false);
+  assert(!log.some(item => item.startsWith('publish:')));
+});
+
+test('an existing link to an already excluded visible meter migrates without rewriting the physical meter', async () => {
+  const {meter, log, makeDevice, appSettings} = controllerFixture({meterExcluded: true});
+  const {controller, acSettings} = makeDevice('ac-1');
+  acSettings.midea_energy_source = 'external';
+  appSettings.set('mideaExternalMeterJournalV1', {
+    [meter.id]: {
+      id: meter.id,
+      owner: 'ac-1',
+      name: meter.name,
+      phase: 'active',
+      priorExcluded: true,
+      priorHidden: false,
+      hide: false,
+      previousSource: 'auto',
+    },
+  });
+  await controller.poll();
+  assert.equal(controller.meterLink().readOnly, true);
+  assert.equal(controller.meterLink().priorAcExcluded, false);
+  assert.equal(controller.sourceStatus().energy.countedBy, 'airco');
+  assert.deepEqual(log, ['publish:2']);
+});
+
+test('unconfirmed own exclusion blocks linking instead of publishing both copies', async () => {
+  const {meter, log, makeDevice} = controllerFixture({ignoreOwn: true});
+  const {controller, acSettings} = makeDevice('ac-1');
+  await assert.rejects(controller.linkExternalEnergy(meter.id), /did not confirm AC Energy exclusion/);
+  assert.equal(controller.meterLink(), undefined);
+  assert.equal(acSettings.midea_energy_source, 'auto');
+  assert.equal(acSettings.energy_exclude, false);
+  assert(!log.some(item => item.startsWith('publish:')));
+});
+
+test('if accounting changes and Homey refuses the adjustment, the active link stops publishing', async () => {
+  const {meter, log, makeDevice} = controllerFixture({meterExcluded: true, rejectOwn: true});
+  const {controller, acSettings} = makeDevice('ac-1');
+  await controller.linkExternalEnergy(meter.id);
+  await controller.poll();
+  const publishedCount = log.filter(item => item.startsWith('publish:')).length;
+  meter.settings.energy_exclude = false;
+  await controller.poll();
+  assert.equal(controller.sourceStatus().energy.countedBy, undefined);
+  assert.equal(acSettings.energy_exclude, false);
+  assert.equal(log.filter(item => item.startsWith('publish:')).length, publishedCount);
+  assert.equal(log.at(-1), 'invalidate');
 });

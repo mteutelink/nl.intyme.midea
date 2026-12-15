@@ -12,14 +12,11 @@
         >
         <select class="homey-form-input" id="energy-meter"></select>
         <p id="energy-state"></p>
-        <label
-          ><input type="checkbox" id="hide-meter" checked />
-          <span id="hide-label">Hide the meter from Devices</span></label
-        >
         <p id="energy-note">
           The meter must measure this air conditioner or its complete
-          multi-split system. Disable energy on the other indoor units. It will
-          be excluded from Energy and its original settings will be saved.
+          multi-split system. Disable energy on the other indoor units. The app
+          mirrors the meter and automatically prevents double counting without
+          changing the meter.
         </p>
         <button type="button" class="homey-button-primary-full" id="link-meter">
           Link energy meter
@@ -91,9 +88,8 @@
           'sensor-info':
             'Koppel een eigen energiemeter of gedeelde kamersensoren. Geen Flows nodig.',
           'energy-label': 'Energiemeter',
-          'hide-label': 'Verberg de meter in Apparaten',
           'energy-note':
-            'De meter moet deze airco of de volledige multi-splitinstallatie meten. Schakel energie bij de andere binnenunits uit. Hij wordt uitgesloten van Energie en zijn oorspronkelijke instellingen worden opgeslagen.',
+            'De meter moet deze airco of de volledige multi-splitinstallatie meten. Schakel energie bij de andere binnenunits uit. De app neemt de metingen over en voorkomt automatisch dubbeltelling zonder de meter te wijzigen.',
           'link-meter': 'Energiemeter koppelen',
           'unlink-meter': 'Meter ontkoppelen en herstellen',
           'temperature-label': 'Temperatuursensor',
@@ -161,11 +157,14 @@
               ' — ' +
               (link.phase === 'active'
                 ? t('linked', 'gekoppeld')
-                : t('recovery needed', 'herstel nodig'))
+                : t('recovery needed', 'herstel nodig')) +
+              (data.countedBy === 'meter'
+                ? t(' · Homey Energy: meter', ' · Homey Energie: meter')
+                : data.countedBy === 'airco'
+                  ? t(' · Homey Energy: air conditioner', ' · Homey Energie: airco')
+                  : '')
             : t('No energy meter linked', 'Geen energiemeter gekoppeld');
           el('energy-meter').disabled = !!link;
-          el('hide-meter').disabled = !!link;
-          if (link) el('hide-meter').checked = link.hide;
           el('link-meter').disabled = !!link;
           el('unlink-meter').disabled = !link;
           fill(
@@ -210,7 +209,6 @@
               );
             await request('linkExternalEnergy', {
               id,
-              hide: el('hide-meter').checked,
             });
           });
         el('unlink-meter').onclick = () =>

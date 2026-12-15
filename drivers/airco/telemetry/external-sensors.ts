@@ -30,6 +30,8 @@ export type MeterLink = {
   name: string;
   phase: 'pending' | 'active' | 'restoring';
   priorExcluded: boolean;
+  readOnly?: true;
+  priorAcExcluded?: boolean;
   priorHidden?: boolean;
   hide: boolean;
   previousSource: string;
