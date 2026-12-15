@@ -16,18 +16,8 @@
           The meter must measure this air conditioner or its complete
           multi-split system. Disable energy on the other indoor units. The app
           mirrors the meter and automatically prevents double counting without
-          changing the meter.
+          changing the meter. Select None to disconnect.
         </p>
-        <button type="button" class="homey-button-primary-full" id="link-meter">
-          Link energy meter
-        </button>
-        <button
-          type="button"
-          class="homey-button-secondary-full"
-          id="unlink-meter"
-        >
-          Unlink and restore meter
-        </button>
       </div>
       <div class="homey-form-group">
         <label
@@ -51,9 +41,6 @@
           do not change the air conditioner's own regulation.
         </p>
       </div>
-      <button type="button" class="homey-button-primary-full" id="save-climate">
-        Save room sensors
-      </button>
       <div class="homey-form-group" id="recovery-group" hidden>
         <label class="homey-form-label" id="recovery-label" for="orphaned-meter"
           >Restore a meter from a deleted air conditioner</label
@@ -89,14 +76,11 @@
             'Koppel een eigen energiemeter of gedeelde kamersensoren. Geen Flows nodig.',
           'energy-label': 'Energiemeter',
           'energy-note':
-            'De meter moet deze airco of de volledige multi-splitinstallatie meten. Schakel energie bij de andere binnenunits uit. De app neemt de metingen over en voorkomt automatisch dubbeltelling zonder de meter te wijzigen.',
-          'link-meter': 'Energiemeter koppelen',
-          'unlink-meter': 'Meter ontkoppelen en herstellen',
+            'De meter moet deze airco of de volledige multi-splitinstallatie meten. Schakel energie bij de andere binnenunits uit. De app neemt de metingen over en voorkomt automatisch dubbeltelling zonder de meter te wijzigen. Kies Geen om te ontkoppelen.',
           'temperature-label': 'Temperatuursensor',
           'humidity-label': 'Luchtvochtigheidssensor',
           'climate-note':
             'Gekoppelde klimaatsensoren vervangen de weergegeven interne waarden. Ze veranderen de regeling van de airco niet.',
-          'save-climate': 'Kamersensoren opslaan',
           'recovery-label': 'Meter van een verwijderde airco herstellen',
           'recover-meter': 'Meter herstellen',
           'repair-connection': 'Midea-verbinding repareren',
@@ -112,9 +96,18 @@
             ),
           );
         const key = ref => JSON.stringify([ref.id, ref.capability]);
+        let currentMeter = '';
+        let loaded = false;
         function fill(select, options, selected, isClimate) {
           select.replaceChildren();
-          select.add(new Option(t('None / internal', 'Geen / intern'), ''));
+          select.add(
+            new Option(
+              isClimate
+                ? t('None / internal', 'Geen / intern')
+                : t('None', 'Geen'),
+              '',
+            ),
+          );
           for (const item of options) {
             const value = isClimate ? key(item) : item.id;
             const label =
@@ -123,7 +116,14 @@
                 ? ' (' + item.capability + ')'
                 : '') +
               (item.available === false ? t(' (offline)', ' (offline)') : '');
-            select.add(new Option(label, value));
+            const option = new Option(label, value);
+            if (
+              select.id === 'energy-meter' &&
+              item.available === false &&
+              value !== selected
+            )
+              option.disabled = true;
+            select.add(option);
           }
           if (
             selected &&
@@ -151,7 +151,8 @@
         async function reload() {
           const data = await request('externalSensorOptions', {});
           const link = data.link;
-          fill(el('energy-meter'), data.meters, link?.id, false);
+          currentMeter = link?.id || '';
+          fill(el('energy-meter'), data.meters, currentMeter, false);
           el('energy-state').textContent = link
             ? link.name +
               ' — ' +
@@ -164,9 +165,6 @@
                   ? t(' · Homey Energy: air conditioner', ' · Homey Energie: airco')
                   : '')
             : t('No energy meter linked', 'Geen energiemeter gekoppeld');
-          el('energy-meter').disabled = !!link;
-          el('link-meter').disabled = !!link;
-          el('unlink-meter').disabled = !link;
           fill(
             el('temperature-sensor'),
             data.temperature,
@@ -181,50 +179,71 @@
           );
           el('recovery-group').hidden = !data.orphaned.length;
           fill(el('orphaned-meter'), data.orphaned, '', false);
+          loaded = true;
         }
         let busy = false;
+        function setInputsDisabled(disabled) {
+          for (const id of [
+            'energy-meter',
+            'temperature-sensor',
+            'humidity-sensor',
+            'orphaned-meter',
+            'recover-meter',
+          ])
+            el(id).disabled = disabled;
+        }
         async function run(work, refresh = true) {
           if (busy) return;
           busy = true;
+          setInputsDisabled(true);
           Homey.showLoadingOverlay();
+          let failure;
           try {
             await work();
-            if (refresh) await reload();
           } catch (error) {
-            Homey.error(error);
-          } finally {
-            busy = false;
-            Homey.hideLoadingOverlay();
+            failure = error;
           }
+          if (refresh) {
+            try {
+              await reload();
+            } catch (error) {
+              loaded = false;
+              failure ||= error;
+            }
+          }
+          busy = false;
+          setInputsDisabled(!loaded);
+          Homey.hideLoadingOverlay();
+          if (failure) Homey.error(failure);
         }
-        el('link-meter').onclick = () =>
-          run(async () => {
-            const id = el('energy-meter').value;
-            if (!id)
-              throw new Error(
-                t(
-                  'Select a dedicated energy meter',
-                  'Selecteer een eigen energiemeter',
-                ),
-              );
-            await request('linkExternalEnergy', {
-              id,
-            });
+
+        // Selection is the action. Clearing the selection unlinks the meter.
+        el('energy-meter').onchange = () => {
+          const id = el('energy-meter').value;
+          if (busy || !loaded || id === currentMeter) return;
+          return run(async () => {
+            if (currentMeter) await request('unlinkExternalEnergy', {});
+            if (id) await request('linkExternalEnergy', {id});
           });
-        el('unlink-meter').onclick = () =>
-          run(() => request('unlinkExternalEnergy', {}));
-        el('save-climate').onclick = () =>
-          run(() =>
-            request('saveExternalClimate', {
-              temperature: ref('temperature-sensor'),
-              humidity: ref('humidity-sensor'),
-            }),
+        };
+        // Apply room-sensor selections immediately as well.
+        function saveClimate() {
+          if (busy || !loaded) return;
+          const temperature = ref('temperature-sensor');
+          const humidity = ref('humidity-sensor');
+          return run(() =>
+            request('saveExternalClimate', {temperature, humidity}),
           );
+        }
+        el('temperature-sensor').onchange = saveClimate;
+        el('humidity-sensor').onchange = saveClimate;
         el('recover-meter').onclick = () =>
           run(() =>
             request('recoverExternalMeter', el('orphaned-meter').value),
           );
-        el('repair-connection').onclick = () => Homey.showView('token_and_key');
+        el('repair-connection').onclick = () => {
+          if (!busy) Homey.showView('token_and_key');
+        };
         el('sensor-done').onclick = () =>
           run(() => request('finishExternalSensors', {}), false);
         run(reload, false);
