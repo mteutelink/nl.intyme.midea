@@ -173,17 +173,14 @@ export class ExternalSensorController {
     };
   }
 
-  private ownExcluded(): boolean {
-    const excluded = this.device.getSettings().energy_exclude;
-    if (typeof excluded !== 'boolean')
-      throw new Error('Cannot read AC Energy exclusion setting');
-    return excluded;
+  private ownExcluded(): Promise<boolean> {
+    return this.api.ownEnergyExcluded(this.owner());
   }
 
   private async setOwnExcluded(excluded: boolean): Promise<void> {
-    if (this.ownExcluded() !== excluded)
+    if ((await this.ownExcluded()) !== excluded)
       await this.device.setSettings({energy_exclude: excluded});
-    if (this.ownExcluded() !== excluded)
+    if ((await this.ownExcluded()) !== excluded)
       throw new Error('Homey did not confirm AC Energy exclusion');
   }
 
@@ -193,7 +190,7 @@ export class ExternalSensorController {
     meterExcluded: boolean,
   ): Promise<void> {
     const acExcluded = !meterExcluded;
-    if (this.ownExcluded() !== acExcluded) {
+    if ((await this.ownExcluded()) !== acExcluded) {
       this.countedBy = undefined;
       await this.host.invalidateEnergy();
       if (!link.readOnly)
@@ -203,7 +200,7 @@ export class ExternalSensorController {
       if (
         !canMeasureEnergy(verified) ||
         verified.settings?.energy_exclude !== meterExcluded ||
-        this.ownExcluded() !== acExcluded
+        (await this.ownExcluded()) !== acExcluded
       )
         throw new Error('Energy ownership changed during verification');
     }
@@ -237,7 +234,7 @@ export class ExternalSensorController {
           await this.host.resetEnergy();
           if (!this.device.hasCapability('measure_power'))
             await this.device.addCapability('measure_power');
-          const priorAcExcluded = this.ownExcluded();
+          const priorAcExcluded = await this.ownExcluded();
           const link: MeterLink = {
             id,
             owner: this.owner(),
@@ -259,7 +256,7 @@ export class ExternalSensorController {
               !canMeasureEnergy(verified) ||
               verified.available !== true ||
               verified.settings?.energy_exclude !== priorExcluded ||
-              this.ownExcluded() !== !priorExcluded
+              (await this.ownExcluded()) !== !priorExcluded
             )
               throw new Error('Energy ownership could not be verified');
             this.writeRecord({...link, phase: 'active'});
@@ -422,7 +419,7 @@ export class ExternalSensorController {
           const migrated: MeterLink = {
             ...link,
             readOnly: true,
-            priorAcExcluded: this.ownExcluded(),
+            priorAcExcluded: await this.ownExcluded(),
           };
           await serializeMeterTransaction(async () => this.writeRecord(migrated));
           await this.confirmEnergyOwner(migrated, meterExcluded);

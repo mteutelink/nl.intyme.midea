@@ -150,13 +150,15 @@ function controllerFixture({meterExcluded = false, acExcluded = false, rejectOwn
   const store = new Map();
   const appSettings = new Map();
   const peers = [];
+  const apiDevices = {[meter.id]: meter};
   const homey = {
     settings: {
       get: key => appSettings.get(key),
       set: (key, value) => appSettings.set(key, value),
     },
     api: {
-      get: async () => meter,
+      get: async path =>
+        path.endsWith('/device') ? apiDevices : apiDevices[path.split('/').at(-1)],
       put: async () => {
         throw new Error('External write attempted');
       },
@@ -164,12 +166,20 @@ function controllerFixture({meterExcluded = false, acExcluded = false, rejectOwn
   };
   const makeDevice = id => {
     const acSettings = {...settings};
+    const sdkSettings = () => ({midea_energy_source: acSettings.midea_energy_source});
+    apiDevices['homey-' + id] = {
+      id: 'homey-' + id,
+      name: id,
+      driverId: 'homey:app:nl.intyme.midea:airco',
+      data: {id},
+      settings: acSettings,
+    };
     const capabilities = new Set(['measure_power']);
     const ac = {
       homey,
       driver: {getDevices: () => peers},
       getData: () => ({id}),
-      getSettings: () => acSettings,
+      getSettings: sdkSettings,
       setSettings: async patch => {
         if ('energy_exclude' in patch) {
           log.push('own-exclude:' + patch.energy_exclude);
@@ -380,4 +390,38 @@ test('legacy restoration verifies only changed settings, never restores a manual
   });
   assert.equal(meter.hidden, false);
   assert.equal(meter.settings.energy_exclude, false);
+});
+
+test('own exclusion comes from the matched Homey device only, never from another Midea or external device', async () => {
+  const ac = {
+    id: 'own-uuid',
+    driverId: 'homey:app:nl.intyme.midea:airco',
+    data: {id: 42},
+    settings: {energy_exclude: false},
+  };
+  const foreign = {
+    ...ac,
+    id: 'foreign-uuid',
+    driverId: 'homey:app:other:airco',
+    settings: {energy_exclude: true},
+  };
+  const devices = {ac, foreign};
+  const createApi = () =>
+    new ExternalSensors({
+      get: async path =>
+        path.endsWith('/device')
+          ? devices
+          : Object.values(devices).find(d => d.id === path.split('/').at(-1)),
+      put: async () => {},
+    });
+  const api = createApi();
+  assert.equal(await api.ownEnergyExcluded('42'), false);
+  ac.settings.energy_exclude = true;
+  assert.equal(await api.ownEnergyExcluded('42'), true);
+  await assert.rejects(createApi().ownEnergyExcluded('43'), /Cannot identify/);
+  devices.duplicate = {...ac, id: 'second-uuid'};
+  await assert.rejects(createApi().ownEnergyExcluded('42'), /Cannot identify/);
+  delete devices.duplicate;
+  delete ac.settings.energy_exclude;
+  await assert.rejects(api.ownEnergyExcluded('42'), /does not expose/);
 });
