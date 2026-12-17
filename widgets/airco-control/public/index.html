@@ -746,6 +746,28 @@
         font-weight: 800;
         line-height: 1;
       }
+      .weather-scene > button.unit-shortcut {
+        top: 4.65%;
+        left: 3.5%;
+        width: 21.9%;
+        height: auto;
+        min-height: 0;
+        display: flex;
+        align-items: flex-start;
+        background: transparent;
+        border-radius: 6px;
+        touch-action: manipulation;
+        z-index: 1;
+      }
+      .unit-shortcut-icon {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .unit-shortcut-icon,
+      .unit-shortcut-icon * {
+        pointer-events: none;
+      }
       .weather-active > button {
         color: white;
       }
@@ -822,6 +844,9 @@
       }
       .weather-scene > button:disabled {
         opacity: 0.35;
+      }
+      .weather-scene > button.unit-shortcut:disabled {
+        opacity: 1;
       }
 
       /* Keep the shortcut above decorative SVG/weather layers; its entire circle is a hit target. */
@@ -1363,8 +1388,7 @@
           target = cap(d, 'target_temperature'),
           inside = cap(d, 'measure_temperature');
         const isOn = power?.value === true;
-        const head = heading(d);
-        if (power) {
+        const powerButton = className => {
           const label =
             data.language === 'nl'
               ? isOn
@@ -1380,13 +1404,19 @@
               event?.stopPropagation?.();
               await command(d, power, !isOn);
             },
-            !d.available || !power.writable || typeof power.value !== 'boolean',
+            !d.available || !power?.writable || typeof power?.value !== 'boolean',
             isOn,
           );
-          button.className = 'power-shortcut';
+          button.className = className;
           button.setAttribute('aria-label', label);
           button.title = label;
-          const glyph = instrument(label, 24, 24);
+          return button;
+        };
+
+        const head = heading(d);
+        if (power) {
+          const button = powerButton('power-shortcut');
+          const glyph = instrument(button.title, 24, 24);
           glyph.setAttribute('class', 'power-shortcut-icon');
           glyph.setAttribute('aria-hidden', 'true');
           draw(glyph, 'path', {
@@ -1443,11 +1473,12 @@
           const ink = weatherActive ? '#fff' : 'var(--ink)';
           if (weatherActive) paintWeather(gauge, weather);
 
-          // Keep the unit graphic in the existing dial, outside the adjustment area.
-          const unit = draw(gauge, 'g', {
-            transform: 'translate(12 8) scale(0.73)',
-            'aria-hidden': 'true',
-          });
+          // The indoor unit is a second power shortcut, just like the stove widget.
+          const unitButton = powerButton('unit-shortcut');
+          const unit = instrument('', 102, 57);
+          unit.setAttribute('class', 'unit-shortcut-icon');
+          unit.setAttribute('aria-hidden', 'true');
+          unitButton.append(unit);
           draw(unit, 'rect', {
             x: 2,
             y: 3,
@@ -1571,6 +1602,7 @@
             gauge,
             minus,
             plus,
+            unitButton,
           );
           minus.classList.add('weather-minus');
           plus.classList.add('weather-plus');

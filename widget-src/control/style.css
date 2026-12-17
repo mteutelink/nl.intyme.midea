@@ -349,6 +349,28 @@ summary {
   font-weight: 800;
   line-height: 1;
 }
+.weather-scene > button.unit-shortcut {
+  top: 4.65%;
+  left: 3.5%;
+  width: 21.9%;
+  height: auto;
+  min-height: 0;
+  display: flex;
+  align-items: flex-start;
+  background: transparent;
+  border-radius: 6px;
+  touch-action: manipulation;
+  z-index: 1;
+}
+.unit-shortcut-icon {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.unit-shortcut-icon,
+.unit-shortcut-icon * {
+  pointer-events: none;
+}
 .weather-active > button {
   color: white;
 }
@@ -425,6 +447,9 @@ summary {
 }
 .weather-scene > button:disabled {
   opacity: 0.35;
+}
+.weather-scene > button.unit-shortcut:disabled {
+  opacity: 1;
 }
 
 /* Keep the shortcut above decorative SVG/weather layers; its entire circle is a hit target. */

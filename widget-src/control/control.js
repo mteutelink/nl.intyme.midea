@@ -7,8 +7,7 @@ function renderDevice(d, compact = false) {
     target = cap(d, 'target_temperature'),
     inside = cap(d, 'measure_temperature');
   const isOn = power?.value === true;
-  const head = heading(d);
-  if (power) {
+  const powerButton = className => {
     const label =
       data.language === 'nl'
         ? isOn
@@ -24,13 +23,19 @@ function renderDevice(d, compact = false) {
         event?.stopPropagation?.();
         await command(d, power, !isOn);
       },
-      !d.available || !power.writable || typeof power.value !== 'boolean',
+      !d.available || !power?.writable || typeof power?.value !== 'boolean',
       isOn,
     );
-    button.className = 'power-shortcut';
+    button.className = className;
     button.setAttribute('aria-label', label);
     button.title = label;
-    const glyph = instrument(label, 24, 24);
+    return button;
+  };
+
+  const head = heading(d);
+  if (power) {
+    const button = powerButton('power-shortcut');
+    const glyph = instrument(button.title, 24, 24);
     glyph.setAttribute('class', 'power-shortcut-icon');
     glyph.setAttribute('aria-hidden', 'true');
     draw(glyph, 'path', {
@@ -87,11 +92,12 @@ function renderDevice(d, compact = false) {
     const ink = weatherActive ? '#fff' : 'var(--ink)';
     if (weatherActive) paintWeather(gauge, weather);
 
-    // Keep the unit graphic in the existing dial, outside the adjustment area.
-    const unit = draw(gauge, 'g', {
-      transform: 'translate(12 8) scale(0.73)',
-      'aria-hidden': 'true',
-    });
+    // The indoor unit is a second power shortcut, just like the stove widget.
+    const unitButton = powerButton('unit-shortcut');
+    const unit = instrument('', 102, 57);
+    unit.setAttribute('class', 'unit-shortcut-icon');
+    unit.setAttribute('aria-hidden', 'true');
+    unitButton.append(unit);
     draw(unit, 'rect', {
       x: 2,
       y: 3,
@@ -215,6 +221,7 @@ function renderDevice(d, compact = false) {
       gauge,
       minus,
       plus,
+      unitButton,
     );
     minus.classList.add('weather-minus');
     plus.classList.add('weather-plus');
