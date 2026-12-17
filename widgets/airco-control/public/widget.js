@@ -26,10 +26,6 @@ const dictionary = {
     'Change rejected or not confirmed.',
     'Wijziging geweigerd of niet bevestigd.',
   ],
-  saved: [
-    'Command accepted; reading back state.',
-    'Commando geaccepteerd; status wordt uitgelezen.',
-  ],
   refresh: ['Refresh', 'Vernieuwen'],
   comfort: ['Comfort', 'Comfort'],
   noFeature: [
@@ -89,7 +85,6 @@ const dictionary = {
   sensors: ['Sensors', 'Sensoren'],
   controls: ['Controls', 'Bediening'],
   energyCount: ['Reporting devices', 'Rapporterende apparaten'],
-  pending: ['Working…', 'Bezig…'],
 };
 
 function tr(k) {
@@ -909,12 +904,12 @@ let refreshing = false,
 async function runAction(path, body) {
   if (busy) return;
   busy = true;
-  notice.textContent = tr('pending');
+  notice.textContent = '';
+  snapshotFailed = false;
   render();
   try {
     await H.api('POST', path, {instance, ...body});
     if (path === '/selection') pickerOpen = false;
-    notice.textContent = path === '/selection' ? '' : tr('saved');
   } catch (error) {
     console.error('Midea widget action failed', error);
     notice.textContent =

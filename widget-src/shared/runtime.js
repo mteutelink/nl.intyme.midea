@@ -18,12 +18,12 @@ let refreshing = false,
 async function runAction(path, body) {
   if (busy) return;
   busy = true;
-  notice.textContent = tr('pending');
+  notice.textContent = '';
+  snapshotFailed = false;
   render();
   try {
     await H.api('POST', path, {instance, ...body});
     if (path === '/selection') pickerOpen = false;
-    notice.textContent = path === '/selection' ? '' : tr('saved');
   } catch (error) {
     console.error('Midea widget action failed', error);
     notice.textContent =
