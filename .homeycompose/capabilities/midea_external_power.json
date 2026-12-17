@@ -1,0 +1,17 @@
+{
+  "type": "number",
+  "title": {
+    "en": "External power",
+    "nl": "Extern vermogen"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "decimals": 1,
+  "units": {
+    "en": "W",
+    "nl": "W"
+  },
+  "icon": "/assets/capabilities/midea_external_power.svg"
+}

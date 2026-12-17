@@ -35,6 +35,8 @@ function fixture(id = 42, failure) {
   };
 
   class HomeyDevice {
+    homey = {api: {}, settings: {get: () => undefined}};
+
     getData() {
       return {id: 42};
     }
@@ -63,21 +65,9 @@ function fixture(id = 42, failure) {
     require: name =>
       name === 'homey'
         ? {default: {Device: HomeyDevice}}
-        : name === './control/climate-control' ||
-            name === './connection/address-recovery' ||
-            name === './telemetry/freshness' ||
-            name === './telemetry/diagnostics' ||
-            name === './control/state-mapping'
+        : name.startsWith('./')
           ? require('../.homeybuild/drivers/airco/' + name.slice(2))
-          : name === './energy-estimate'
-            ? require('../.homeybuild/drivers/airco/energy-estimate')
-            : name === './filter-maintenance'
-              ? require('../.homeybuild/drivers/airco/filter-maintenance')
-              : name === './flow-comparisons'
-                ? require('../.homeybuild/drivers/airco/flow-comparisons')
-                : name === './feature-manager'
-                  ? require('../.homeybuild/drivers/airco/feature-manager')
-                  : library,
+          : library,
   });
   const device = new mod.exports();
   device._device = {
@@ -131,3 +121,98 @@ for (const message of ['LAN request timed out', 'Authentication failed']) {
     assert(!f.oldClosed());
   });
 }
+
+test('absent airco stops polling after the configured failure limit and requires Repair', async () => {
+  const f = fixture();
+  const d = f.device;
+  let tick;
+  let reads = 0;
+  let discoveries = 0;
+  let cleared = 0;
+  let unavailable;
+  d.homey.setInterval = fn => {
+    tick = fn;
+    return 1;
+  };
+  d.homey.clearInterval = id => {
+    assert.equal(id, 1);
+    cleared++;
+  };
+  d.getSettings = () => ({midea_energy_source: 'disabled'});
+  d.getName = () => 'Test AC';
+  d.log = d.error = () => {};
+  d.setUnavailable = async message => {
+    unavailable = message;
+  };
+  d._invalidateOutdoorEnergy = async () => {};
+  d._diagnostics.ready = true;
+  d._maximumFailureCount = 2;
+  d._readMideaStateUnlocked = async () => {
+    reads++;
+    throw new Error('Airco absent');
+  };
+  d.recoverAddress = async () => {
+    discoveries++;
+    return false;
+  };
+  d._initializePolling(15);
+  await tick();
+  assert.equal(reads, 1);
+  assert.equal(discoveries, 1);
+  assert.equal(cleared, 0);
+  assert.equal(d._diagnostics.ready, true);
+  await tick();
+  assert.equal(reads, 2);
+  assert.equal(discoveries, 1, 'No repeated network discovery');
+  assert.equal(cleared, 1);
+  assert.equal(d._diagnostics.ready, false);
+  assert(f.oldClosed());
+  assert.match(unavailable, /Repair to reconnect/);
+  await tick();
+  assert.equal(reads, 2, 'An already queued tick cannot reconnect');
+  await assert.rejects(d.readMideaState(), /Repair to reconnect/);
+  assert.equal(reads, 2, 'Flow conditions cannot reconnect an absent device');
+  d.onInit = async () => {
+    throw new Error('unexpected restart');
+  };
+  await d.onSettings({
+    oldSettings: {},
+    newSettings: {
+      polling_interval: 30,
+      max_number_of_errors_before_device_unavailable: 5,
+    },
+    changedKeys: [
+      'polling_interval',
+      'max_number_of_errors_before_device_unavailable',
+    ],
+  });
+  assert.equal(
+    d._intervalId,
+    undefined,
+    'Changing settings does not restart polling',
+  );
+});
+
+test('live Flow reads wait for the same serialized device queue as commands', async () => {
+  const {device: d} = fixture();
+  d._diagnostics.ready = true;
+  let release;
+  let reads = 0;
+  d._readMideaStateUnlocked = async () => {
+    reads++;
+    return 'reported state';
+  };
+  const pending = d._serial(
+    () =>
+      new Promise(resolve => {
+        release = resolve;
+      }),
+  );
+  const read = d.readMideaState();
+  await Promise.resolve();
+  assert.equal(reads, 0);
+  release();
+  await pending;
+  assert.equal(await read, 'reported state');
+  assert.equal(reads, 1);
+});

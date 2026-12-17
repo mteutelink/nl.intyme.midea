@@ -152,6 +152,14 @@ export function extendedTasks(
       read: async () => {
         const r = await new GetPowerUsageCommand(device, format).execute();
         const readings: Reading[] = [];
+        // Some appliances reply with an all-zero placeholder even under load.
+        // Do not publish it as a valid native power/energy measurement.
+        if (
+          r.realTimePower === 0 &&
+          r.totalEnergy === 0 &&
+          r.currentEnergy === 0
+        )
+          return readings;
         if (numeric(r.realTimePower))
           readings.push(['measure_power', r.realTimePower]);
         if (numeric(r.totalEnergy))
@@ -222,8 +230,8 @@ export function extendedTasks(
       1,
       {
         compressorFrequency: 'measure_compressor_frequency',
-        compressorCurrent: 'measure_current',
-        compressorVoltage: 'measure_voltage',
+        compressorCurrent: 'measure_compressor_current',
+        compressorVoltage: 'measure_compressor_voltage',
         targetCompressorFrequency: 'measure_compressor_target_frequency',
         indoorCoilTemperature: 'measure_coil_temperature_indoor',
         outdoorCoilTemperature: 'measure_coil_temperature_outdoor',
@@ -262,7 +270,8 @@ export function extendedTasks(
     if (
       settings[setting] === true ||
       settings.midea_auto_telemetry === true ||
-      (group === 7 && source === 'outdoor')
+      (group === 7 &&
+        (source === 'outdoor' || settings.midea_auto_energy === true))
     )
       tasks.push({
         key: 'telemetry.' + group,

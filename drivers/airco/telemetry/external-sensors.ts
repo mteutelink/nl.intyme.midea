@@ -1,0 +1,183 @@
+/** Local Homey Web API device adapter. No external service or npm dependency. */
+export const METER_JOURNAL = 'mideaExternalMeterJournalV1';
+export const CLIMATE_STORE = 'mideaExternalClimateV1';
+export const EXTERNAL_POLL_SECONDS = 15;
+export const EXTERNAL_POWER = 'midea_external_power';
+export const EXTERNAL_ENERGY = 'midea_external_energy';
+
+type HomeyDevice = {
+  id: string;
+  name: string;
+  driverId?: string;
+  ownerUri?: string;
+  class?: string;
+  virtualClass?: string;
+  zone?: string;
+  available?: boolean;
+  hidden?: boolean;
+  settings?: Record<string, unknown>;
+  energy?: {cumulative?: unknown};
+  capabilities?: string[];
+  capabilitiesObj?: Record<
+    string,
+    {value?: unknown; lastUpdated?: string | number}
+  >;
+};
+
+export type SensorRef = {id: string; capability: string};
+export type ClimateLinks = {temperature?: SensorRef; humidity?: SensorRef};
+export type MeterLink = {
+  id: string;
+  owner: string;
+  name: string;
+  phase: 'pending' | 'active' | 'restoring';
+  priorExcluded?: boolean; // Pre-release legacy records only.
+  readOnly?: true;
+  priorHidden?: boolean;
+  hide?: boolean;
+  previousSource: string;
+};
+export type MeterJournal = Record<string, MeterLink>;
+
+/** Only legacy properties that the app could actually have changed need restoring. */
+export function needsMeterRestore(link: MeterLink): boolean {
+  return (
+    !link.readOnly &&
+    (link.priorExcluded === false ||
+      (link.hide === true && link.priorHidden === false))
+  );
+}
+
+type LocalApi = {
+  get(uri: string): Promise<any>;
+};
+
+let transactionTail: Promise<void> = Promise.resolve();
+
+export function serializeMeterTransaction<T>(
+  work: () => Promise<T>,
+): Promise<T> {
+  const operation = transactionTail.then(work, work);
+  transactionTail = operation.then(
+    (): void => undefined,
+    (): void => undefined,
+  );
+  return operation;
+}
+
+const validId = (id: unknown): id is string =>
+  typeof id === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(id);
+
+export function isExternalDevice(device: HomeyDevice): boolean {
+  return (
+    validId(device?.id) &&
+    ![device.driverId, device.ownerUri].some(
+      value => typeof value === 'string' && value.includes('nl.intyme.midea'),
+    )
+  );
+}
+
+export function canMeasureEnergy(device: HomeyDevice): boolean {
+  return (
+    isExternalDevice(device) &&
+    device.capabilities?.includes('measure_power') === true &&
+    device.settings?.energy_cumulative_include !== true &&
+    !['solarpanel', 'battery', 'car', 'evcharger'].includes(
+      device.virtualClass || device.class || '',
+    ) &&
+    !(
+      device.energy?.cumulative === true &&
+      device.settings?.energy_cumulative_include !== false
+    )
+  );
+}
+
+export function supportsSensor(
+  device: HomeyDevice,
+  capability: string,
+  base: string,
+): boolean {
+  return (
+    isExternalDevice(device) &&
+    (capability === base || capability.startsWith(base + '.')) &&
+    device.capabilities?.includes(capability) === true
+  );
+}
+
+export function readSensorValue(
+  device: HomeyDevice,
+  capability: string,
+  now: number,
+  maxAgeMs: number,
+  min: number,
+  max: number,
+): number | undefined {
+  if (device.available !== true) return undefined;
+  const entry = device.capabilitiesObj?.[capability];
+  const value = entry?.value;
+  if (
+    typeof value !== 'number' ||
+    !Number.isFinite(value) ||
+    value < min ||
+    value > max
+  )
+    return undefined;
+  if (Number.isFinite(maxAgeMs)) {
+    const timestamp =
+      typeof entry?.lastUpdated === 'number'
+        ? entry.lastUpdated
+        : Date.parse(entry?.lastUpdated || '');
+    if (
+      !Number.isFinite(timestamp) ||
+      timestamp > now + 5000 ||
+      now - timestamp > maxAgeMs
+    )
+      return undefined;
+  }
+  return value;
+}
+
+export class ExternalSensors {
+  constructor(private readonly api: LocalApi) {}
+
+  private path(id: string): string {
+    if (!validId(id)) throw new Error('Invalid Homey device ID');
+    return '/manager/devices/device/' + encodeURIComponent(id);
+  }
+
+  async list(): Promise<HomeyDevice[]> {
+    const devices = await this.api.get('/manager/devices/device');
+    if (!devices || typeof devices !== 'object')
+      throw new Error('Homey device list unavailable');
+    return Object.values(devices as Record<string, HomeyDevice>).filter(
+      isExternalDevice,
+    );
+  }
+
+  async get(id: string): Promise<HomeyDevice> {
+    const device = (await this.api.get(this.path(id))) as HomeyDevice;
+    if (!device || device.id !== id || !isExternalDevice(device))
+      throw new Error(
+        'External sensor unavailable or belongs to the Midea app',
+      );
+    return device;
+  }
+
+  /** Older test builds tried to change meter settings. Never write them again.
+   * Keep their record until the user has restored the original settings.
+   */
+  async verifyLegacyRestore(link: MeterLink): Promise<void> {
+    if (!needsMeterRestore(link)) return;
+    const device = await this.get(link.id);
+    if (
+      (link.priorExcluded === false &&
+        device.settings?.energy_exclude !== false) ||
+      (link.hide === true &&
+        link.priorHidden === false &&
+        device.hidden !== false)
+    )
+      throw new Error(
+        'Restore the original Energy exclusion and visibility in the meter settings, then retry unlink.',
+      );
+  }
+}

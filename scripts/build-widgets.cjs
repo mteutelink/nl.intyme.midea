@@ -3,6 +3,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
 const widgets = path.join(root, 'widgets');
+const buildRoot = path.join(root, '.homeybuild');
+
+// Homey CLI supplies the packaged manifest. A standalone npm build also
+// needs it because widget capability metadata is read from app.json.
+fs.mkdirSync(buildRoot, {recursive: true});
+const builtManifest = path.join(buildRoot, 'app.json');
+if (!fs.existsSync(builtManifest))
+  fs.copyFileSync(path.join(root, 'app.json'), builtManifest);
 
 function indent(text) {
   return text
@@ -72,7 +80,7 @@ ${indent(js)}
   </body>
 </html>
 `;
-  const target = path.join(root, '.homeybuild', 'widgets', name, 'public');
+  const target = path.join(buildRoot, 'widgets', name, 'public');
   fs.mkdirSync(target, {recursive: true});
   // Homey CLI copies assets before invoking npm run build.
   // Generate source and packaged versions; preserve old URLs for cached views.

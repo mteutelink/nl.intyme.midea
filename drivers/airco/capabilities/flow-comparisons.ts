@@ -180,12 +180,12 @@ export const COMPARISON_SPECS: Spec[] = [
     kind: 'number',
   },
   {
-    capability: 'measure_current',
+    capability: 'measure_compressor_current',
     base: 'midea_flow_measure_current',
     kind: 'number',
   },
   {
-    capability: 'measure_voltage',
+    capability: 'measure_compressor_voltage',
     base: 'midea_flow_measure_voltage',
     kind: 'number',
   },

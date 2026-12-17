@@ -1,10 +1,15 @@
-// Render the real widgets with a deterministic, offline Homey SDK fixture.
+// Browser regression screenshots only; never overwrite App Store preview artwork.
 const {chromium} = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const assert = require('node:assert/strict');
 const {capMeta} = require('../lib/widget-service');
 const root = path.join(__dirname, '..');
+const screenshotDir = process.env.WIDGET_SCREENSHOT_DIR
+  ? path.resolve(process.env.WIDGET_SCREENSHOT_DIR)
+  : fs.mkdtempSync(path.join(os.tmpdir(), 'midea-widget-screenshots-'));
+fs.mkdirSync(screenshotDir, {recursive: true});
 const kinds = ['control', 'maintenance', 'technical'];
 const state = {
   onoff: true,
@@ -22,8 +27,8 @@ const state = {
   measure_fan_speed_indoor: 1064,
   measure_fan_speed_outdoor: 752,
   measure_compressor_frequency: 36,
-  measure_current: 3,
-  measure_voltage: 232,
+  measure_compressor_current: 3,
+  measure_compressor_voltage: 232,
   measure_discharge_temperature: 52,
   measure_outdoor_unit_power: 620,
   measure_compressor_runtime: 512,
@@ -147,39 +152,52 @@ async function main() {
             b.style.top = (300 - h * scale) / 2 + 'px';
           });
           if (kind === 'control') {
-            const shortcut = page.locator('button.power-shortcut');
-            const hit = await shortcut.evaluate(button => {
-              const b = button.getBoundingClientRect();
-              const top = document.elementFromPoint(
-                b.x + b.width / 2,
-                b.y + b.height / 2,
+            for (const selector of [
+              'button.power-shortcut',
+              'button.unit-shortcut',
+            ]) {
+              const shortcut = page.locator(selector);
+              const hit = await shortcut.evaluate(button => {
+                const b = button.getBoundingClientRect();
+                const top = document.elementFromPoint(
+                  b.x + b.width / 2,
+                  b.y + b.height / 2,
+                );
+                return top === button || button.contains(top);
+              });
+              assert(
+                hit,
+                'Power shortcut must be the topmost clickable element',
               );
-              return top === button || button.contains(top);
-            });
-            assert(hit, 'Power shortcut must be the topmost clickable element');
-            await shortcut.click({timeout: 5000});
-            await page
-              .locator('button.power-shortcut[aria-pressed="false"]')
-              .waitFor({timeout: 5000});
-            await shortcut.click({timeout: 5000});
-            await page
-              .locator('button.power-shortcut[aria-pressed="true"]')
-              .waitFor({timeout: 5000});
-            console.log(
-              'Verified actual browser hit-testing and power off/on (' +
-                theme +
-                ')',
-            );
+              await shortcut.click({timeout: 5000});
+              await page
+                .locator('button.power-shortcut[aria-pressed="false"]')
+                .waitFor({timeout: 5000});
+              await shortcut.click({timeout: 5000});
+              await page
+                .locator('button.power-shortcut[aria-pressed="true"]')
+                .waitFor({timeout: 5000});
+              console.log(
+                'Verified actual browser hit-testing and power off/on (' +
+                  theme +
+                  ', ' +
+                  selector +
+                  ')',
+              );
+            }
             await page.evaluate(() => {
               document.getElementById('notice').textContent = '';
             });
           }
           await page.screenshot({
-            path: path.join(dir, 'preview-' + theme + '.png'),
+            path: path.join(
+              screenshotDir,
+              'airco-' + kind + '-' + theme + '.png',
+            ),
             animations: 'disabled',
           });
           console.log(
-            'Rendered ' + kind + ' ' + theme + ' (collapsed, 480x300)',
+            'Captured diagnostic screenshot of ' + kind + ' ' + theme,
           );
         } finally {
           await page.close();

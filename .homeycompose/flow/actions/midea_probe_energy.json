@@ -1,0 +1,28 @@
+{
+  "id": "midea_probe_energy",
+  "title": {
+    "en": "Probe native energy data",
+    "nl": "Native energiegegevens onderzoeken"
+  },
+  "hint": {
+    "en": "Read-only diagnostic of C1 group 4; returns raw energy bytes and candidate decodings without changing energy values.",
+    "nl": "Alleen-lezen diagnose van C1 groep 4; geeft ruwe energiedata en mogelijke decoderingen terug zonder energiemetingen te wijzigen."
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=airco&capabilities=onoff"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "report",
+      "type": "string",
+      "title": {
+        "en": "Energy diagnostic (JSON)",
+        "nl": "Energiediagnose (JSON)"
+      }
+    }
+  ]
+}

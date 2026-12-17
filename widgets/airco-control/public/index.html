@@ -416,19 +416,22 @@
       }
       button.power-shortcut {
         box-sizing: border-box;
-        width: 34px;
-        height: 34px;
-        min-width: 34px;
-        min-height: 34px;
-        max-width: 34px;
-        max-height: 34px;
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        min-height: 32px;
+        max-width: 32px;
+        max-height: 32px;
         padding: 0;
         border-radius: 50%;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        flex: 0 0 34px;
+        flex: 0 0 32px;
         align-self: center;
+        font-family: revert;
+        font-size: 21px;
+        font-weight: 400;
         line-height: 1;
         background: var(--panel);
         border: 1px solid var(--line);
@@ -437,14 +440,13 @@
       }
       .power-shortcut-icon {
         display: block;
-        width: 19px;
-        height: 19px;
+        line-height: 1;
         pointer-events: none;
       }
       button.power-shortcut[aria-pressed='true'] {
-        background: var(--green);
-        border-color: var(--green);
-        color: #fff;
+        background: var(--panel);
+        border-color: var(--line);
+        color: var(--green);
       }
       button.power-shortcut:disabled {
         opacity: 0.45;
@@ -746,6 +748,28 @@
         font-weight: 800;
         line-height: 1;
       }
+      .weather-scene > button.unit-shortcut {
+        top: 4.65%;
+        left: 3.5%;
+        width: 21.9%;
+        height: auto;
+        min-height: 0;
+        display: flex;
+        align-items: flex-start;
+        background: transparent;
+        border-radius: 6px;
+        touch-action: manipulation;
+        z-index: 1;
+      }
+      .unit-shortcut-icon {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .unit-shortcut-icon,
+      .unit-shortcut-icon * {
+        pointer-events: none;
+      }
       .weather-active > button {
         color: white;
       }
@@ -800,10 +824,19 @@
           transform: translate(-15px, 60px);
         }
       }
+      .flow-motion {
+        animation: flow-shift 1.4s linear infinite;
+      }
+      @keyframes flow-shift {
+        to {
+          stroke-dashoffset: -22;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         .weather-cloud,
         .weather-snow,
-        .weather-rain {
+        .weather-rain,
+        .flow-motion {
           animation: none;
         }
       }
@@ -813,6 +846,9 @@
       }
       .weather-scene > button:disabled {
         opacity: 0.35;
+      }
+      .weather-scene > button.unit-shortcut:disabled {
+        opacity: 1;
       }
 
       /* Keep the shortcut above decorative SVG/weather layers; its entire circle is a hit target. */
@@ -877,10 +913,6 @@
           'Change rejected or not confirmed.',
           'Wijziging geweigerd of niet bevestigd.',
         ],
-        saved: [
-          'Command accepted; reading back state.',
-          'Commando geaccepteerd; status wordt uitgelezen.',
-        ],
         refresh: ['Refresh', 'Vernieuwen'],
         comfort: ['Comfort', 'Comfort'],
         noFeature: [
@@ -940,7 +972,6 @@
         sensors: ['Sensors', 'Sensoren'],
         controls: ['Controls', 'Bediening'],
         energyCount: ['Reporting devices', 'Rapporterende apparaten'],
-        pending: ['Working…', 'Bezig…'],
       };
 
       function tr(k) {
@@ -1353,16 +1384,9 @@
           mode = cap(d, 'thermostat_mode'),
           target = cap(d, 'target_temperature'),
           inside = cap(d, 'measure_temperature');
-        const state = !d.available
-          ? tr('offline')
-          : power?.value === false
-            ? tr('off')
-            : power?.value === true
-              ? fmt(mode)
-              : tr('unknown');
-        const head = heading(d);
-        if (power) {
-          const isOn = power.value === true;
+        const isOn = power?.value === true;
+
+        const powerButton = className => {
           const label =
             data.language === 'nl'
               ? isOn
@@ -1378,28 +1402,28 @@
               event?.stopPropagation?.();
               await command(d, power, !isOn);
             },
-            !d.available || !power.writable || typeof power.value !== 'boolean',
+            !d.available || !power?.writable || typeof power?.value !== 'boolean',
             isOn,
           );
-          button.className = 'power-shortcut';
+          button.className = className;
           button.setAttribute('aria-label', label);
           button.title = label;
-          const glyph = instrument(label, 24, 24);
-          glyph.setAttribute('class', 'power-shortcut-icon');
+          return button;
+        };
+
+        const head = heading(d);
+        if (power) {
+          const button = powerButton('power-shortcut');
+          const glyph = el('span', 'power-shortcut-icon', '⏻');
           glyph.setAttribute('aria-hidden', 'true');
-          draw(glyph, 'path', {
-            d: 'M12 3 V12 M6.2 6.2 A8 8 0 1 0 17.8 6.2',
-            fill: 'none',
-            stroke: 'currentColor',
-            'stroke-width': 2,
-            'stroke-linecap': 'round',
-          });
           button.append(glyph);
           head.append(button);
         }
         wrap.append(head);
-        if (!d.available || power?.value !== true)
-          wrap.append(el('small', 'sub control-state', state));
+        if (!d.available || typeof power?.value !== 'boolean')
+          wrap.append(
+            el('small', 'sub control-state', tr(d.available ? 'unknown' : 'offline')),
+          );
         const readings = el('div', 'row compact-readings');
         const outside = cap(d, 'measure_temperature.outside');
         const middle = el('div', 'stack grow');
@@ -1418,27 +1442,66 @@
               '; ' +
               tr('target') +
               ' ' +
-              fmt(target),
+              fmt(target) +
+              '; ' +
+              tr(isOn ? 'on' : power?.value === false ? 'off' : 'unknown'),
             340,
             172,
           );
           gauge.classList.add('weather-dial');
           const weather = settings.weather_background !== false ? data.weather : null;
           const weatherActive = weather && Number.isFinite(weather.code);
-          const night = weatherActive && weather.isDay === false;
-          const color =
-            power?.value === true
-              ? {
-                  heat: '#f3a14c',
-                  cool: '#83baff',
-                  dry: '#70d4cb',
-                  auto: '#7ac5a2',
-                  fan: '#aab6c6',
-                  fan_only: '#aab6c6',
-                }[mode?.value] || '#b7c8dd'
-              : '#aab6c6';
+          const colors = {
+            heat: '#f3a14c',
+            cool: '#83baff',
+            dry: '#70d4cb',
+            auto: '#7ac5a2',
+            fan: '#aab6c6',
+            fan_only: '#aab6c6',
+          };
+          const color = isOn ? colors[mode?.value] || '#b7c8dd' : '#aab6c6';
           const ink = weatherActive ? '#fff' : 'var(--ink)';
           if (weatherActive) paintWeather(gauge, weather);
+
+          // The indoor unit is a second power shortcut, just like the stove widget.
+          const unitButton = powerButton('unit-shortcut');
+          const unit = instrument('', 102, 57);
+          unit.setAttribute('class', 'unit-shortcut-icon');
+          unit.setAttribute('aria-hidden', 'true');
+          unitButton.append(unit);
+          draw(unit, 'rect', {
+            x: 2,
+            y: 3,
+            width: 98,
+            height: 29,
+            rx: 6,
+            fill: isOn ? '#e1e6eb' : '#9daab9',
+          });
+          draw(unit, 'path', {
+            d: 'M8 24 H94',
+            stroke: '#606b78',
+            'stroke-width': 6,
+            'stroke-linecap': 'round',
+          });
+          draw(unit, 'circle', {
+            cx: 88,
+            cy: 12,
+            r: 3,
+            fill: isOn ? 'var(--green)' : '#737e8b',
+          });
+          const fan = cap(d, 'measure_fan_speed_indoor');
+          if (isOn && Number.isFinite(fan?.value) && fan.value > 0) {
+            for (const x of [18, 40, 62, 84])
+              draw(unit, 'path', {
+                d: 'M' + x + ' 35 q-5 8 0 17',
+                stroke: color,
+                fill: 'none',
+                'stroke-width': 2.5,
+                'stroke-linecap': 'round',
+                'stroke-dasharray': '5 3',
+                class: 'flow-motion',
+              });
+          }
           const min = target.min,
             max = target.max;
 
@@ -1529,6 +1592,7 @@
             gauge,
             minus,
             plus,
+            unitButton,
           );
           minus.classList.add('weather-minus');
           plus.classList.add('weather-plus');
@@ -1690,8 +1754,6 @@
           wrap.append(details);
         }
         if (!compact) {
-          const extras = tiles(d, ['measure_humidity']);
-          if (extras) wrap.append(extras);
           const comfort = comfortControls(d, false);
           if (comfort.className === 'controls') {
             const details = wrap.querySelector('.airflow-details');
@@ -1722,12 +1784,12 @@
       async function runAction(path, body) {
         if (busy) return;
         busy = true;
-        notice.textContent = tr('pending');
+        notice.textContent = '';
+        snapshotFailed = false;
         render();
         try {
           await H.api('POST', path, {instance, ...body});
           if (path === '/selection') pickerOpen = false;
-          notice.textContent = path === '/selection' ? '' : tr('saved');
         } catch (error) {
           console.error('Midea widget action failed', error);
           notice.textContent =

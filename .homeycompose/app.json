@@ -1,6 +1,6 @@
 {
   "id": "nl.intyme.midea",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "bugs": {
     "url": "https://github.com/mteutelink/nl.intyme.midea/issues"
   },
@@ -21,7 +21,8 @@
     "climate"
   ],
   "permissions": [
-    "homey:manager:geolocation"
+    "homey:manager:geolocation",
+    "homey:manager:api"
   ],
   "images": {
     "small": "/assets/images/app-small.png",
