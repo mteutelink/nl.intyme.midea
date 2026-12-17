@@ -235,3 +235,26 @@ test('widget capability metadata uses the composed manifest and preserves fan pe
     'measure_temperature.outside', 'measure_power', 'meter_power', 'measure_humidity'])
     assert(defs[id], id);
 });
+
+test('control widget only animates from fresh indoor fan telemetry', () => {
+  const {homey, devices} = fixture();
+  const id = 'measure_fan_speed_indoor',
+    dev = devices[0],
+    has = dev.hasCapability,
+    get = dev.getCapabilityValue,
+    list = dev.getCapabilities;
+  dev.hasCapability = key => key === id || has(key);
+  dev.getCapabilityValue = key => (key === id ? 750 : get(key));
+  dev.getCapabilities = () => [...list(), id];
+  dev.isMideaTelemetryFresh = key => key !== id;
+  service.setSelection(homey, 'control', 'fan-status', ['a']);
+
+  const read = () =>
+    service.snapshot(homey, 'control', 'fan-status').devices[0].capabilities;
+
+  assert.equal(read()[id].value, null);
+  assert.equal(read()[id].stale, true);
+  assert.equal(read().onoff.value, true);
+  dev.isMideaTelemetryFresh = () => true;
+  assert.equal(read()[id].value, 750);
+});

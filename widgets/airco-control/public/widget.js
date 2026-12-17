@@ -502,16 +502,9 @@ function renderDevice(d, compact = false) {
     mode = cap(d, 'thermostat_mode'),
     target = cap(d, 'target_temperature'),
     inside = cap(d, 'measure_temperature');
-  const state = !d.available
-    ? tr('offline')
-    : power?.value === false
-      ? tr('off')
-      : power?.value === true
-        ? fmt(mode)
-        : tr('unknown');
+  const isOn = power?.value === true;
   const head = heading(d);
   if (power) {
-    const isOn = power.value === true;
     const label =
       data.language === 'nl'
         ? isOn
@@ -547,8 +540,10 @@ function renderDevice(d, compact = false) {
     head.append(button);
   }
   wrap.append(head);
-  if (!d.available || power?.value !== true)
-    wrap.append(el('small', 'sub control-state', state));
+  if (!d.available || typeof power?.value !== 'boolean')
+    wrap.append(
+      el('small', 'sub control-state', tr(d.available ? 'unknown' : 'offline')),
+    );
   const readings = el('div', 'row compact-readings');
   const outside = cap(d, 'measure_temperature.outside');
   const middle = el('div', 'stack grow');
@@ -567,27 +562,65 @@ function renderDevice(d, compact = false) {
         '; ' +
         tr('target') +
         ' ' +
-        fmt(target),
+        fmt(target) +
+        '; ' +
+        tr(isOn ? 'on' : power?.value === false ? 'off' : 'unknown'),
       340,
       172,
     );
     gauge.classList.add('weather-dial');
     const weather = settings.weather_background !== false ? data.weather : null;
     const weatherActive = weather && Number.isFinite(weather.code);
-    const night = weatherActive && weather.isDay === false;
-    const color =
-      power?.value === true
-        ? {
-            heat: '#f3a14c',
-            cool: '#83baff',
-            dry: '#70d4cb',
-            auto: '#7ac5a2',
-            fan: '#aab6c6',
-            fan_only: '#aab6c6',
-          }[mode?.value] || '#b7c8dd'
-        : '#aab6c6';
+    const colors = {
+      heat: '#f3a14c',
+      cool: '#83baff',
+      dry: '#70d4cb',
+      auto: '#7ac5a2',
+      fan: '#aab6c6',
+      fan_only: '#aab6c6',
+    };
+    const color = isOn ? colors[mode?.value] || '#b7c8dd' : '#aab6c6';
     const ink = weatherActive ? '#fff' : 'var(--ink)';
     if (weatherActive) paintWeather(gauge, weather);
+
+    // Keep the unit graphic in the existing dial, outside the adjustment area.
+    const unit = draw(gauge, 'g', {
+      transform: 'translate(12 8) scale(0.73)',
+      'aria-hidden': 'true',
+    });
+    draw(unit, 'rect', {
+      x: 2,
+      y: 3,
+      width: 98,
+      height: 29,
+      rx: 6,
+      fill: isOn ? '#e1e6eb' : '#9daab9',
+    });
+    draw(unit, 'path', {
+      d: 'M8 24 H94',
+      stroke: '#606b78',
+      'stroke-width': 6,
+      'stroke-linecap': 'round',
+    });
+    draw(unit, 'circle', {
+      cx: 88,
+      cy: 12,
+      r: 3,
+      fill: isOn ? 'var(--green)' : '#737e8b',
+    });
+    const fan = cap(d, 'measure_fan_speed_indoor');
+    if (isOn && Number.isFinite(fan?.value) && fan.value > 0) {
+      for (const x of [18, 40, 62, 84])
+        draw(unit, 'path', {
+          d: 'M' + x + ' 35 q-5 8 0 17',
+          stroke: color,
+          fill: 'none',
+          'stroke-width': 2.5,
+          'stroke-linecap': 'round',
+          'stroke-dasharray': '5 3',
+          class: 'flow-motion',
+        });
+    }
     const min = target.min,
       max = target.max;
 
@@ -839,8 +872,6 @@ function renderDevice(d, compact = false) {
     wrap.append(details);
   }
   if (!compact) {
-    const extras = tiles(d, ['measure_humidity']);
-    if (extras) wrap.append(extras);
     const comfort = comfortControls(d, false);
     if (comfort.className === 'controls') {
       const details = wrap.querySelector('.airflow-details');

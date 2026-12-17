@@ -409,18 +409,18 @@ button[aria-pressed='true'] {
 }
 button.power-shortcut {
   box-sizing: border-box;
-  width: 34px;
-  height: 34px;
-  min-width: 34px;
-  min-height: 34px;
-  max-width: 34px;
-  max-height: 34px;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  max-width: 32px;
+  max-height: 32px;
   padding: 0;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 34px;
+  flex: 0 0 32px;
   align-self: center;
   line-height: 1;
   background: var(--panel);
@@ -793,10 +793,19 @@ summary {
     transform: translate(-15px, 60px);
   }
 }
+.flow-motion {
+  animation: flow-shift 1.4s linear infinite;
+}
+@keyframes flow-shift {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .weather-cloud,
   .weather-snow,
-  .weather-rain {
+  .weather-rain,
+  .flow-motion {
     animation: none;
   }
 }
