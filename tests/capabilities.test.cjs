@@ -249,6 +249,10 @@ test('unreported temperature and frost fields never reset Homey readings to zero
       return true;
     }
 
+    getSettings() {
+      return {};
+    }
+
     getCapabilityOptions() {
       return {};
     }
@@ -428,6 +432,7 @@ test('optional controls never optimistically write missing Homey capabilities', 
     );
     const device = new mod.exports();
     device.getSettings = () => ({});
+    device._diagnostics.ready = true;
     device._capabilities = caps({
       [feature]: true,
       coolMode: mode === 2,

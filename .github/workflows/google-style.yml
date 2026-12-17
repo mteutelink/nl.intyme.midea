@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   check-format:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/feature/2.1.0' || github.event.head_commit.message != 'Format and verify release sources'
+    if: github.event_name != 'push' || (github.ref != 'refs/heads/feature/2.1.0' && github.ref != 'refs/heads/feature/energy-calculation-fix') || github.event.head_commit.message != 'Format and verify release sources'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +38,7 @@ jobs:
           git diff --exit-code -- widgets
 
   format-release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/2.1.0' && github.event.head_commit.message == 'Format and verify release sources'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/feature/2.1.0' || github.ref == 'refs/heads/feature/energy-calculation-fix') && github.event.head_commit.message == 'Format and verify release sources'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -70,4 +70,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "style: format application sources and separate function declarations"
-          git push origin HEAD:feature/2.1.0
+          git push origin "HEAD:$GITHUB_REF_NAME"
