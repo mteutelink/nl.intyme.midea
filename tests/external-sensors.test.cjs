@@ -84,23 +84,12 @@ test('exclude whole-home meters and Midea devices; accept independent climate se
   );
 });
 
-test('verified exclusion, visibility, and original-state recovery', async () => {
+test('legacy recovery never writes meter settings and waits for manual restoration', async () => {
   const d = device();
-  const writes = [];
-  const api = new ExternalSensors({
-    get: async path => (path.endsWith('/device') ? {[d.id]: d} : d),
-    put: async (path, body) => {
-      writes.push({path, body});
-      if (body.settings) Object.assign(d.settings, body.settings);
-      if (body.device) Object.assign(d, body.device);
-    },
-  });
-  assert.equal((await api.list()).length, 1);
-  await api.setExcluded(d.id, true);
-  await api.setHidden(d.id, true);
-  assert.equal(d.settings.energy_exclude, true);
-  assert.equal(d.hidden, true);
-  await api.restore({
+  d.settings.energy_exclude = true;
+  d.hidden = true;
+  const api = new ExternalSensors({get: async () => d});
+  const link = {
     id: d.id,
     owner: 'airco',
     name: d.name,
@@ -109,17 +98,15 @@ test('verified exclusion, visibility, and original-state recovery', async () => 
     priorHidden: false,
     hide: true,
     previousSource: 'auto',
-  });
-  assert.equal(d.settings.energy_exclude, false);
-  assert.equal(d.hidden, false);
-  assert.equal(writes.length, 4);
-});
-
-test('failed write verification prevents publication and restoration success', async () => {
-  const d = device();
-  const api = new ExternalSensors({get: async () => d, put: async () => {}});
-  await assert.rejects(api.setExcluded(d.id, true), /did not confirm/);
-  await assert.rejects(api.setHidden(d.id, true), /did not confirm/);
+  };
+  await assert.rejects(api.verifyLegacyRestore(link), /Restore the original/);
+  assert.equal(d.settings.energy_exclude, true);
+  assert.equal(d.hidden, true);
+  d.settings.energy_exclude = false;
+  d.hidden = false;
+  await api.verifyLegacyRestore(link);
+  assert.equal(typeof api.setExcluded, 'undefined');
+  assert.equal(typeof api.setHidden, 'undefined');
 });
 
 test('meter transactions are serialized and a failed operation does not poison the queue', async () => {
@@ -347,17 +334,12 @@ test('unlink recovers an old manually excluded meter that the user has since re-
   assert.deepEqual(log, ['reset', 'source:disabled']);
 });
 
-test('legacy restoration verifies only changed settings, never restores a manual exclusion', async () => {
+test('legacy restoration verifies only properties the test build could have changed', async () => {
   const meter = device();
+  meter.settings.energy_exclude = false;
   meter.hidden = true;
-  const api = new ExternalSensors({
-    get: async () => meter,
-    put: async (path, body) => {
-      assert(!body.settings);
-      Object.assign(meter, body.device);
-    },
-  });
-  await api.restore({
+  const api = new ExternalSensors({get: async () => meter});
+  const link = {
     id: meter.id,
     owner: 'ac',
     name: meter.name,
@@ -366,8 +348,9 @@ test('legacy restoration verifies only changed settings, never restores a manual
     priorHidden: false,
     hide: true,
     previousSource: 'auto',
-  });
-  assert.equal(meter.hidden, false);
+  };
+  await assert.rejects(api.verifyLegacyRestore(link), /Restore the original/);
+  meter.hidden = false;
+  await api.verifyLegacyRestore(link);
   assert.equal(meter.settings.energy_exclude, false);
 });
-

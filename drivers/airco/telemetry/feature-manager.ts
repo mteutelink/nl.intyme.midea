@@ -64,15 +64,12 @@ export class FeatureManager {
     return true;
   }
 
-  public next(
+  private tasks(
     device: Device,
     caps: DeviceCapabilities | null,
     settings: Record<string, unknown>,
-    now = Date.now(),
-  ): Task | undefined {
-    if (now < this.nextPollAt) return undefined;
-    // The automatic path only sends reads; individual opt-ins remain usable when disabled.
-    const tasks = extendedTasks(device, caps, {
+  ): Task[] {
+    return extendedTasks(device, caps, {
       ...settings,
       midea_auto_telemetry: settings.midea_auto_telemetry !== false,
       midea_auto_energy:
@@ -82,6 +79,17 @@ export class FeatureManager {
         result => result.capabilities,
       ),
     });
+  }
+
+  public next(
+    device: Device,
+    caps: DeviceCapabilities | null,
+    settings: Record<string, unknown>,
+    now = Date.now(),
+  ): Task | undefined {
+    if (now < this.nextPollAt) return undefined;
+    // The automatic path only sends reads; individual opt-ins remain usable when disabled.
+    const tasks = this.tasks(device, caps, settings);
     for (let i = 0; i < tasks.length; i++) {
       const task = tasks[this.cursor++ % tasks.length];
       if ((this.results[task.key]?.nextAt ?? 0) > now) continue;
@@ -97,16 +105,7 @@ export class FeatureManager {
     settings: Record<string, unknown>,
     now = Date.now(),
   ): Task[] {
-    const tasks = extendedTasks(device, caps, {
-      ...settings,
-      midea_auto_telemetry: settings.midea_auto_telemetry !== false,
-      midea_auto_energy:
-        settings.midea_energy_source === 'auto' ||
-        settings.midea_energy_source === undefined,
-      midea_confirmed_readings: Object.values(this.results).flatMap(
-        result => result.capabilities,
-      ),
-    });
+    const tasks = this.tasks(device, caps, settings);
     const automatic = settings.midea_energy_source === 'auto';
     const fast = tasks.filter(
       task =>

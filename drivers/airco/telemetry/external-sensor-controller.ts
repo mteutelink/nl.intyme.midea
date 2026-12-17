@@ -11,7 +11,6 @@ import {
   CLIMATE_STORE,
   EXTERNAL_POLL_SECONDS,
   canMeasureEnergy,
-  needsMeterRestore,
   supportsSensor,
   readSensorValue,
   serializeMeterTransaction,
@@ -57,13 +56,18 @@ export class ExternalSensorController {
     this.api = api;
   }
 
+  public effectiveEnergySource() {
+    return this.meterLink()
+      ? 'external'
+      : energySource(this.device.getSettings().midea_energy_source);
+  }
+
   public overrides(capability: string): boolean {
     return (
       (capability === 'measure_temperature' && !!this.climate.temperature) ||
       (capability === 'measure_humidity' && !!this.climate.humidity) ||
       (['measure_power', 'meter_power', 'measure_cycle_energy'].includes(capability) &&
-        (!!this.meterLink() ||
-          energySource(this.device.getSettings().midea_energy_source) === 'external'))
+        this.effectiveEnergySource() === 'external')
     );
   }
 
@@ -198,7 +202,6 @@ export class ExternalSensorController {
           throw new Error(
             'Select an available dedicated power meter, not a whole-home meter',
           );
-        const priorExcluded = meter.settings?.energy_exclude === true;
         const previousSource = energySource(
           this.device.getSettings().midea_energy_source,
         );
@@ -212,8 +215,6 @@ export class ExternalSensorController {
             owner: this.owner(),
             name: meter.name,
             phase: 'pending',
-            priorExcluded,
-            hide: false,
             previousSource,
             readOnly: true,
           };
@@ -252,10 +253,11 @@ export class ExternalSensorController {
     this.writeRecord({...link, phase: 'restoring'});
     this.countedBy = undefined;
     await this.host.resetEnergy();
-    // Stop mirroring before changing source or restoring a legacy meter.
+    // Stop mirroring before changing source. Legacy test links may require
+    // the user to restore their meter settings first.
     await this.device.setSettings({midea_energy_source: 'disabled'});
     let meterExcluded = false;
-    if (needsMeterRestore(link)) await this.api.restore(link);
+    await this.api.verifyLegacyRestore(link);
     // The meter may have been manually re-included after linking. Never try
     // to restore an exclusion setting the app did not originally change.
     try {
@@ -287,7 +289,7 @@ export class ExternalSensorController {
     );
   }
 
-  /** Recovery remains possible if the original air conditioner was deleted. */
+  /** Release an orphaned link if the original air conditioner was deleted. */
   public recoverExternalMeter(id: string) {
     return serializeMeterTransaction(async () => {
       const link = this.journal()[id];
@@ -299,7 +301,7 @@ export class ExternalSensorController {
       )
         throw new Error('Use External sensors on the linked air conditioner');
       this.writeRecord({...link, phase: 'restoring'});
-      if (needsMeterRestore(link)) await this.api.restore(link);
+      await this.api.verifyLegacyRestore(link);
       this.removeRecord(id);
     });
   }

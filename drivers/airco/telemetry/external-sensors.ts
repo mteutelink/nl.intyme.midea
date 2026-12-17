@@ -31,10 +31,10 @@ export type MeterLink = {
   owner: string;
   name: string;
   phase: 'pending' | 'active' | 'restoring';
-  priorExcluded: boolean;
+  priorExcluded?: boolean; // Pre-release legacy records only.
   readOnly?: true;
   priorHidden?: boolean;
-  hide: boolean;
+  hide?: boolean;
   previousSource: string;
 };
 export type MeterJournal = Record<string, MeterLink>;
@@ -43,13 +43,12 @@ export type MeterJournal = Record<string, MeterLink>;
 export function needsMeterRestore(link: MeterLink): boolean {
   return (
     !link.readOnly &&
-    (!link.priorExcluded || (link.hide && link.priorHidden === false))
+    (link.priorExcluded === false || (link.hide === true && link.priorHidden === false))
   );
 }
 
 type LocalApi = {
   get(uri: string): Promise<any>;
-  put(uri: string, body: unknown): Promise<any>;
 };
 
 let transactionTail: Promise<void> = Promise.resolve();
@@ -163,40 +162,18 @@ export class ExternalSensors {
     return device;
   }
 
-  async setExcluded(id: string, value: boolean): Promise<void> {
-    await this.api.put(this.path(id) + '/settings', {
-      settings: {energy_exclude: value},
-    });
-    const device = await this.get(id);
-    if (device.settings?.energy_exclude !== value)
-      throw new Error(
-        'Homey did not confirm Energy exclusion; no mirrored energy will be published',
-      );
-  }
-
-  async setHidden(id: string, value: boolean): Promise<void> {
-    await this.api.put(this.path(id), {device: {hidden: value}});
-    if ((await this.get(id)).hidden !== value)
-      throw new Error('Homey did not confirm device visibility');
-  }
-
-  /** Restore only properties changed by our link. Each write is verified. */
-  async restore(link: MeterLink): Promise<void> {
+  /** Older test builds tried to change meter settings. Never write them again.
+   * Keep their record until the user has restored the original settings.
+   */
+  async verifyLegacyRestore(link: MeterLink): Promise<void> {
     if (!needsMeterRestore(link)) return;
-    const restoreExcluded = !link.priorExcluded;
-    const restoreHidden = link.hide && link.priorHidden === false;
     const device = await this.get(link.id);
-    if (restoreHidden && device.hidden === true)
-      await this.setHidden(link.id, false);
-    if (restoreExcluded && device.settings?.energy_exclude === true)
-      await this.setExcluded(link.id, false);
-    const restored = await this.get(link.id);
     if (
-      (restoreExcluded && restored.settings?.energy_exclude !== false) ||
-      (restoreHidden && restored.hidden !== false)
+      (link.priorExcluded === false && device.settings?.energy_exclude !== false) ||
+      (link.hide === true && link.priorHidden === false && device.hidden !== false)
     )
       throw new Error(
-        'Meter restoration not confirmed; retry unlink in External sensors',
+        'Restore the original Energy exclusion and visibility in the meter settings, then retry unlink.',
       );
   }
 }

@@ -260,7 +260,15 @@ export class MideaDevice extends Homey.Device {
     return {...this.getSettings(), midea_confirmed_basic: confirmed};
   }
 
+  /** Flow conditions use the same device queue as polling and commands. */
   public readMideaState() {
+    return this._serial(() => {
+      this._assertConnectionReady();
+      return this._readMideaStateUnlocked();
+    });
+  }
+
+  private _readMideaStateUnlocked() {
     return new GetStateCommand(
       this._device,
       stateProfile(this.getSettings()),
@@ -269,9 +277,7 @@ export class MideaDevice extends Homey.Device {
 
   private async _pollExtended(state: DeviceState, initializing: boolean) {
     const settings = this._featureSettings();
-    const source = this._external.meterLink()
-      ? 'external'
-      : energySource(settings.midea_energy_source);
+    const source = this._external.effectiveEnergySource();
     if (source === 'external') settings.midea_energy_source = 'external';
     const energyEpoch = this._energyEpoch;
     const reportedPower = state.toStateSnapshot().powerOn;
@@ -474,7 +480,7 @@ export class MideaDevice extends Homey.Device {
     this._telemetryReadAt.delete('meter_power');
     await this._publishEnergyQuality(
       quality ??
-        (energySource(this.getSettings().midea_energy_source) === 'disabled'
+        (this._external.effectiveEnergySource() === 'disabled'
           ? 'disabled'
           : 'unavailable'),
     );
@@ -495,8 +501,7 @@ export class MideaDevice extends Homey.Device {
   ) {
     if (
       epoch !== this._energyEpoch ||
-      this._external.meterLink() ||
-      energySource(this.getSettings().midea_energy_source) === 'external'
+      this._external.effectiveEnergySource() === 'external'
     )
       return;
     this._loadEnergyTracker();
@@ -550,7 +555,7 @@ export class MideaDevice extends Homey.Device {
 
     return {
       energy: {
-        source: energySource(this.getSettings().midea_energy_source),
+        source: this._external.effectiveEnergySource(),
         quality: this._energyQuality,
         name: links.energy?.name,
         excluded: links.energy?.excluded,
@@ -627,6 +632,7 @@ export class MideaDevice extends Homey.Device {
 
   public refreshMideaFeatures() {
     return this._serial(async () => {
+      this._assertConnectionReady();
       this._featureManager.reset();
       await this._loadCapabilities();
       this._registerCore();
@@ -636,6 +642,7 @@ export class MideaDevice extends Homey.Device {
 
   public sendMideaFollowMeTemperature(value: number) {
     return this._serial(async () => {
+      this._assertConnectionReady();
       if (!this.hasCapability('thermostat_follow_me'))
         throw new Error('Follow Me unavailable');
       await sendFollowMeTemperature(
@@ -733,6 +740,7 @@ export class MideaDevice extends Homey.Device {
 
   public resetMideaFilter() {
     return this._serial(async () => {
+      this._assertConnectionReady();
       if (!this.hasCapability('alarm_filter'))
         throw new Error('Filter status is not available');
       const [id, value] = await resetFilter(
@@ -780,7 +788,7 @@ export class MideaDevice extends Homey.Device {
     this._comparisonTracker.reset();
     this._filterTracker.breakContinuity();
     this._reportedSwingMode = undefined;
-    if (this._intervalId) this.homey.clearInterval(this._intervalId);
+    this._stopPolling();
     if (!connectedDevice) this._device?.close();
 
     try {
@@ -850,7 +858,7 @@ export class MideaDevice extends Homey.Device {
       // INITIALIZE POLLING
       const settings = this.getSettings();
       this._maximumFailureCount =
-        +settings.max_number_of_errors_before_device_unavailable;
+        Number(settings.max_number_of_errors_before_device_unavailable ?? 5);
       this._initializePolling(settings.polling_interval);
 
       this._diagnostics.ready = true;
@@ -863,7 +871,7 @@ export class MideaDevice extends Homey.Device {
           (err instanceof Error ? err.message : JSON.stringify(err)),
       );
       if (err instanceof Error && err.stack) this.error(err.stack);
-      await this.setUnavailable(
+      await this._markConnectionUnavailable(
         'Cannot initialize device[' +
           this.getName() +
           ']: ' +
@@ -944,14 +952,34 @@ export class MideaDevice extends Homey.Device {
     }
   }
 
-  private _initializePolling(pollingInterval: number) {
-    // CLEAR POLLING
-    if (this._intervalId) this.homey.clearInterval(this._intervalId);
+  private _stopPolling() {
+    if (this._intervalId !== undefined)
+      this.homey.clearInterval(this._intervalId);
+    this._intervalId = undefined;
+  }
 
-    // SET POLLER
+  private _assertConnectionReady() {
+    if (!this._diagnostics.ready)
+      throw new Error('Air conditioner unavailable. Use Repair to reconnect.');
+  }
+
+  private async _markConnectionUnavailable(message: string) {
+    this._diagnostics.ready = false;
+    this._diagnostics.stop('connection-unavailable');
+    this._stopPolling();
+    try {
+      this._device?.close();
+    } catch (error) {
+      this.log('Cannot close unavailable air conditioner', String(error));
+    }
+    await this.setUnavailable(message + '. Use Repair to reconnect.');
+  }
+
+  private _initializePolling(pollingInterval: number) {
+    this._stopPolling();
     this._intervalId = this.homey.setInterval(
       async () => {
-        if (this._pollTickBusy) return;
+        if (this._pollTickBusy || !this._diagnostics.ready) return;
         this._pollTickBusy = true;
         try {
           await this._refreshState();
@@ -960,11 +988,8 @@ export class MideaDevice extends Homey.Device {
             'Error during polling: ' +
               (err instanceof Error ? err.message : JSON.stringify(err)),
           );
-          this.setUnavailable(
-            'Device [' +
-              this.getName() +
-              '] is unavailable; failure count: ' +
-              this._failureCount,
+          await this._markConnectionUnavailable(
+            'Connection unavailable: ' + this.getName(),
           );
         } finally {
           this._pollTickBusy = false;
@@ -986,6 +1011,7 @@ export class MideaDevice extends Homey.Device {
     initializing = false,
     includeOptional = true,
   ) {
+    if (!initializing && !this._diagnostics.ready) return;
     if (this._updatingState) {
       this.log('Skipping state refresh because another update is in progress');
       return;
@@ -996,11 +1022,18 @@ export class MideaDevice extends Homey.Device {
       // EXECUTE THE GETSTATECOMMAND TO RETREIVE THE STATE AND REFRESH HOMEY'S DEVICE STATE
       let state: DeviceState;
       try {
-        state = await this.readMideaState();
+        state = await this._readMideaStateUnlocked();
       } catch (error) {
         this._filterTracker.breakContinuity();
-        if (!(await this.recoverAddress())) throw error;
-        state = await this.readMideaState();
+        // One address discovery per consecutive failure series is sufficient.
+        // Do not repeatedly scan the LAN for an absent appliance.
+        if (
+          initializing ||
+          this._failureCount > 0 ||
+          !(await this.recoverAddress())
+        )
+          throw error;
+        state = await this._readMideaStateUnlocked();
       }
       if (!initializing && this._pendingCapabilityConfiguration)
         await this._configureCapabilities();
@@ -1009,22 +1042,15 @@ export class MideaDevice extends Homey.Device {
       this._updateState(state);
       await this._sampleLocalFilter(state);
       if (includeOptional) await this._pollExtended(state, initializing);
-      if (this._failureCount >= this._maximumFailureCount)
-        await this.setAvailable();
-
-      // AT THS STAGE REFRESHING HAS BEEN SUCCESFUL, WHICH RESETS THE FAILURE COUNT
+      // A successful read resets the consecutive failure count.
       this._failureCount = 0;
     } catch (err) {
       this._filterTracker.breakContinuity();
       this._autoEnergy.invalidate('native');
       this._autoEnergy.invalidate('outdoor');
-      if (
-        !this._external.meterLink() &&
-        energySource(this.getSettings().midea_energy_source) !== 'external'
-      )
+      if (this._external.effectiveEnergySource() !== 'external')
         await this._invalidateOutdoorEnergy();
       if (initializing) throw err;
-      // Keep polling so the device can become available again after a network outage.
       this._failureCount++;
       this.error(
         'Error during polling of device [' +
@@ -1037,11 +1063,8 @@ export class MideaDevice extends Homey.Device {
       if (this._failureCount < this._maximumFailureCount) {
         this.log('Retrying');
       } else {
-        throw new Error(
-          'Device [' +
-            this.getName() +
-            '] is failing multiple times; failure count: ' +
-            this._failureCount,
+        await this._markConnectionUnavailable(
+          'Connection unavailable after ' + this._failureCount + ' failed reads',
         );
       }
     } finally {
@@ -1054,8 +1077,9 @@ export class MideaDevice extends Homey.Device {
    * @param {DeviceState} state The new state
    */
   private _updateState(state: DeviceState) {
-    this.log('state = ' + JSON.stringify(state.toStateSnapshot()) + ')');
     const reported = state.toStateSnapshot();
+    if (['verbose', 'debug', 'silly'].includes(this.getSettings().debug_level))
+      this.log('state = ' + JSON.stringify(reported));
     this._reportedSwingMode =
       typeof reported.swingMode === 'number' ? reported.swingMode : undefined;
     publishReportedState(
@@ -1169,7 +1193,8 @@ export class MideaDevice extends Homey.Device {
       this._filterTracker.breakContinuity();
       this._outdoorEnergy.breakContinuity();
       this._featureManager.reset();
-      this._initializePolling(+newSettings.polling_interval);
+      if (this._diagnostics.ready)
+        this._initializePolling(+newSettings.polling_interval);
     }
     if (changedKeys.includes('debug_level')) {
       _LOGGER.level = newSettings.debug_level.toString();
@@ -1179,7 +1204,6 @@ export class MideaDevice extends Homey.Device {
     ) {
       this._maximumFailureCount =
         +newSettings.max_number_of_errors_before_device_unavailable;
-      this.onInit();
     }
   }
 
@@ -1199,7 +1223,7 @@ export class MideaDevice extends Homey.Device {
     this._diagnostics.stop('device-deleted');
     this._diagnostics.ready = false;
     this._external.stop();
-    this.homey.clearInterval(this._intervalId);
+    this._stopPolling();
     try {
       await this.unlinkExternalEnergy();
     } catch (error) {
@@ -1225,6 +1249,7 @@ export class MideaDevice extends Homey.Device {
     value: any,
     opts: any,
   ) {
+    this._assertConnectionReady();
     this.log(
       "Device::onCapability(capability='" + capability + "', value='",
       value,
@@ -1249,12 +1274,12 @@ export class MideaDevice extends Homey.Device {
           id === 'thermostat_horizontal_angle'
         ) {
           // A fixed-angle command can also change the hardware swing mode.
-          this._updateState(await this.readMideaState());
+          this._updateState(await this._readMideaStateUnlocked());
         }
         await this._publishExtended(id, actual);
         return;
       }
-      let state: DeviceState = await this.readMideaState();
+      let state: DeviceState = await this._readMideaStateUnlocked();
 
       if (this._capabilities) {
         assertSupported(
@@ -1277,7 +1302,7 @@ export class MideaDevice extends Homey.Device {
       if (capability === 'onoff') {
         // A widget calls the driver directly, so it must wait for the real
         // device readback and Homey state publication, not just SET acceptance.
-        state = await this.readMideaState();
+        state = await this._readMideaStateUnlocked();
         const actual = state.toStateSnapshot().powerOn;
         if (typeof actual !== 'boolean' || actual !== value)
           throw new Error('Power state not confirmed by hardware');

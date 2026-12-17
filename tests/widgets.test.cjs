@@ -218,3 +218,20 @@ test('local filter widget actions require explicit confirmation and selected dev
     ['interval', 'a', 300],
   ]);
 });
+
+test('widget capability metadata uses the composed manifest and preserves fan percentage scale', () => {
+  const defs = require('../lib/widget-capabilities');
+  for (const [id, capability] of Object.entries(manifest.capabilities)) {
+    if (id === 'midea_energy_quality') {
+      assert.equal(defs[id], undefined);
+      continue;
+    }
+    const expected = id === 'thermostat_fan_speed_percentage'
+      ? {...capability, max: 100, step: 1}
+      : capability;
+    assert.deepEqual(defs[id], expected, id);
+  }
+  for (const id of ['onoff', 'target_temperature', 'measure_temperature',
+    'measure_temperature.outside', 'measure_power', 'meter_power', 'measure_humidity'])
+    assert(defs[id], id);
+});

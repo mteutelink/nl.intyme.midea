@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {createServer} = require('node:http');
 const {ownerApi} = require('../.homeybuild/drivers/airco/telemetry/homey-owner-api');
 
-test('local Web API uses one owner session, renews rejected sessions and authenticates writes', async t => {
+test('local Web API uses one owner session, renews rejected sessions and only exposes reads', async t => {
   let tokenCount = 0;
   const calls = [];
   const server = createServer((req, res) => {
@@ -37,16 +37,15 @@ test('local Web API uses one owner session, renews rejected sessions and authent
     {ok: true},
   ]);
   assert.equal(tokenCount, 2);
-  assert.deepEqual(
-    await api.put(path + '/meter-1/settings', {settings: {energy_exclude: true}}),
-    {ok: true},
-  );
+  assert.equal(typeof api.put, 'undefined');
+  assert.deepEqual(await api.get(path + '/meter-1'), {ok: true});
   assert.equal(tokenCount, 2);
   assert.equal(calls.length, 5);
+  assert(calls.every(call => call.method === 'GET' && call.body === ''));
   assert.deepEqual(calls.at(-1), {
-    path: '/api/manager/devices/device/meter-1/settings',
-    method: 'PUT',
+    path: '/api/manager/devices/device/meter-1',
+    method: 'GET',
     authorization: 'Bearer test-session-2',
-    body: '{"settings":{"energy_exclude":true}}',
+    body: '',
   });
 });

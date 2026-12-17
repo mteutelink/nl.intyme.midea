@@ -9,7 +9,7 @@ type OwnerManager = {
 type OwnerSession = {url: URL; token: string};
 type Response = {status: number; body: string};
 
-/** Authenticated Homey Web API, local only. Keep the owner token in memory. */
+/** Read-only local Homey Web API. Keep the owner token in memory. */
 class OwnerApi {
   private session?: Promise<OwnerSession>;
 
@@ -34,29 +34,17 @@ class OwnerApi {
     return this.session;
   }
 
-  private send(
-    session: OwnerSession,
-    method: 'GET' | 'PUT',
-    path: string,
-    data?: unknown,
-  ): Promise<Response> {
+  private send(session: OwnerSession, path: string): Promise<Response> {
     const url = new URL('/api' + path, session.url);
     const request = url.protocol === 'https:' ? requestHttps : requestHttp;
-    const body = data === undefined ? undefined : JSON.stringify(data);
     return new Promise((resolve, reject) => {
       const req = request(
         url,
         {
-          method,
+          method: 'GET',
           headers: {
             Authorization: 'Bearer ' + session.token,
             Accept: 'application/json',
-            ...(body === undefined
-              ? {}
-              : {
-                  'Content-Type': 'application/json',
-                  'Content-Length': Buffer.byteLength(body),
-                }),
           },
         },
         response => {
@@ -77,22 +65,17 @@ class OwnerApi {
       );
       req.on('close', () => clearTimeout(timeout));
       req.on('error', reject);
-      req.end(body);
+      req.end();
     });
   }
 
-  private async request(
-    method: 'GET' | 'PUT',
-    path: string,
-    body?: unknown,
-    retry = true,
-  ): Promise<any> {
+  private async request(path: string, retry = true): Promise<any> {
     const pending = this.getSession();
-    const response = await this.send(await pending, method, path, body);
+    const response = await this.send(await pending, path);
     if (response.status === 401 && retry) {
-      // Only retry an explicitly rejected session, never an ambiguous write.
+      // Renew only an explicitly rejected session.
       if (this.session === pending) this.session = undefined;
-      return this.request(method, path, body, false);
+      return this.request(path, false);
     }
     if (response.status < 200 || response.status >= 300)
       throw new Error('Homey Web API HTTP ' + response.status);
@@ -100,11 +83,7 @@ class OwnerApi {
   }
 
   get(path: string): Promise<any> {
-    return this.request('GET', path);
-  }
-
-  put(path: string, body: unknown): Promise<any> {
-    return this.request('PUT', path, body);
+    return this.request(path);
   }
 }
 
