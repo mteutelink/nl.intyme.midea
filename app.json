@@ -888,6 +888,54 @@
         ]
       },
       {
+        "id": "midea_external_energy_changed",
+        "title": {
+          "en": "External energy changed",
+          "nl": "Externe energie gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_external_energy"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "midea_external_energy",
+            "type": "number",
+            "title": {
+              "en": "External energy",
+              "nl": "Externe energie"
+            }
+          }
+        ]
+      },
+      {
+        "id": "midea_external_power_changed",
+        "title": {
+          "en": "External power changed",
+          "nl": "Extern vermogen gewijzigd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco&capabilities=midea_external_power"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "midea_external_power",
+            "type": "number",
+            "title": {
+              "en": "External power",
+              "nl": "Extern vermogen"
+            }
+          }
+        ]
+      },
+      {
         "id": "midea_filter_cleaned",
         "title": {
           "en": "Filter cleaning confirmed",
@@ -5185,54 +5233,6 @@
             "title": {
               "en": "Vertical louver position",
               "nl": "Verticale lamellenpositie"
-            }
-          }
-        ]
-      },
-      {
-        "id": "midea_external_power_changed",
-        "title": {
-          "en": "External power changed",
-          "nl": "Extern vermogen gewijzigd"
-        },
-        "args": [
-          {
-            "name": "device",
-            "type": "device",
-            "filter": "driver_id=airco&capabilities=midea_external_power"
-          }
-        ],
-        "tokens": [
-          {
-            "name": "midea_external_power",
-            "type": "number",
-            "title": {
-              "en": "External power",
-              "nl": "Extern vermogen"
-            }
-          }
-        ]
-      },
-      {
-        "id": "midea_external_energy_changed",
-        "title": {
-          "en": "External energy changed",
-          "nl": "Externe energie gewijzigd"
-        },
-        "args": [
-          {
-            "name": "device",
-            "type": "device",
-            "filter": "driver_id=airco&capabilities=midea_external_energy"
-          }
-        ],
-        "tokens": [
-          {
-            "name": "midea_external_energy",
-            "type": "number",
-            "title": {
-              "en": "External energy",
-              "nl": "Externe energie"
             }
           }
         ]
@@ -9660,6 +9660,12 @@
         "large": "/drivers/airco/assets/images/driver-large.png",
         "xlarge": "/drivers/airco/assets/images/driver-xlarge.png"
       },
+      "energy": {
+        "approximation": {
+          "usageOn": 0,
+          "usageOff": 0
+        }
+      },
       "id": "airco",
       "settings": [
         {
@@ -10255,13 +10261,7 @@
             }
           ]
         }
-      ],
-      "energy": {
-        "approximation": {
-          "usageOn": 0,
-          "usageOff": 0
-        }
-      }
+      ]
     }
   ],
   "widgets": {
@@ -10902,6 +10902,18 @@
       "decimals": 0,
       "icon": "/assets/capabilities/midea_defrost_phase.svg"
     },
+    "midea_energy_quality": {
+      "type": "string",
+      "title": {
+        "en": "Energy measurement quality",
+        "nl": "Kwaliteit energiemeting"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": false,
+      "icon": "/assets/capabilities/midea_energy_quality.svg"
+    },
     "midea_error_code": {
       "type": "number",
       "title": {
@@ -10926,6 +10938,40 @@
       "uiComponent": "sensor",
       "insights": false,
       "icon": "/assets/capabilities/midea_error_description.svg"
+    },
+    "midea_external_energy": {
+      "type": "number",
+      "title": {
+        "en": "External energy",
+        "nl": "Externe energie"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 3,
+      "units": {
+        "en": "kWh",
+        "nl": "kWh"
+      },
+      "icon": "/assets/capabilities/midea_external_energy.svg"
+    },
+    "midea_external_power": {
+      "type": "number",
+      "title": {
+        "en": "External power",
+        "nl": "Extern vermogen"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "decimals": 1,
+      "units": {
+        "en": "W",
+        "nl": "W"
+      },
+      "icon": "/assets/capabilities/midea_external_power.svg"
     },
     "midea_filter_last_cleaned": {
       "type": "string",
@@ -11622,52 +11668,6 @@
         }
       ],
       "icon": "/assets/capabilities/thermostat_vertical_angle.svg"
-    },
-    "midea_energy_quality": {
-      "type": "string",
-      "title": {
-        "en": "Energy measurement quality",
-        "nl": "Kwaliteit energiemeting"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "insights": false,
-      "icon": "/assets/capabilities/midea_energy_quality.svg"
-    },
-    "midea_external_power": {
-      "type": "number",
-      "title": {
-        "en": "External power",
-        "nl": "Extern vermogen"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "insights": true,
-      "decimals": 1,
-      "units": {
-        "en": "W",
-        "nl": "W"
-      },
-      "icon": "/assets/capabilities/midea_external_power.svg"
-    },
-    "midea_external_energy": {
-      "type": "number",
-      "title": {
-        "en": "External energy",
-        "nl": "Externe energie"
-      },
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "insights": true,
-      "decimals": 3,
-      "units": {
-        "en": "kWh",
-        "nl": "kWh"
-      },
-      "icon": "/assets/capabilities/midea_external_energy.svg"
     }
   }
 }
