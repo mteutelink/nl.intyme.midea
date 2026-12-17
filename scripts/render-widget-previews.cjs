@@ -165,7 +165,10 @@ async function main() {
                 );
                 return top === button || button.contains(top);
               });
-              assert(hit, 'Power shortcut must be the topmost clickable element');
+              assert(
+                hit,
+                'Power shortcut must be the topmost clickable element',
+              );
               await shortcut.click({timeout: 5000});
               await page
                 .locator('button.power-shortcut[aria-pressed="false"]')

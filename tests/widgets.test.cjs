@@ -228,13 +228,21 @@ test('widget capability metadata uses the composed manifest and preserves fan pe
       assert.equal(defs[id], undefined);
       continue;
     }
-    const expected = id === 'thermostat_fan_speed_percentage'
-      ? {...capability, max: 100, step: 1}
-      : capability;
+    const expected =
+      id === 'thermostat_fan_speed_percentage'
+        ? {...capability, max: 100, step: 1}
+        : capability;
     assert.deepEqual(defs[id], expected, id);
   }
-  for (const id of ['onoff', 'target_temperature', 'measure_temperature',
-    'measure_temperature.outside', 'measure_power', 'meter_power', 'measure_humidity'])
+  for (const id of [
+    'onoff',
+    'target_temperature',
+    'measure_temperature',
+    'measure_temperature.outside',
+    'measure_power',
+    'meter_power',
+    'measure_humidity',
+  ])
     assert(defs[id], id);
 });
 

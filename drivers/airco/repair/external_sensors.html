@@ -25,9 +25,10 @@
         </p>
         <p id="energy-unlink-note">
           Select None to disconnect. If the meter still counts in Homey Energy,
-          Midea keeps internal energy measurement disabled to prevent duplicates.
-          Once the meter no longer measures this air conditioner, select Auto
-          in the air conditioner's advanced settings to resume internal measurement.
+          Midea keeps internal energy measurement disabled to prevent
+          duplicates. Once the meter no longer measures this air conditioner,
+          select Auto in the air conditioner's advanced settings to resume
+          internal measurement.
         </p>
       </div>
       <div class="homey-form-group">
@@ -177,11 +178,17 @@
               (data.countedBy === 'meter'
                 ? t(' · Homey Energy: meter', ' · Homey Energie: meter')
                 : data.countedBy === 'none'
-                  ? t(' · Meter excluded from Energy', ' · Meter uitgesloten van Energie')
+                  ? t(
+                      ' · Meter excluded from Energy',
+                      ' · Meter uitgesloten van Energie',
+                    )
                   : t(' · Energy status unknown', ' · Energiestatus onbekend'))
             : t('No energy meter linked', 'Geen energiemeter gekoppeld') +
               (data.source === 'disabled'
-                ? t(' · Internal energy disabled', ' · Interne energiemeting uit')
+                ? t(
+                    ' · Internal energy disabled',
+                    ' · Interne energiemeting uit',
+                  )
                 : '');
           fill(
             el('temperature-sensor'),

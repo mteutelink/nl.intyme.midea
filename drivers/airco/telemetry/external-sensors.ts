@@ -43,7 +43,8 @@ export type MeterJournal = Record<string, MeterLink>;
 export function needsMeterRestore(link: MeterLink): boolean {
   return (
     !link.readOnly &&
-    (link.priorExcluded === false || (link.hide === true && link.priorHidden === false))
+    (link.priorExcluded === false ||
+      (link.hide === true && link.priorHidden === false))
   );
 }
 
@@ -169,8 +170,11 @@ export class ExternalSensors {
     if (!needsMeterRestore(link)) return;
     const device = await this.get(link.id);
     if (
-      (link.priorExcluded === false && device.settings?.energy_exclude !== false) ||
-      (link.hide === true && link.priorHidden === false && device.hidden !== false)
+      (link.priorExcluded === false &&
+        device.settings?.energy_exclude !== false) ||
+      (link.hide === true &&
+        link.priorHidden === false &&
+        device.hidden !== false)
     )
       throw new Error(
         'Restore the original Energy exclusion and visibility in the meter settings, then retry unlink.',

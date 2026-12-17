@@ -1,7 +1,9 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {createServer} = require('node:http');
-const {ownerApi} = require('../.homeybuild/drivers/airco/telemetry/homey-owner-api');
+const {
+  ownerApi,
+} = require('../.homeybuild/drivers/airco/telemetry/homey-owner-api');
 
 test('local Web API uses one owner session, renews rejected sessions and only exposes reads', async t => {
   let tokenCount = 0;

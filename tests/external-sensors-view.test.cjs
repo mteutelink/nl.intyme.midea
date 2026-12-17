@@ -57,17 +57,30 @@ async function mount({language = 'en', countedBy = 'meter'} = {}) {
             source: link ? 'external' : 'disabled',
             meters,
             temperature: [
-              {id: 'temp', name: 'Room temp', capability: 'measure_temperature', available: true},
+              {
+                id: 'temp',
+                name: 'Room temp',
+                capability: 'measure_temperature',
+                available: true,
+              },
             ],
             humidity: [
-              {id: 'humid', name: 'Room humidity', capability: 'measure_humidity', available: true},
+              {
+                id: 'humid',
+                name: 'Room humidity',
+                capability: 'measure_humidity',
+                available: true,
+              },
             ],
             climate,
             orphaned: [],
           });
         if (event === 'linkExternalEnergy') {
           if (link) return callback(new Error('Already linked'));
-          link = {...meters.find(meter => meter.id === data.id), phase: 'active'};
+          link = {
+            ...meters.find(meter => meter.id === data.id),
+            phase: 'active',
+          };
         }
         if (event === 'unlinkExternalEnergy') link = null;
         if (event === 'saveExternalClimate') Object.assign(climate, data);
@@ -93,7 +106,9 @@ async function mount({language = 'en', countedBy = 'meter'} = {}) {
     errors,
     getLink: () => link,
     climate,
-    fail: event => {fail = event;},
+    fail: event => {
+      fail = event;
+    },
     select: async (id, value) => {
       const element = elements.get(id);
       assert.equal(element.disabled, false);
@@ -107,21 +122,32 @@ test('the energy dropdown links, switches and unlinks without separate buttons',
   const f = await mount();
   assert(!f.elements.has('link-meter'));
   assert(!f.elements.has('unlink-meter'));
-  assert.equal(f.elements.get('energy-meter').options.find(option => option.value === 'offline').disabled, true);
-  assert.deepEqual(f.calls.map(call => call.event), ['externalSensorOptions']);
+  assert.equal(
+    f.elements
+      .get('energy-meter')
+      .options.find(option => option.value === 'offline').disabled,
+    true,
+  );
+  assert.deepEqual(
+    f.calls.map(call => call.event),
+    ['externalSensorOptions'],
+  );
   await f.select('energy-meter', 'meter-a');
   assert.equal(f.getLink().id, 'meter-a');
   assert.equal(f.elements.get('energy-meter').value, 'meter-a');
   await f.select('energy-meter', 'meter-b');
   assert.equal(f.getLink().id, 'meter-b');
-  assert.deepEqual(f.calls.map(call => call.event), [
-    'externalSensorOptions',
-    'linkExternalEnergy',
-    'externalSensorOptions',
-    'unlinkExternalEnergy',
-    'linkExternalEnergy',
-    'externalSensorOptions',
-  ]);
+  assert.deepEqual(
+    f.calls.map(call => call.event),
+    [
+      'externalSensorOptions',
+      'linkExternalEnergy',
+      'externalSensorOptions',
+      'unlinkExternalEnergy',
+      'linkExternalEnergy',
+      'externalSensorOptions',
+    ],
+  );
   await f.select('energy-meter', '');
   assert.equal(f.getLink(), null);
   assert.equal(f.elements.get('energy-meter').value, '');
@@ -160,9 +186,21 @@ test('temperature and humidity selections are automatically saved and cleared in
 
 test('Dutch explanation and Energy status distinguish display from Energy accounting', async () => {
   const f = await mount({language: 'nl', countedBy: 'none'});
-  assert.match(f.elements.get('energy-accounting-note').textContent, /zonder ze nogmaals te tellen/);
-  assert.match(f.elements.get('energy-unlink-note').textContent, /dubbeltelling/);
-  assert.match(f.elements.get('energy-state').textContent, /Interne energiemeting uit/);
+  assert.match(
+    f.elements.get('energy-accounting-note').textContent,
+    /zonder ze nogmaals te tellen/,
+  );
+  assert.match(
+    f.elements.get('energy-unlink-note').textContent,
+    /dubbeltelling/,
+  );
+  assert.match(
+    f.elements.get('energy-state').textContent,
+    /Interne energiemeting uit/,
+  );
   await f.select('energy-meter', 'meter-a');
-  assert.match(f.elements.get('energy-state').textContent, /Meter uitgesloten van Energie/);
+  assert.match(
+    f.elements.get('energy-state').textContent,
+    /Meter uitgesloten van Energie/,
+  );
 });

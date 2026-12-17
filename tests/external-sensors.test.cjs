@@ -129,7 +129,11 @@ const {
   ExternalSensorController,
 } = require('../.homeybuild/drivers/airco/telemetry/external-sensor-controller');
 
-function controllerFixture({meterExcluded = false, acExcluded = undefined, failClear = false} = {}) {
+function controllerFixture({
+  meterExcluded = false,
+  acExcluded = undefined,
+  failClear = false,
+} = {}) {
   const meter = device();
   meter.settings.energy_exclude = meterExcluded;
   const log = [];
@@ -143,12 +147,14 @@ function controllerFixture({meterExcluded = false, acExcluded = undefined, failC
       set: (key, value) => appSettings.set(key, value),
     },
     api: {
-      get: async path => path.endsWith('/device') ? {[meter.id]: meter} : meter,
+      get: async path =>
+        path.endsWith('/device') ? {[meter.id]: meter} : meter,
       put: async () => {
         throw new Error('External write attempted');
       },
     },
   };
+
   const makeDevice = id => {
     const acSettings = {...settings};
     const values = {measure_power: 800, meter_power: 17};
@@ -158,7 +164,10 @@ function controllerFixture({meterExcluded = false, acExcluded = undefined, failC
       getData: () => ({id}),
       getSettings: () => acSettings,
       setSettings: async patch => {
-        assert(!('energy_exclude' in patch), 'Must not change Energy exclusion');
+        assert(
+          !('energy_exclude' in patch),
+          'Must not change Energy exclusion',
+        );
         log.push('source:' + patch.midea_energy_source);
         Object.assign(acSettings, patch);
       },
@@ -168,11 +177,13 @@ function controllerFixture({meterExcluded = false, acExcluded = undefined, failC
       log: () => {},
     };
     peers.push(ac);
+
     const clear = () => {
       values.measure_power = null;
       values.midea_external_power = null;
       values.midea_external_energy = null;
     };
+
     const host = {
       serial: work => work(),
       resetEnergy: async () => {
@@ -198,7 +209,11 @@ function controllerFixture({meterExcluded = false, acExcluded = undefined, failC
       clearWarning: () => {},
       warnOnce: () => {},
     };
-    const controller = new ExternalSensorController(ac, host, new ExternalSensors(homey.api));
+    const controller = new ExternalSensorController(
+      ac,
+      host,
+      new ExternalSensors(homey.api),
+    );
     return {controller, acSettings, values};
   };
 
@@ -229,7 +244,11 @@ test('linking reads the meter directly and never modifies either Homey Energy se
   assert.equal(values.midea_external_energy, 120.025);
   meter.capabilitiesObj.meter_power.value = 0;
   await first.poll();
-  assert.equal(values.midea_external_energy, 0, 'Mirror real meter reset, do not integrate');
+  assert.equal(
+    values.midea_external_energy,
+    0,
+    'Mirror real meter reset, do not integrate',
+  );
   assert.equal(values.meter_power, 17);
   await first.unlinkExternalEnergy();
   assert.equal(first.meterLink(), undefined);
@@ -238,8 +257,15 @@ test('linking reads the meter directly and never modifies either Homey Energy se
   assert.equal(meter.settings.energy_exclude, false);
   assert.equal(acSettings.midea_energy_source, 'disabled');
   assert.equal(first.overrides('measure_power'), false);
-  assert.deepEqual(log, ['reset', 'source:external', 'publish:2', 'publish:2',
-    'publish:2', 'reset', 'source:disabled']);
+  assert.deepEqual(log, [
+    'reset',
+    'source:external',
+    'publish:2',
+    'publish:2',
+    'publish:2',
+    'reset',
+    'source:disabled',
+  ]);
 });
 
 test('excluded meter can still be displayed, with clear indication it is not counted in Energy', async () => {
@@ -306,7 +332,10 @@ test('unavailable external meter clears displays without activating internal ene
 test('if AC power cannot be cleared the meter is not linked', async () => {
   const {meter, makeDevice} = controllerFixture({failClear: true});
   const {controller, acSettings} = makeDevice('ac-1');
-  await assert.rejects(controller.linkExternalEnergy(meter.id), /could not be cleared/);
+  await assert.rejects(
+    controller.linkExternalEnergy(meter.id),
+    /could not be cleared/,
+  );
   assert.equal(controller.meterLink(), undefined);
   assert.equal(acSettings.midea_energy_source, 'auto');
 });

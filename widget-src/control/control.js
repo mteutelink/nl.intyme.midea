@@ -7,6 +7,7 @@ function renderDevice(d, compact = false) {
     target = cap(d, 'target_temperature'),
     inside = cap(d, 'measure_temperature');
   const isOn = power?.value === true;
+
   const powerButton = className => {
     const label =
       data.language === 'nl'

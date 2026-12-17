@@ -66,7 +66,9 @@ export class ExternalSensorController {
     return (
       (capability === 'measure_temperature' && !!this.climate.temperature) ||
       (capability === 'measure_humidity' && !!this.climate.humidity) ||
-      (['measure_power', 'meter_power', 'measure_cycle_energy'].includes(capability) &&
+      (['measure_power', 'meter_power', 'measure_cycle_energy'].includes(
+        capability,
+      ) &&
         this.effectiveEnergySource() === 'external')
     );
   }
@@ -155,11 +157,12 @@ export class ExternalSensorController {
 
     const linked = this.meterLink();
     const meter = linked && devices.find(device => device.id === linked.id);
-    const countedBy = meter?.settings?.energy_exclude === true
-      ? 'none'
-      : meter?.settings?.energy_exclude === false
-        ? 'meter'
-        : undefined;
+    const countedBy =
+      meter?.settings?.energy_exclude === true
+        ? 'none'
+        : meter?.settings?.energy_exclude === false
+          ? 'meter'
+          : undefined;
 
     return {
       source: energySource(this.device.getSettings().midea_energy_source),
@@ -223,10 +226,7 @@ export class ExternalSensorController {
           try {
             await this.device.setSettings({midea_energy_source: 'external'});
             const verified = await this.api.get(id);
-            if (
-              !canMeasureEnergy(verified) ||
-              verified.available !== true
-            )
+            if (!canMeasureEnergy(verified) || verified.available !== true)
               throw new Error('External meter is no longer available');
             this.writeRecord({...link, phase: 'active'});
             this.updateAccounting(verified.settings?.energy_exclude);
@@ -234,7 +234,10 @@ export class ExternalSensorController {
             try {
               await this.restoreMeterLink(link, true);
             } catch (restoreError) {
-              this.device.error('External meter recovery required', restoreError);
+              this.device.error(
+                'External meter recovery required',
+                restoreError,
+              );
               throw new Error(
                 'Link failed; original settings recorded. Retry unlink: ' +
                   String(error),
@@ -378,7 +381,9 @@ export class ExternalSensorController {
           throw new Error('External meter link is incomplete');
         const meter = await get(link.id);
         if (!canMeasureEnergy(meter))
-          throw new Error('External meter is no longer a dedicated power meter');
+          throw new Error(
+            'External meter is no longer a dedicated power meter',
+          );
         // The socket always owns Energy. Inclusion is informational, not a
         // prerequisite for displaying its readings.
         this.updateAccounting(meter.settings?.energy_exclude);

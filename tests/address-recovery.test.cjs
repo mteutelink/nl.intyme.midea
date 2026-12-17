@@ -172,13 +172,25 @@ test('absent airco stops polling after the configured failure limit and requires
   assert.equal(reads, 2, 'An already queued tick cannot reconnect');
   await assert.rejects(d.readMideaState(), /Repair to reconnect/);
   assert.equal(reads, 2, 'Flow conditions cannot reconnect an absent device');
-  d.onInit = async () => { throw new Error('unexpected restart'); };
+  d.onInit = async () => {
+    throw new Error('unexpected restart');
+  };
   await d.onSettings({
     oldSettings: {},
-    newSettings: {polling_interval: 30, max_number_of_errors_before_device_unavailable: 5},
-    changedKeys: ['polling_interval', 'max_number_of_errors_before_device_unavailable'],
+    newSettings: {
+      polling_interval: 30,
+      max_number_of_errors_before_device_unavailable: 5,
+    },
+    changedKeys: [
+      'polling_interval',
+      'max_number_of_errors_before_device_unavailable',
+    ],
   });
-  assert.equal(d._intervalId, undefined, 'Changing settings does not restart polling');
+  assert.equal(
+    d._intervalId,
+    undefined,
+    'Changing settings does not restart polling',
+  );
 });
 
 test('live Flow reads wait for the same serialized device queue as commands', async () => {
@@ -190,7 +202,12 @@ test('live Flow reads wait for the same serialized device queue as commands', as
     reads++;
     return 'reported state';
   };
-  const pending = d._serial(() => new Promise(resolve => { release = resolve; }));
+  const pending = d._serial(
+    () =>
+      new Promise(resolve => {
+        release = resolve;
+      }),
+  );
   const read = d.readMideaState();
   await Promise.resolve();
   assert.equal(reads, 0);

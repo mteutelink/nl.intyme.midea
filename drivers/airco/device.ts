@@ -117,7 +117,8 @@ export class MideaDevice extends Homey.Device {
     resetEnergy: () => this._resetEnergyForLink(),
     invalidateEnergy: () => this._invalidateOutdoorEnergy(),
     suppressStandardEnergy: () => this._suppressStandardEnergy(),
-    publishEnergy: (watts, at, kwh) => this._publishExternalEnergy(watts, at, kwh),
+    publishEnergy: (watts, at, kwh) =>
+      this._publishExternalEnergy(watts, at, kwh),
     publishClimate: async (capability, value, at) => {
       await this._publishExtended(capability, value, true);
       this._telemetryReadAt.set(capability, at);
@@ -461,7 +462,11 @@ export class MideaDevice extends Homey.Device {
     // retained so existing history and flows are not broken.
   }
 
-  private async _publishExternalEnergy(watts: number, at: number, kwh?: number) {
+  private async _publishExternalEnergy(
+    watts: number,
+    at: number,
+    kwh?: number,
+  ) {
     // Display the socket's actual values, not another accounting counter.
     await this._publishExtended(EXTERNAL_POWER, watts);
     this._telemetryReadAt.set(EXTERNAL_POWER, at);
@@ -857,8 +862,9 @@ export class MideaDevice extends Homey.Device {
 
       // INITIALIZE POLLING
       const settings = this.getSettings();
-      this._maximumFailureCount =
-        Number(settings.max_number_of_errors_before_device_unavailable ?? 5);
+      this._maximumFailureCount = Number(
+        settings.max_number_of_errors_before_device_unavailable ?? 5,
+      );
       this._initializePolling(settings.polling_interval);
 
       this._diagnostics.ready = true;
@@ -1064,7 +1070,9 @@ export class MideaDevice extends Homey.Device {
         this.log('Retrying');
       } else {
         await this._markConnectionUnavailable(
-          'Connection unavailable after ' + this._failureCount + ' failed reads',
+          'Connection unavailable after ' +
+            this._failureCount +
+            ' failed reads',
         );
       }
     } finally {
