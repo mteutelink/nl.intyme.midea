@@ -429,6 +429,9 @@
         justify-content: center;
         flex: 0 0 32px;
         align-self: center;
+        font-family: revert;
+        font-size: 21px;
+        font-weight: 400;
         line-height: 1;
         background: var(--panel);
         border: 1px solid var(--line);
@@ -437,14 +440,13 @@
       }
       .power-shortcut-icon {
         display: block;
-        width: 19px;
-        height: 19px;
+        line-height: 1;
         pointer-events: none;
       }
       button.power-shortcut[aria-pressed='true'] {
-        background: var(--green);
-        border-color: var(--green);
-        color: #fff;
+        background: var(--panel);
+        border-color: var(--line);
+        color: var(--green);
       }
       button.power-shortcut:disabled {
         opacity: 0.45;
@@ -1411,16 +1413,8 @@
         const head = heading(d);
         if (power) {
           const button = powerButton('power-shortcut');
-          const glyph = instrument(button.title, 24, 24);
-          glyph.setAttribute('class', 'power-shortcut-icon');
+          const glyph = el('span', 'power-shortcut-icon', '⏻');
           glyph.setAttribute('aria-hidden', 'true');
-          draw(glyph, 'path', {
-            d: 'M12 3 V12 M6.2 6.2 A8 8 0 1 0 17.8 6.2',
-            fill: 'none',
-            stroke: 'currentColor',
-            'stroke-width': 2,
-            'stroke-linecap': 'round',
-          });
           button.append(glyph);
           head.append(button);
         }

@@ -526,16 +526,8 @@ function renderDevice(d, compact = false) {
   const head = heading(d);
   if (power) {
     const button = powerButton('power-shortcut');
-    const glyph = instrument(button.title, 24, 24);
-    glyph.setAttribute('class', 'power-shortcut-icon');
+    const glyph = el('span', 'power-shortcut-icon', '⏻');
     glyph.setAttribute('aria-hidden', 'true');
-    draw(glyph, 'path', {
-      d: 'M12 3 V12 M6.2 6.2 A8 8 0 1 0 17.8 6.2',
-      fill: 'none',
-      stroke: 'currentColor',
-      'stroke-width': 2,
-      'stroke-linecap': 'round',
-    });
     button.append(glyph);
     head.append(button);
   }
