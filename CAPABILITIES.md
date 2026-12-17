@@ -68,8 +68,10 @@ Nineteen additional capability IDs are supported by this integration (not necess
 - `measure_power`
 - `meter_power`
 - `measure_humidity`
-- `measure_current`
-- `measure_voltage`
+- `measure_compressor_current`
+- `measure_compressor_voltage`
+
+Compressor current and voltage are diagnostic signals, not measured mains power. Do not multiply them to calculate Homey Energy. Outdoor-unit power estimates are explicitly marked as approximations. For separately metered installations, exclude the duplicate device from Homey Energy.
 
 Controls are added after a valid reported value, with explicit B5 support where available. Sleep requires the compatible C0 setting because no reliable B5 sleep flag exists. Property writes use actual readback; display toggles only when its current reported state differs. Follow Me controls the reported mode bit, not external temperature scheduling. The filter reset Flow requires explicit opt-in after confirming the standard model profile; never run it automatically.
 
@@ -134,3 +136,13 @@ The raw numeric `midea_error_code` is retained with its existing Flow cards. A r
 ## Generated app manifest
 
 Edit `.homeycompose/app.json`, capability/Flow definitions and driver/widget Compose files rather than editing the generated root `app.json` directly. `homey app validate --level debug` regenerates it. Commit the actual generated manifest together with its Compose sources. CI verifies `git diff --exit-code -- app.json` after validation. If a local Homey build only changed generated output and blocks a pull, inspect `git diff -- app.json` and restore the generated file with `git restore -- app.json` before `git pull --ff-only`. Never discard intentional source changes. Different CLI versions may generate different output.
+
+### Native energy probe
+
+The Advanced Flow action `midea_probe_energy` explicitly reads C1 group 4 even if energy support is not advertised. The JSON token and `[Energy Probe]` log contain the status, before/after operating state, matching raw payloads, and all five candidate decodings. No candidate is published as measured power or energy. A missing response or transport error does not imply zero consumption. Run separately per indoor unit and compare shared outdoor systems before assigning energy.
+
+### Automatic energy (recommended)
+
+Automatic is the default. Use fresh native group 04 power when its encoding is supported; otherwise use group 07 after positive active-power evidence. Integrate watts over actual sample intervals into a monotonic local kWh counter. Reject all-zero native placeholders, expire stale readings and break continuity on missing samples or source changes. The default polling interval is 15 seconds, with serialized reads and retry backoff. No user calibration or compressor-signal comparison is used. Known model-specific encoding exceptions should live in the protocol library, but only after verification.
+
+Outdoor-unit power is an estimate, not a certified whole-appliance measurement. Automatic outdoor fallback is conservative when multiple indoor units are paired: it permits an estimate for a single active unit only when all other paired units have fresh off states. If several are active or peer state is unknown, it withholds the estimate. This can undercount independent simultaneously active units; it is not topology detection and cannot detect an unpaired indoor unit. Explicit native/outdoor modes remain diagnostic overrides. Avoid assigning the same shared outdoor unit to multiple devices. Existing user-defined Homey Energy estimates or separate physical meters can still cause duplicates. The read-only energy-quality capability distinguishes native power, outdoor estimate, ambiguous outdoor unit, unavailable data and disabled measurement. No external meter is required for normal operation.

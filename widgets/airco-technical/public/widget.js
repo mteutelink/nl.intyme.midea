@@ -26,10 +26,6 @@ const dictionary = {
     'Change rejected or not confirmed.',
     'Wijziging geweigerd of niet bevestigd.',
   ],
-  saved: [
-    'Command accepted; reading back state.',
-    'Commando geaccepteerd; status wordt uitgelezen.',
-  ],
   refresh: ['Refresh', 'Vernieuwen'],
   comfort: ['Comfort', 'Comfort'],
   noFeature: [
@@ -89,7 +85,6 @@ const dictionary = {
   sensors: ['Sensors', 'Sensoren'],
   controls: ['Controls', 'Bediening'],
   energyCount: ['Reporting devices', 'Rapporterende apparaten'],
-  pending: ['Working…', 'Bezig…'],
 };
 
 function tr(k) {
@@ -393,6 +388,92 @@ function ring(svg, x, y, r, fraction, color, offset = 0, width = 12) {
 }
 
 const technicalDetailsExpanded = new Set();
+const sensorSourcesExpanded = new Set();
+
+function renderSensorSources(d, nl) {
+  const sources = d.sensorSources;
+  if (!sources) return null;
+  const details = el('details', 'technical-details');
+  details.open = sensorSourcesExpanded.has(d.id);
+  details.append(el('summary', 'sub', nl ? 'Meetbronnen' : 'Sensor sources'));
+  const body = el('div', 'stack technical-details-body');
+  const quality = {
+    native: nl ? 'Midea · groep 04' : 'Midea · group 04',
+    estimated: nl ? 'Buitenunit · schatting' : 'Outdoor unit · estimate',
+    external: nl ? 'Externe meter' : 'External meter',
+    disabled: nl ? 'Uitgeschakeld' : 'Disabled',
+    unavailable: nl ? 'Geen geldige meting' : 'No valid measurement',
+  };
+  for (const [kind, label, unit] of [
+    ['energy', nl ? 'Vermogen' : 'Power', 'W'],
+    ['temperature', nl ? 'Temperatuur' : 'Temperature', '°C'],
+    ['humidity', nl ? 'Luchtvochtigheid' : 'Humidity', '%'],
+  ]) {
+    const source = sources[kind];
+    if (!source) continue;
+    const external = source.source === 'external';
+    const name =
+      kind === 'energy'
+        ? external
+          ? source.name || quality.external
+          : quality[source.quality] || quality.unavailable
+        : external
+          ? source.name || (nl ? 'Externe sensor' : 'External sensor')
+          : 'Midea';
+    body.append(
+      append(
+        el('div', 'row spread'),
+        append(
+          el('div', 'stack grow'),
+          el('span', '', label),
+          el('small', 'sub', name),
+        ),
+        el(
+          'span',
+          'value',
+          source.available ? number(source.value, unit) : '—',
+        ),
+      ),
+    );
+  }
+  if (Number.isFinite(sources.energy?.total)) {
+    body.append(
+      append(
+        el('div', 'row spread'),
+        el('span', '', nl ? 'Energie' : 'Energy'),
+        el('span', 'value', number(sources.energy.total, 'kWh')),
+      ),
+    );
+  }
+  if (sources.energy?.source === 'external') {
+    const countedBy = sources.energy.countedBy;
+    body.append(
+      el(
+        'small',
+        'sub',
+        countedBy === 'meter'
+          ? nl
+            ? 'Homey Energie telt de externe meter'
+            : 'Homey Energy counts the external meter'
+          : countedBy === 'none'
+            ? nl
+              ? 'Externe meter uitgesloten van Homey Energie'
+              : 'External meter excluded from Homey Energy'
+            : nl
+              ? 'Energiestatus van de externe meter onbekend'
+              : 'External meter Energy status unknown',
+      ),
+    );
+  }
+  details.append(body);
+  details.addEventListener('toggle', () => {
+    if (!details.isConnected) return;
+    if (details.open) sensorSourcesExpanded.add(d.id);
+    else sensorSourcesExpanded.delete(d.id);
+    updateHeight();
+  });
+  return details;
+}
 
 function renderDevice(d) {
   const nl = data.language === 'nl',
@@ -557,6 +638,8 @@ function renderDevice(d) {
     }
     box.append(svg);
   }
+  const sensorSources = renderSensorSources(d, nl);
+  if (sensorSources) box.append(sensorSources);
   const detailsBody = el('div', 'stack technical-details-body');
   if (!d.available)
     detailsBody.append(
@@ -586,8 +669,8 @@ function renderDevice(d) {
     const readings = el('div', 'stack grow');
     for (const id of [
       'measure_discharge_temperature',
-      'measure_voltage',
-      'measure_current',
+      'measure_compressor_voltage',
+      'measure_compressor_current',
     ]) {
       const c = read(id);
       if (known(c)) {
@@ -624,6 +707,8 @@ function renderDevice(d) {
       d.available &&
       Number.isFinite(a) &&
       Number.isFinite(b) &&
+      (ambient !== 'measure_temperature' ||
+        d.sensorSources?.temperature?.source !== 'external') &&
       (ambient !== 'measure_temperature.outside' ||
         d.outdoorTemperatureFresh === true)
     )
@@ -640,9 +725,11 @@ function renderDevice(d) {
     [
       nl ? 'Elektriciteit' : 'Electricity',
       [
-        'measure_current',
-        'measure_voltage',
-        'measure_power',
+        'measure_compressor_current',
+        'measure_compressor_voltage',
+        ...(d.sensorSources?.energy?.source === 'external'
+          ? ['midea_external_power', 'midea_external_energy']
+          : ['measure_power', 'meter_power']),
         'measure_outdoor_unit_power',
       ],
     ],
@@ -735,12 +822,12 @@ let refreshing = false,
 async function runAction(path, body) {
   if (busy) return;
   busy = true;
-  notice.textContent = tr('pending');
+  notice.textContent = '';
+  snapshotFailed = false;
   render();
   try {
     await H.api('POST', path, {instance, ...body});
     if (path === '/selection') pickerOpen = false;
-    notice.textContent = path === '/selection' ? '' : tr('saved');
   } catch (error) {
     console.error('Midea widget action failed', error);
     notice.textContent =

@@ -119,6 +119,11 @@ class MideaDriver extends Homey.Driver {
         return true;
       });
     this.homey.flow
+      .getActionCard('midea_probe_energy')
+      .registerRunListener(async args => ({
+        report: await args.device.probeMideaEnergy(),
+      }));
+    this.homey.flow
       .getActionCard('midea_reset_filter')
       .registerRunListener(async args => {
         await args.device.resetMideaFilter();
@@ -341,6 +346,22 @@ class MideaDriver extends Homey.Driver {
   }
 
   async onRepair(session: any, device: MideaDevice): Promise<void> {
+    session.setHandler('externalSensorOptions', () =>
+      device.externalSensorOptions(),
+    );
+    session.setHandler('linkExternalEnergy', (data: any) =>
+      device.linkExternalEnergy(data.id),
+    );
+    session.setHandler('unlinkExternalEnergy', () =>
+      device.unlinkExternalEnergy(),
+    );
+    session.setHandler('saveExternalClimate', (data: any) =>
+      device.saveExternalClimate(data.temperature, data.humidity),
+    );
+    session.setHandler('recoverExternalMeter', (id: string) =>
+      device.recoverExternalMeter(id),
+    );
+    session.setHandler('finishExternalSensors', () => session.done());
     return this.pairing.onRepair(session, device);
   }
 }

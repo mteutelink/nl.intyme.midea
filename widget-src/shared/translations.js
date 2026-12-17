@@ -21,10 +21,6 @@ const dictionary = {
     'Change rejected or not confirmed.',
     'Wijziging geweigerd of niet bevestigd.',
   ],
-  saved: [
-    'Command accepted; reading back state.',
-    'Commando geaccepteerd; status wordt uitgelezen.',
-  ],
   refresh: ['Refresh', 'Vernieuwen'],
   comfort: ['Comfort', 'Comfort'],
   noFeature: [
@@ -84,5 +80,4 @@ const dictionary = {
   sensors: ['Sensors', 'Sensoren'],
   controls: ['Controls', 'Bediening'],
   energyCount: ['Reporting devices', 'Rapporterende apparaten'],
-  pending: ['Working…', 'Bezig…'],
 };

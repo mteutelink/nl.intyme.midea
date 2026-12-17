@@ -19,19 +19,22 @@
 }
 button.power-shortcut {
   box-sizing: border-box;
-  width: 34px;
-  height: 34px;
-  min-width: 34px;
-  min-height: 34px;
-  max-width: 34px;
-  max-height: 34px;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  max-width: 32px;
+  max-height: 32px;
   padding: 0;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 34px;
+  flex: 0 0 32px;
   align-self: center;
+  font-family: revert;
+  font-size: 21px;
+  font-weight: 400;
   line-height: 1;
   background: var(--panel);
   border: 1px solid var(--line);
@@ -40,14 +43,13 @@ button.power-shortcut {
 }
 .power-shortcut-icon {
   display: block;
-  width: 19px;
-  height: 19px;
+  line-height: 1;
   pointer-events: none;
 }
 button.power-shortcut[aria-pressed='true'] {
-  background: var(--green);
-  border-color: var(--green);
-  color: #fff;
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--green);
 }
 button.power-shortcut:disabled {
   opacity: 0.45;
@@ -349,6 +351,28 @@ summary {
   font-weight: 800;
   line-height: 1;
 }
+.weather-scene > button.unit-shortcut {
+  top: 4.65%;
+  left: 3.5%;
+  width: 21.9%;
+  height: auto;
+  min-height: 0;
+  display: flex;
+  align-items: flex-start;
+  background: transparent;
+  border-radius: 6px;
+  touch-action: manipulation;
+  z-index: 1;
+}
+.unit-shortcut-icon {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.unit-shortcut-icon,
+.unit-shortcut-icon * {
+  pointer-events: none;
+}
 .weather-active > button {
   color: white;
 }
@@ -403,10 +427,19 @@ summary {
     transform: translate(-15px, 60px);
   }
 }
+.flow-motion {
+  animation: flow-shift 1.4s linear infinite;
+}
+@keyframes flow-shift {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .weather-cloud,
   .weather-snow,
-  .weather-rain {
+  .weather-rain,
+  .flow-motion {
     animation: none;
   }
 }
@@ -416,6 +449,9 @@ summary {
 }
 .weather-scene > button:disabled {
   opacity: 0.35;
+}
+.weather-scene > button.unit-shortcut:disabled {
+  opacity: 1;
 }
 
 /* Keep the shortcut above decorative SVG/weather layers; its entire circle is a hit target. */

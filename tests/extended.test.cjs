@@ -186,10 +186,20 @@ test('automatic feature manager probes reads with throttling and backs off failu
     new FeatureManager().next(
       {},
       caps({}),
-      {midea_auto_telemetry: false},
+      {midea_auto_telemetry: false, midea_energy_source: 'disabled'},
       1000,
     ),
     undefined,
+  );
+  // Energy discovery is independent of optional telemetry discovery.
+  assert.equal(
+    new FeatureManager().next(
+      {},
+      caps({}),
+      {midea_auto_telemetry: false, midea_energy_source: 'auto'},
+      1000,
+    )?.key,
+    'telemetry.7',
   );
 });
 test('only advertised properties are queried, raw read-only properties cannot be written', async () => {
@@ -406,8 +416,12 @@ test('confirmed dynamic telemetry has priority while background probes are throt
   assert(next.includes('telemetry.7'));
   assert(next.includes('telemetry.2'));
   assert.equal(
-    manager.nextBatch({}, caps({}), {midea_auto_telemetry: false}, 32000)
-      .length,
+    manager.nextBatch(
+      {},
+      caps({}),
+      {midea_auto_telemetry: false, midea_energy_source: 'disabled'},
+      32000,
+    ).length,
     0,
   );
 });
@@ -427,4 +441,74 @@ test('explicit outdoor and disabled energy modes never query native group 04', (
       .extendedTasks({}, c, {...base, midea_energy_source: 'native'})
       .some(t => t.key === 'energy'),
   );
+});
+
+test('compressor telemetry never exposes grid current or voltage', async () => {
+  const e = mocked({
+    GetTelemetryCommand: class {
+      async execute() {
+        return {values: {compressorCurrent: 1, compressorVoltage: 230}};
+      }
+    },
+  });
+  const readings = await e
+    .extendedTasks({}, caps({}), {midea_telemetry_compressor: true})
+    .find(t => t.key === 'telemetry.1')
+    .read();
+  assert.equal(
+    JSON.stringify(readings),
+    JSON.stringify([
+      ['measure_compressor_current', 1],
+      ['measure_compressor_voltage', 230],
+    ]),
+  );
+});
+
+test('all-zero native energy frames are not published as measurements', async () => {
+  let frame = {realTimePower: 0, totalEnergy: 0, currentEnergy: 0};
+  const e = mocked({
+    GetPowerUsageCommand: class {
+      async execute() {
+        return frame;
+      }
+    },
+  });
+  const task = e
+    .extendedTasks({}, caps({energyStats: true}), {
+      midea_energy_source: 'native',
+      midea_energy_format: 'bcd',
+    })
+    .find(t => t.key === 'energy');
+  assert.equal(JSON.stringify(await task.read()), '[]');
+  frame = {realTimePower: 0, totalEnergy: 12, currentEnergy: 0};
+  assert.equal(
+    JSON.stringify(await task.read()),
+    JSON.stringify([
+      ['measure_power', 0],
+      ['meter_power', 12],
+      ['measure_cycle_energy', 0],
+    ]),
+  );
+});
+
+test('automatic energy gets priority at the normal polling interval', () => {
+  const {
+    FeatureManager,
+  } = require('../.homeybuild/drivers/airco/feature-manager');
+  const manager = new FeatureManager();
+  const settings = {
+    midea_energy_source: 'auto',
+    midea_auto_telemetry: false,
+    midea_telemetry_compressor: true,
+  };
+  manager.record('telemetry.1', [['measure_compressor_frequency', 50]], 1000);
+  manager.record('telemetry.7', [['measure_outdoor_unit_power', 1000]], 1000);
+
+  const keys = now =>
+    manager.nextBatch({}, caps({}), settings, now).map(t => t.key);
+
+  assert(!keys(6000).includes('telemetry.7'));
+  assert.deepEqual(keys(16000), ['telemetry.7', 'telemetry.1']);
+  manager.record('telemetry.7', null, 16000);
+  assert(!keys(31000).includes('telemetry.7'));
 });

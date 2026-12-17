@@ -25,3 +25,57 @@ test('gaps, invalid data and explicit continuity breaks do not add energy', () =
   assert.equal(t.observe(2000, 145000, 15), 0);
   assert.equal(energySource('unknown'), 'auto');
 });
+
+test('fast sampling integrates elapsed time but skips long gaps', () => {
+  const t = new OutdoorEnergyTracker();
+  t.load(0, 0);
+  t.observe(1070, 1000, 5);
+  const total = t.observe(1070, 6000, 5);
+  assert(Math.abs(total - (1070 * 5) / 3600000) < 1e-10);
+  assert.equal(t.observe(1070, 26000, 5), total);
+});
+
+const {
+  AutoEnergySelector,
+} = require('../.homeybuild/drivers/airco/energy-estimate');
+
+test('auto mode needs positive outdoor evidence, prefers native and expires stale data', () => {
+  const selector = new AutoEnergySelector();
+  selector.observe('outdoor', 0, 1000, true);
+  assert.equal(selector.choose(1000), undefined);
+  selector.observe('outdoor', 800, 2000, true);
+  assert.equal(selector.choose(2000), undefined);
+  selector.observe('outdoor', 850, 3000, true);
+  assert.equal(selector.choose(3000).watts, 850);
+  selector.observe('native', 900, 4000, true);
+  assert.equal(selector.choose(4000).source, 'native');
+  selector.observe('native', 0, 5000, true);
+  assert.equal(selector.choose(5000).source, 'outdoor');
+  selector.invalidate('native');
+  assert.equal(selector.choose(50000), undefined);
+});
+
+const {
+  energyQualityText,
+} = require('../.homeybuild/drivers/airco/energy-estimate');
+
+test('energy quality text distinguishes estimates and missing readings', () => {
+  assert.notEqual(
+    energyQualityText('native', 'nl'),
+    energyQualityText('estimated', 'nl'),
+  );
+  assert.notEqual(
+    energyQualityText('disabled', 'en'),
+    energyQualityText('unavailable', 'en'),
+  );
+});
+
+test('internal energy resumes its old total without adding linked meter usage', () => {
+  const t = new OutdoorEnergyTracker();
+  // Migrate an old saved counter without reusing its external meter baseline.
+  t.load({total: 25, external: {id: 'socket', kwh: 150}}, 0);
+  assert.equal(t.observe(600, 1000, 15), 25);
+  t.breakContinuity();
+  assert.equal(t.observe(600, 3601000, 15), 25);
+  assert.deepEqual(t.snapshot(), {total: 25});
+});
