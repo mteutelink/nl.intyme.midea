@@ -1,4 +1,4 @@
-# Midea for Homey 2.1.0 — Settings / Instellingen
+# Midea for Homey 2.2.0 — Settings / Instellingen
 
 ## Nederlands
 

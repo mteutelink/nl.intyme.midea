@@ -8,6 +8,7 @@ on:
       - feature/status-and-diagnostics
       - feature/2.0.1
       - feature/2.1.0
+      - feature/energy-calculation-fix
       - develop
       - master
   pull_request:
@@ -25,10 +26,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Resolve exact library revision from app dependency
+      - name: Resolve exact library revision from lockfile
         id: library-ref
         run: |
-          node -e 'const p=require("./package.json");const sha=p.dependencies["midea-msmarthome-ac-euosk105"].split("#").pop();if(!/^[a-f0-9]{40}$/.test(sha))throw Error("Library must be pinned");console.log("sha="+sha)' >> "$GITHUB_OUTPUT"
+          node -e 'const p=require("./package-lock.json");const sha=(p.packages["node_modules/midea-msmarthome-ac-euosk105"]?.resolved||"").split("#").pop();if(!/^[a-f0-9]{40}$/.test(sha))throw Error("Library must be pinned");console.log("sha="+sha)' >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
           repository: mteutelink/midea-msmarthome-ac-euosk105

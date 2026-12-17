@@ -67,7 +67,9 @@ test('all three widget manifests and scoped API handlers are present', () => {
     for (const theme of ['light', 'dark']) {
       const png = fs.readFileSync(path.join(dir, 'preview-' + theme + '.png'));
       assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-      assert(png.readUInt32BE(16) >= 300 && png.readUInt32BE(20) >= 160);
+      assert.equal(png.readUInt32BE(16), 1024);
+      assert.equal(png.readUInt32BE(20), 1024);
+      assert.equal(png[25], 6, 'Preview must be an RGBA PNG');
     }
   }
 });

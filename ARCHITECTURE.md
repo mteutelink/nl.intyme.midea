@@ -16,10 +16,10 @@
 
 Edit `widget-src/`, not the generated `widgets/airco-*/public/{index.html,widget.js,style.css}`.
 The shared runtime, component helpers, SVG instruments, translations and base CSS are combined with each widget's dedicated renderer and stylesheet by `scripts/build-widgets.cjs`. Each packaged widget is self-contained and makes no secondary JavaScript/CSS requests.
-Custom widget metadata is read from the composed app manifest; only system capabilities and the fan percentage UI scale are defined in the widget layer. Only Control, Technical and Maintenance renderers are built. The older Overview, Energy and Comfort renderers are removed from the runtime. No additional application feature or visual redesign is intended.
+Custom widget metadata is read from the composed app manifest; only system capabilities and the fan percentage UI scale are defined in the widget layer. Only Control, Technical and Maintenance renderers are built. The older Overview, Energy and Comfort renderers are removed from the runtime.
 
 ## Code quality
 
-Use Google-style Prettier, readable English comments, one blank line between function declarations and class methods, and small modules with clear responsibilities. Preserve existing behavior during refactors. The TypeScript AST spacing check applies to function declarations, arrow-function declarations and class methods. Run `npm run format`, `npm run format:check`, `npm run test:capabilities` and Homey manifest validation. Preview CI additionally exercises real browser power clicks and collapsed dashboard rendering.
+Use Google-style Prettier, readable English comments, one blank line between function declarations and class methods, and small modules with clear responsibilities. Preserve existing behavior during refactors. The TypeScript AST spacing check applies to function declarations, arrow-function declarations and class methods. Run `npm run format`, `npm run format:check`, `npm run test:capabilities` and Homey manifest validation. Widget browser CI additionally exercises real power clicks and collapsed dashboard rendering. Diagnostic screenshots are written outside the packaged widget directories; the six App Store previews are separate, text-free 1024 × 1024 transparent PNG illustrations and must never be replaced by screenshots.
 
-The protocol library is maintained separately and pinned by an exact Git revision. A formatting-only change to that library must be tested before updating the app's dependency pin.
+The protocol library is maintained separately; the exact installed Git revision is recorded in package-lock.json. A formatting-only change to that library must be tested before updating the app's dependency pin.
