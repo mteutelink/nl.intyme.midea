@@ -781,10 +781,20 @@
       }
       .weather-credit {
         position: absolute;
-        bottom: 2px;
-        right: 5px;
-        font-size: 8px;
+        bottom: 0;
+        right: 0;
+        z-index: 2;
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-end;
+        height: 16%;
+        padding: 0 7px 3px;
         color: #dbe7ff;
+        font-size: 10px;
+        line-height: 1.2;
+        touch-action: manipulation;
+        pointer-events: auto;
+        cursor: pointer;
       }
       .controls-mode {
         float: right;
@@ -1376,6 +1386,18 @@
 
       let weatherSceneId = 0;
 
+      function bindWeatherLink(link, homey) {
+        link.addEventListener('click', async event => {
+          if (typeof homey.popup !== 'function') return;
+          event.preventDefault();
+          try {
+            await homey.popup(link.href);
+          } catch {
+            window.open(link.href, '_blank', 'noopener,noreferrer');
+          }
+        });
+      }
+
       const controlAirflowExpanded = new Set();
 
       function renderDevice(d, compact = false) {
@@ -1603,6 +1625,7 @@
             credit.href = 'https://www.buienradar.nl/';
             credit.target = '_blank';
             credit.rel = 'noopener noreferrer';
+            bindWeatherLink(credit, H);
             scene.append(credit);
           }
           middle.append(scene);

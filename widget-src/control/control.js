@@ -1,3 +1,15 @@
+function bindWeatherLink(link, homey) {
+  link.addEventListener('click', async event => {
+    if (typeof homey.popup !== 'function') return;
+    event.preventDefault();
+    try {
+      await homey.popup(link.href);
+    } catch {
+      window.open(link.href, '_blank', 'noopener,noreferrer');
+    }
+  });
+}
+
 const controlAirflowExpanded = new Set();
 
 function renderDevice(d, compact = false) {
@@ -225,6 +237,7 @@ function renderDevice(d, compact = false) {
       credit.href = 'https://www.buienradar.nl/';
       credit.target = '_blank';
       credit.rel = 'noopener noreferrer';
+      bindWeatherLink(credit, H);
       scene.append(credit);
     }
     middle.append(scene);
