@@ -538,7 +538,10 @@ function renderDevice(d, compact = false) {
       el('small', 'sub control-state', tr(d.available ? 'unknown' : 'offline')),
     );
   const readings = el('div', 'row compact-readings');
-  const outside = cap(d, 'measure_temperature.outside');
+  const weather = settings.weather_background !== false ? data.weather : null;
+  const outside = Number.isFinite(weather?.temperature)
+    ? {value: weather.temperature, unit: '°C'}
+    : cap(d, 'measure_temperature.outside');
   const middle = el('div', 'stack grow');
   if (
     !compact &&
@@ -562,7 +565,6 @@ function renderDevice(d, compact = false) {
       172,
     );
     gauge.classList.add('weather-dial');
-    const weather = settings.weather_background !== false ? data.weather : null;
     const weatherActive = weather && Number.isFinite(weather.code);
     const colors = {
       heat: '#f3a14c',
@@ -710,8 +712,8 @@ function renderDevice(d, compact = false) {
     minus.classList.add('weather-minus');
     plus.classList.add('weather-plus');
     if (weatherActive) {
-      const credit = el('a', 'weather-credit', 'Open-Meteo');
-      credit.href = 'https://open-meteo.com/';
+      const credit = el('a', 'weather-credit', 'Buienradar.nl');
+      credit.href = 'https://www.buienradar.nl/';
       credit.target = '_blank';
       credit.rel = 'noopener noreferrer';
       scene.append(credit);

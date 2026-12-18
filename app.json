@@ -10275,8 +10275,8 @@
           "id": "weather_background",
           "type": "checkbox",
           "title": {
-            "en": "Dynamic weather background (approximate Homey location shared with Open-Meteo)",
-            "nl": "Dynamische weerachtergrond (globale Homey-locatie gedeeld met Open-Meteo)"
+            "en": "Dynamic weather background (approximate Homey location shared with Buienradar)",
+            "nl": "Dynamische weerachtergrond (globale Homey-locatie gedeeld met Buienradar)"
           },
           "value": true,
           "hint": {

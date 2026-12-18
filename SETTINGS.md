@@ -52,7 +52,7 @@ Via de geavanceerde apparaatinstellingen. Standaardwaarden zijn die van het mani
 
 ### Widgetinstellingen
 
-- **Dynamische weerachtergrond** (`weather_background`), standaard aan. Alleen Air Conditioner. De globale Homey-locatie wordt gebruikt voor Open-Meteo. Uit schakelt de weersachtergrond en de aanvraag vanuit de widget uit.
+- **Dynamische weerachtergrond** (`weather_background`), standaard aan. Alleen Air Conditioner. De globale Homey-locatie wordt gebruikt voor Buienradar. Uit schakelt de weersachtergrond en de aanvraag vanuit de widget uit.
 - Alle drie widgets bieden apparaatselectie in de widget zelf; dit is geen afzonderlijke manifestinstelling. Maintenance ondersteunt meerdere apparaten. Technical en Maintenance hebben geen aanvullende widgetinstellingen.
 - De snapshots verversen elke vijf seconden; dit is niet instelbaar en is niet hetzelfde als fysieke polling.
 
@@ -108,7 +108,7 @@ Available in advanced device settings. Defaults are manifest defaults for new de
 
 ### Widget settings
 
-- **Dynamic weather background** (`weather_background`), on by default, Air Conditioner only. Approximate Homey location is used for Open-Meteo. Disable to turn off the background and widget weather request.
+- **Dynamic weather background** (`weather_background`), on by default, Air Conditioner only. Approximate Homey location is used for Buienradar. Disable to turn off the background and widget weather request.
 - All three widgets offer in-widget device selection; not a separate manifest setting. Maintenance supports multiple devices. Technical and Maintenance have no additional widget settings.
 - Snapshots refresh every five seconds, not configurable and distinct from physical polling.
 
