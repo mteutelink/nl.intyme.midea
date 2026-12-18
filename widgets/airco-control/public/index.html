@@ -1602,6 +1602,14 @@
             credit.target = '_blank';
             credit.rel = 'noopener noreferrer';
             scene.append(credit);
+            if (weather.radar) {
+              const radar = el('a', 'weather-credit', 'Buienradar.nl');
+              radar.href = 'https://www.buienradar.nl/';
+              radar.target = '_blank';
+              radar.rel = 'noopener noreferrer';
+              radar.style.bottom = '13px';
+              scene.append(radar);
+            }
           }
           middle.append(scene);
         } else {
