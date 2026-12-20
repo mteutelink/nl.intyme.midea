@@ -7,7 +7,7 @@ module.exports = {
     const result = await service.snapshot(homey, kind, body?.instance);
     return {
       ...result,
-      weather: body?.weather === false ? null : getWeather(homey),
+      weather: getWeather(homey, body?.weather !== false),
     };
   },
   async selection({homey, body}) {

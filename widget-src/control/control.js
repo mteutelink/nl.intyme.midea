@@ -60,9 +60,9 @@ function renderDevice(d, compact = false) {
     );
   const readings = el('div', 'row compact-readings');
   const weather = settings.weather_background !== false ? data.weather : null;
-  const outside = Number.isFinite(weather?.temperature)
-    ? {value: weather.temperature, unit: '°C'}
-    : cap(d, 'measure_temperature.outside');
+  const outside = Number.isFinite(data.weather?.temperature)
+    ? {value: data.weather.temperature, unit: '°C'}
+    : null;
   const middle = el('div', 'stack grow');
   if (
     !compact &&
