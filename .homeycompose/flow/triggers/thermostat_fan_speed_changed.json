@@ -58,5 +58,9 @@
 			"type": "device",
 			"filter": "driver_id=airco&capabilities=thermostat_fan_speed"
 		}
-	]
+	],
+	"titleFormatted": {
+		"en": "Fan speed has changed to [[fan_speed]]",
+		"nl": "De ventilatorsnelheid is gewijzigd naar [[fan_speed]]"
+	}
 }

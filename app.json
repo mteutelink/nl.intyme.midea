@@ -4584,7 +4584,11 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_fan_speed"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Fan speed has changed to [[fan_speed]]",
+          "nl": "De ventilatorsnelheid is gewijzigd naar [[fan_speed]]"
+        }
       },
       {
         "id": "thermostat_fan_speed_percentage_changed",
@@ -4942,7 +4946,11 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_mode"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Thermostat mode has changed to [[thermostat_mode]]",
+          "nl": "De thermostaatmodus is gewijzigd naar [[thermostat_mode]]"
+        }
       },
       {
         "id": "thermostat_natural_wind_false",
@@ -5210,7 +5218,11 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_swing_mode"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Swing mode has changed to [[swing_mode]]",
+          "nl": "De swingmodus is gewijzigd naar [[swing_mode]]"
+        }
       },
       {
         "id": "thermostat_vertical_angle_changed",
@@ -8022,7 +8034,11 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_fan_speed"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Fan speed !{{is|is not}} [[fan_speed]]",
+          "nl": "De ventilatorsnelheid !{{is|is niet}} [[fan_speed]]"
+        }
       },
       {
         "id": "thermostat_follow_me_is_true",
@@ -8196,7 +8212,11 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_mode"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Thermostat mode !{{is|is not}} [[thermostat_mode]]",
+          "nl": "De thermostaatmodus !{{is|is niet}} [[thermostat_mode]]"
+        }
       },
       {
         "id": "thermostat_natural_wind_is_true",
@@ -8342,7 +8362,11 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_swing_mode"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Swing mode !{{is|is not}} [[swing_mode]]",
+          "nl": "De swingmodus !{{is|is niet}} [[swing_mode]]"
+        }
       }
     ],
     "actions": [
@@ -8908,7 +8932,11 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_fan_speed"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Set the fan speed to [[fan_speed]]",
+          "nl": "Stel de ventilatorsnelheid in op [[fan_speed]]"
+        }
       },
       {
         "id": "thermostat_follow_me_set_false",
@@ -9284,7 +9312,11 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_mode"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Set the thermostat mode to [[thermostat_mode]]",
+          "nl": "Stel de thermostaatmodus in op [[thermostat_mode]]"
+        }
       },
       {
         "id": "thermostat_natural_wind_set_false",
@@ -9608,7 +9640,11 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_swing_mode"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Set the swing mode to [[swing_mode]]",
+          "nl": "Stel de swingmodus in op [[swing_mode]]"
+        }
       },
       {
         "id": "thermostat_vertical_angle_set",

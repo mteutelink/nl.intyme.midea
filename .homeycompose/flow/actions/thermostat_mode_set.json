@@ -58,5 +58,9 @@
 			"type": "device",
 			"filter": "driver_id=airco&capabilities=thermostat_mode"
 		}
-	]
+	],
+	"titleFormatted": {
+		"en": "Set the thermostat mode to [[thermostat_mode]]",
+		"nl": "Stel de thermostaatmodus in op [[thermostat_mode]]"
+	}
 }

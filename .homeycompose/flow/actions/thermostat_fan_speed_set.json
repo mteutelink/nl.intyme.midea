@@ -58,5 +58,9 @@
 			"type": "device",
 			"filter": "driver_id=airco&capabilities=thermostat_fan_speed"
 		}
-	]
+	],
+	"titleFormatted": {
+		"en": "Set the fan speed to [[fan_speed]]",
+		"nl": "Stel de ventilatorsnelheid in op [[fan_speed]]"
+	}
 }
