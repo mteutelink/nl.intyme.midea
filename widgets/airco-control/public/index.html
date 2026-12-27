@@ -1450,7 +1450,7 @@
         const weather = settings.weather_background !== false ? data.weather : null;
         const outside = Number.isFinite(data.weather?.temperature)
           ? {value: data.weather.temperature, unit: '°C'}
-          : null;
+          : cap(d, 'measure_temperature.outside');
         const middle = el('div', 'stack grow');
         if (
           !compact &&

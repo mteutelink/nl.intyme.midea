@@ -4,7 +4,7 @@ import {ExternalSensorController} from './telemetry/external-sensor-controller';
 import {
   EXTERNAL_POWER,
   EXTERNAL_ENERGY,
-  SensorRef,
+  Reading,
 } from './telemetry/external-sensors';
 import {telemetryFresh} from './telemetry/freshness';
 import {recoverDeviceAddress} from './connection/address-recovery';
@@ -114,20 +114,18 @@ export class MideaDevice extends Homey.Device {
   private _pollTickBusy = false;
   private readonly _external = new ExternalSensorController(this, {
     serial: operation => this._serial(operation),
-    resetEnergy: () => this._resetEnergyForLink(),
-    invalidateEnergy: () => this._invalidateOutdoorEnergy(),
+    unavailable: () => this._publishEnergyQuality('unavailable'),
     suppressStandardEnergy: () => this._suppressStandardEnergy(),
-    publishEnergy: (watts, at, kwh) =>
-      this._publishExternalEnergy(watts, at, kwh),
+    publishEnergy: async (id, value, at) => {
+      await this._publishExtended(id, value);
+      this._telemetryReadAt.set(id, at);
+      if (id === EXTERNAL_POWER) await this._publishEnergyQuality('external');
+    },
+    clear: id => this._clearEnergyCapability(id),
     publishClimate: async (capability, value, at) => {
       await this._publishExtended(capability, value, true);
       this._telemetryReadAt.set(capability, at);
     },
-    clearFreshness: capability => this._telemetryReadAt.delete(capability),
-    clearWarning: (stage, capability) =>
-      this._capabilityWarnings.delete(stage + ':' + capability),
-    warnOnce: (stage, capability, error) =>
-      this._warnCapabilityOnce(stage, capability, error),
   });
 
   private _warnCapabilityOnce(stage: string, id: string, error: unknown) {
@@ -462,23 +460,6 @@ export class MideaDevice extends Homey.Device {
     // retained so existing history and flows are not broken.
   }
 
-  private async _publishExternalEnergy(
-    watts: number,
-    at: number,
-    kwh?: number,
-  ) {
-    // Display the socket's actual values, not another accounting counter.
-    await this._publishExtended(EXTERNAL_POWER, watts);
-    this._telemetryReadAt.set(EXTERNAL_POWER, at);
-    if (kwh !== undefined) {
-      await this._publishExtended(EXTERNAL_ENERGY, kwh);
-      this._telemetryReadAt.set(EXTERNAL_ENERGY, at);
-    } else {
-      await this._clearEnergyCapability(EXTERNAL_ENERGY);
-    }
-    await this._publishEnergyQuality('external');
-  }
-
   private async _invalidateOutdoorEnergy(quality?: EnergyQuality) {
     this._outdoorEnergy.breakContinuity();
     this._lastAutoSample = undefined;
@@ -563,8 +544,6 @@ export class MideaDevice extends Homey.Device {
         source: this._external.effectiveEnergySource(),
         quality: this._energyQuality,
         name: links.energy?.name,
-        excluded: links.energy?.excluded,
-        countedBy: links.energy?.countedBy,
         available:
           this.isMideaTelemetryFresh(powerCapability) &&
           value(powerCapability) !== null,
@@ -595,24 +574,8 @@ export class MideaDevice extends Homey.Device {
     };
   }
 
-  public externalSensorOptions() {
-    return this._external.externalSensorOptions();
-  }
-
-  public linkExternalEnergy(id: string) {
-    return this._external.linkExternalEnergy(id);
-  }
-
-  public unlinkExternalEnergy() {
-    return this._external.unlinkExternalEnergy();
-  }
-
-  public recoverExternalMeter(id: string) {
-    return this._external.recoverExternalMeter(id);
-  }
-
-  public saveExternalClimate(temperature?: SensorRef, humidity?: SensorRef) {
-    return this._external.saveExternalClimate(temperature, humidity);
+  public receiveReading(kind: Reading, value: number) {
+    return this._external.receive(kind, value);
   }
 
   private _registerCore() {
@@ -785,7 +748,7 @@ export class MideaDevice extends Homey.Device {
     this._diagnostics.ready = false;
     this._failureCount = 0;
     this._telemetryReadAt.clear();
-    this._external.start();
+    await this._external.start();
     this._outdoorEnergy.breakContinuity();
     this._energyEpoch++;
     this._autoEnergy.reset();
@@ -1160,17 +1123,10 @@ export class MideaDevice extends Homey.Device {
       changedKeys.includes('midea_energy_source') ||
       changedKeys.includes('midea_energy_format')
     ) {
-      if (changedKeys.includes('midea_energy_source')) {
-        const link = this._external.meterLink();
-        if (
-          link ||
-          energySource(newSettings.midea_energy_source) === 'external'
-        )
-          throw new Error(
-            'Manage the external meter through Repair → External sensors',
-          );
-      }
-      await this._serial(() => this._resetEnergyForLink());
+      await this._serial(async () => {
+        this._external.resetMeter();
+        await this._resetEnergyForLink();
+      });
     }
     if (changedKeys.includes('midea_experimental_group5')) {
       this._featureManager.reset();
@@ -1232,15 +1188,6 @@ export class MideaDevice extends Homey.Device {
     this._diagnostics.ready = false;
     this._external.stop();
     this._stopPolling();
-    try {
-      await this.unlinkExternalEnergy();
-    } catch (error) {
-      // The app-level recovery journal remains accessible after device deletion.
-      this.error(
-        'External meter needs recovery through another AC repair screen',
-        error,
-      );
-    }
     this._energyEpoch++;
     this._device?.close();
     this.log('Midea AC [' + this.getName() + '] has been deleted');

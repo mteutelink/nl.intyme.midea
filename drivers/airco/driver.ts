@@ -29,6 +29,26 @@ class MideaDriver extends Homey.Driver {
   async onInit() {
     this.log('MideaDriver has been initialized');
 
+    this.homey.flow
+      .getActionCard('midea_external_temperature')
+      .registerRunListener(async ({device, value}) =>
+        device.receiveReading('temperature', value),
+      );
+    this.homey.flow
+      .getActionCard('midea_external_humidity')
+      .registerRunListener(async ({device, value}) =>
+        device.receiveReading('humidity', value),
+      );
+    this.homey.flow
+      .getActionCard('midea_external_power')
+      .registerRunListener(async ({device, value}) =>
+        device.receiveReading('power', value),
+      );
+    this.homey.flow
+      .getActionCard('midea_external_energy')
+      .registerRunListener(async ({device, value}) =>
+        device.receiveReading('energy', value),
+      );
     for (const spec of COMPARISON_SPECS) {
       const condition = spec.base + (spec.kind === 'enum' ? '_is' : '_compare');
       this.homey.flow
@@ -346,22 +366,6 @@ class MideaDriver extends Homey.Driver {
   }
 
   async onRepair(session: any, device: MideaDevice): Promise<void> {
-    session.setHandler('externalSensorOptions', () =>
-      device.externalSensorOptions(),
-    );
-    session.setHandler('linkExternalEnergy', (data: any) =>
-      device.linkExternalEnergy(data.id),
-    );
-    session.setHandler('unlinkExternalEnergy', () =>
-      device.unlinkExternalEnergy(),
-    );
-    session.setHandler('saveExternalClimate', (data: any) =>
-      device.saveExternalClimate(data.temperature, data.humidity),
-    );
-    session.setHandler('recoverExternalMeter', (id: string) =>
-      device.recoverExternalMeter(id),
-    );
-    session.setHandler('finishExternalSensors', () => session.done());
     return this.pairing.onRepair(session, device);
   }
 }

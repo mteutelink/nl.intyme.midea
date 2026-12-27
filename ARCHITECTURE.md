@@ -6,7 +6,7 @@
 - `drivers/airco/driver.ts`: Homey Flow registration and pairing/repair entry points.
 - `connection/`: authenticated address recovery and pairing/repair.
 - `control/`: native climate commands, reported state mapping and extended controls.
-- `telemetry/`: optional readings, polling scheduler, freshness and bounded read-only diagnostic sessions. `external-sensors.ts` is the local Homey API adapter and validation; `external-sensor-controller.ts` owns each air conditioner's external sensor links, polling and recovery. No central sensor poller. Only meter ownership and restoration records are shared. New external energy links do not change either device's Homey Energy settings. The physical meter remains the accounting device; its actual W/kWh are displayed through separate non-accounting Midea capabilities, with standard Midea power cleared and the standard energy counter frozen. The API adapter only supports GET. Legacy test links that changed meter settings are verified after manual restoration; orphaned reservations can be released without writing to other devices.
+- `telemetry/`: optional readings, polling scheduler, freshness and bounded read-only diagnostic sessions. External sensor actions accept numeric Flow values on the device queue. Each expires after five minutes. External energy uses separate display capabilities while the physical meter owns accounting.
 - `energy/`: internal source selection and persistent energy accounting, integrating measured power when needed. External meter readings bypass this algorithm.
 - `maintenance/`: local filter counter and opt-in physical filter reset.
 - `capabilities/`: extended capability model and Flow comparisons.

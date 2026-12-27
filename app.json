@@ -22,8 +22,7 @@
     "climate"
   ],
   "permissions": [
-    "homey:manager:geolocation",
-    "homey:manager:api"
+    "homey:manager:geolocation"
   ],
   "images": {
     "small": "/assets/images/app-small.png",
@@ -8348,6 +8347,116 @@
     ],
     "actions": [
       {
+        "id": "midea_external_energy",
+        "title": {
+          "en": "Display external meter reading",
+          "nl": "Toon externe meterstand"
+        },
+        "titleFormatted": {
+          "en": "Display external meter reading [[value]] kWh",
+          "nl": "Toon externe meterstand [[value]] kWh"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "min": 0
+          }
+        ],
+        "hint": {
+          "en": "Select External meter (Flow) first. Send a fresh value every minute.",
+          "nl": "Kies eerst Externe meter (Flow). Stuur elke minuut een actuele waarde."
+        }
+      },
+      {
+        "id": "midea_external_humidity",
+        "title": {
+          "en": "Display external humidity",
+          "nl": "Toon externe luchtvochtigheid"
+        },
+        "titleFormatted": {
+          "en": "Display external humidity [[value]] %",
+          "nl": "Toon externe luchtvochtigheid [[value]] %"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "min": 0,
+            "max": 100
+          }
+        ],
+        "hint": {
+          "en": "Display only. Send a fresh value every minute.",
+          "nl": "Alleen voor weergave. Stuur elke minuut een actuele waarde."
+        }
+      },
+      {
+        "id": "midea_external_power",
+        "title": {
+          "en": "Display external power",
+          "nl": "Toon extern vermogen"
+        },
+        "titleFormatted": {
+          "en": "Display external power [[value]] W",
+          "nl": "Toon extern vermogen [[value]] W"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "min": 0
+          }
+        ],
+        "hint": {
+          "en": "Select External meter (Flow) first. Send a fresh value every minute.",
+          "nl": "Kies eerst Externe meter (Flow). Stuur elke minuut een actuele waarde."
+        }
+      },
+      {
+        "id": "midea_external_temperature",
+        "title": {
+          "en": "Display external room temperature",
+          "nl": "Toon externe ruimtetemperatuur"
+        },
+        "titleFormatted": {
+          "en": "Display external room temperature [[value]] °C",
+          "nl": "Toon externe ruimtetemperatuur [[value]] °C"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "min": -40,
+            "max": 85
+          }
+        ],
+        "hint": {
+          "en": "Display only. Send a fresh value every minute.",
+          "nl": "Alleen voor weergave. Stuur elke minuut een actuele waarde."
+        }
+      },
+      {
         "id": "midea_filter_confirm_cleaning",
         "title": {
           "en": "Confirm filter cleaned (local counter)",
@@ -9643,9 +9752,6 @@
       ],
       "repair": [
         {
-          "id": "external_sensors"
-        },
-        {
           "id": "token_and_key",
           "navigation": {
             "next": "login_credentials"
@@ -9736,8 +9842,8 @@
                 {
                   "id": "external",
                   "label": {
-                    "en": "External meter (set via Repair)",
-                    "nl": "Externe meter (via Repareren)"
+                    "en": "External meter (Flow)",
+                    "nl": "Externe meter (Flow)"
                   }
                 },
                 {
@@ -9749,8 +9855,8 @@
                 }
               ],
               "hint": {
-                "en": "Automatic uses supported Midea readings. For multi-split systems, count the shared outdoor unit only once; disable energy on the other indoor units. Link meters via Repair → External sensors.",
-                "nl": "Automatisch gebruikt ondersteunde Midea-metingen. Registreer een gedeelde buitenunit bij multi-split slechts eenmaal; schakel energie bij de andere binnenunits uit. Koppel meters via Repareren → Externe sensoren."
+                "en": "Automatic uses supported Midea readings. For multi-split systems, count the shared outdoor unit only once; disable energy on the other indoor units. For an external meter, select Flow and send readings every minute.",
+                "nl": "Automatisch gebruikt ondersteunde Midea-metingen. Registreer een gedeelde buitenunit bij multi-split slechts eenmaal; schakel energie bij de andere binnenunits uit. Kies voor een externe meter de Flow-optie en stuur elke minuut de metingen."
               }
             }
           ]
