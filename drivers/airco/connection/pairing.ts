@@ -199,7 +199,7 @@ export class PairingController {
           };
         }
       }
-      return {host: discovered.deviceContext.host, token, key};
+      return {host: discovered.deviceContext.host};
     });
 
     const completeRepair = async (

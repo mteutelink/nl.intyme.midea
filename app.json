@@ -9788,10 +9788,7 @@
       ],
       "repair": [
         {
-          "id": "token_and_key",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "token_and_key"
         },
         {
           "id": "login_credentials"

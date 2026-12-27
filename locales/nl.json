@@ -21,10 +21,19 @@
     }
   },
   "repair": {
-    "error_repairing_device": "Fout bij het repareren van een device; verwijder de device and voewg deze opnieuw toe",
+    "startTitle": "Verbinding herstellen",
+    "intro": "Controleer of de airco aan de stroom staat en op hetzelfde netwerk zit als Homey. Na een geslaagde verbinding sluit dit scherm automatisch.",
+    "connect": "Opnieuw verbinden",
+    "searching": "Homey zoekt de airco op het lokale netwerk…",
+    "notFound": "Airco niet gevonden. Controleer de wifi van de airco en probeer het opnieuw.",
+    "retry": "Opnieuw proberen",
+    "connected": "Verbinding hersteld",
+    "continue": "Doorgaan",
+    "login": "Aanmelden",
+    "error_repairing_device": "De verbinding kon niet worden hersteld. Probeer het opnieuw.",
     "token_and_key": {
-      "title": "Voer de token en de key van het device in",
-      "message": "Het IP adres van het apparaat is gecorrigeerd. Als het IP-adres is gewijzigd, is het token en de sleutel leeg, anders worden de huidige token en sleutel weergegeven. Als ze leeg zijn, kunnen ze handmatig worden ingevoerd of automatisch worden opgehaald uit de cloud in het volgende scherm (velden leeg laten en op doorgaan drukken).",
+      "title": "Verbindingsgegevens",
+      "message": "Vul het token en de sleutel in of laat beide velden leeg en kies Doorgaan om je aan te melden.",
       "tokenLabel": "Token",
       "keyLabel": "Key",
       "ipAdressLabel": "IP Adres"
