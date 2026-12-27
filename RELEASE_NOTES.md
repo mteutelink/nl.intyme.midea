@@ -25,14 +25,14 @@ Versions 2.0.0, 2.0.1 and 2.1.0 describe intermediate development releases. Thei
 
 - **Auto (standaard):** voorkeur voor geldig, actueel native vermogen (groep 04); voorzichtige terugval naar buitenunitvermogen (groep 07) na bevestigde bruikbare metingen. De lokale kWh-teller integreert vermogen, blijft behouden bij een herstart en verbindt geen lange meetonderbrekingen of verschillende bronnen.
 - Expliciete energiebronnen **Native**, **Buitenunit**, **Externe meter** en **Uitgeschakeld**. Native decodering vereist bevestigde/ingestelde schaalfactoren. Buitenunitvermogen en daaruit berekende energie zijn schattingen, geen gekalibreerde totaalmeting.
-- Via **Repareren → Externe sensoren** kan een toegewezen fysieke energiemeter, temperatuur- of luchtvochtigheidssensor direct uit een keuzelijst worden gekoppeld. Geen Flows of extra API-sleutel nodig. De keuze wordt onmiddellijk opgeslagen; Geen ontkoppelt.
-- De fysieke meter blijft verantwoordelijk voor Homey Energie. De app toont werkelijke W en beschikbare kWh in afzonderlijke capabilities, Insights en Flow-tags. Eigen standaardvermogen wordt leeggemaakt en de standaard kWh-teller niet meer bijgewerkt zolang de meter gekoppeld is. Er wordt niets aan de zichtbaarheid of instellingen van de externe meter gewijzigd. Bij ontkoppeling blijft de interne meting uit als de fysieke meter nog meetelt.
+- Vier Flow-acties voor externe ruimtetemperatuur, luchtvochtigheid, vermogen en meterstand vervangen directe sensorkoppelingen. Stel hiervoor nieuwe Flows in.
+- De fysieke meter blijft verantwoordelijk voor Homey Energie. De app toont werkelijke W en beschikbare kWh in afzonderlijke capabilities, Insights en Flow-tags. Eigen standaardvermogen wordt leeggemaakt en de standaard kWh-teller niet meer bijgewerkt zolang de meter gekoppeld is. Er wordt niets aan de zichtbaarheid of instellingen van de externe meter gewijzigd.
 - Bij multi-split: één meter voor de complete installatie koppelen en energie bij de andere binnenunits uitschakelen; de app detecteert de gedeelde buitenunit niet automatisch. Een uitgesloten fysieke meter telt niet mee in Homey Energie.
 - Externe kamersensoren vervangen weergegeven meetwaarden, niet de eigen regeling van de airco. De technische widget toont de gebruikte meetbronnen en energiekwaliteit.
 
 ### Drie nieuwe dashboardwidgets
 
-- **Airco bedienen:** compacte halve temperatuurcirkel, actuele en gewenste temperatuur, buitentemperatuur, optionele weerachtergrond (dag/nacht, Open-Meteo), aan/uit-knop en aanklikbare binnenunit met statusindicator en gekleurde luchtstroom bij bevestigde ventilatormetingen. Temperatuur aanpassen met plus/min, ingeklapte regeling voor modus, ventilator, swing en comfort. Geen overbodige succesmeldingen of luchtvochtigheidstegel.
+- **Airco bedienen:** compacte halve temperatuurcirkel, actuele en gewenste temperatuur, buitentemperatuur, optionele weerachtergrond (dag/nacht, Buienradar), aan/uit-knop en aanklikbare binnenunit met statusindicator en gekleurde luchtstroom bij bevestigde ventilatormetingen. Temperatuur aanpassen met plus/min, ingeklapte regeling voor modus, ventilator, swing en comfort. Geen overbodige succesmeldingen of luchtvochtigheidstegel.
 - **Technische monitoring:** schematische binnen- en buitenunit, ventilatoren, compressor, temperaturen, elektrische gegevens en meetbronnen; extra details ingeklapt.
 - **Onderhoud en diagnose:** filterstatus, lokale reinigingsindicator, resterende uren, reinigingsbevestiging, diagnose en selectie van meerdere airco’s.
 - Alle drie ondersteunen apparaatselectie, Engelse en Nederlandse teksten en licht/donkerweergave. Widgets lezen elke vijf seconden een Homey-snapshot, zonder extra fysieke airco-polling.
@@ -44,7 +44,7 @@ Een blijvende lokale schatting van inschakeltijd per airco, vanaf een bevestigde
 
 ### Flows en Advanced Flows
 
-Van 24 naar **300 kaarten: 276 nieuwe**, met behoud van de oorspronkelijke ID’s. Extra bedieningen, statusveranderingen, drempelovergangen, numerieke vergelijkingen, functiedetectie, externe sensormetingen en filteronderhoud.
+Van 24 naar **304 kaarten: 280 nieuwe**, met behoud van de oorspronkelijke ID’s. Extra bedieningen, statusveranderingen, drempelovergangen, numerieke vergelijkingen, functiedetectie, externe sensormetingen en filteronderhoud.
 
 | Type | 1.0.19 | Nieuw | 2.2.0 |
 | --- | ---: | ---: | ---: |
@@ -81,14 +81,14 @@ Van 24 naar **300 kaarten: 276 nieuwe**, met behoud van de oorspronkelijke ID’
 
 - **Automatic (default):** prefers valid fresh native power (group 04), with a conservative fallback to outdoor-unit power (group 07) after evidence of usable measurements. A persistent local integrated kWh counter avoids joining long measurement gaps or different sources.
 - Explicit **Native**, **Outdoor**, **External meter** and **Disabled** source options. Native decoding requires supported/configured scaling. Outdoor power and its integrated energy are estimates, not calibrated whole-system consumption.
-- **Repair → External sensors:** select a dedicated physical energy meter, room-temperature sensor or humidity sensor directly; no Flows or additional API key required. Select None to disconnect.
-- The physical meter remains responsible for Homey Energy. Actual W and available kWh are mirrored in separate capabilities, Insights and Flow tags. Standard AC power is cleared and the standard cumulative counter is frozen while linked. The meter's visibility and settings are not changed. On unlink, the internal measurement remains disabled if the physical meter still counts in Energy.
+- Four Flow actions for external room temperature, humidity, power and cumulative energy replace direct sensor links. Recreate links as Flows.
+- The physical meter remains responsible for Homey Energy. Actual W and available kWh are mirrored in separate capabilities, Insights and Flow tags. Standard AC power is cleared and the standard cumulative counter is frozen while linked. The meter's visibility and settings are not changed.
 - For multi-split systems, link one meter for the complete system and disable energy for the remaining indoor units; shared outdoor units are not automatically detected. Excluded physical meters do not count in Homey Energy.
 - External room sensors replace displayed measurements, not the air conditioner's own regulation. Technical monitoring identifies measurement sources and energy quality.
 
 ### Three dashboard widgets
 
-- **Air conditioner:** compact semicircular dial, current/target/outdoor temperatures, optional Open-Meteo day/night weather background, power shortcut and tappable indoor unit with status light and animated airflow when confirmed fan data is available. Temperature plus/minus, collapsed mode/fan/swing/comfort controls. No unnecessary action-success messages or humidity tile.
+- **Air conditioner:** compact semicircular dial, current/target/outdoor temperatures, optional Buienradar day/night weather background, power shortcut and tappable indoor unit with status light and animated airflow when confirmed fan data is available. Temperature plus/minus, collapsed mode/fan/swing/comfort controls. No unnecessary action-success messages or humidity tile.
 - **Technical monitoring:** schematic indoor/outdoor unit, fans, compressor, temperatures, electrical readings and sensor sources; additional details collapsed.
 - **Maintenance and diagnosis:** filter status, local cleaning estimate, remaining hours, cleaning confirmation, diagnostics and multi-device selection.
 - In-widget device selection, Dutch/English, light/dark appearance and five-second Homey snapshot updates without additional physical device polling.
@@ -100,7 +100,7 @@ Persistent per-device estimate of powered-on time from confirmed cleaning, confi
 
 ### Flows and Advanced Flows
 
-**300 total cards, 276 more than 1.0.19:** 169 triggers (+160), 71 conditions (+65) and 60 actions (+51). All 24 original IDs remain. New cards cover controls, status changes, thresholds, numeric comparisons, rediscovery, external sensor readings and maintenance.
+**304 total cards, 280 more than 1.0.19:** 169 triggers (+160), 71 conditions (+65) and 64 actions (+55). All 24 original IDs remain. New cards cover controls, status changes, thresholds, numeric comparisons, rediscovery, external sensor readings and maintenance.
 
 ### Reliability and usability
 
@@ -116,8 +116,8 @@ Thank you for reviewing the previous submissions. Version 2.2.0 replaces the ear
 The six store preview PNGs have been replaced with simplified, text-free illustrations rather than screenshots, with light/dark variants, transparent backgrounds and 1024 × 1024 dimensions. The browser test now writes its diagnostic screenshots separately; it no longer overwrites the store artwork.
 
 Permission rationale:
-- `homey:manager:geolocation`: optional dynamic weather in the control widget. Only approximate coordinates rounded to two decimal places are sent to Open-Meteo when the weather feature is enabled. Users can disable it in widget settings.
-- `homey:manager:api`: optional integration of user-selected Homey devices that measure the air conditioner's energy or room climate. The local adapter uses GET only, lists compatible devices in Repair and subsequently reads selected devices. The app does not write to external devices or alter their Homey Energy/visibility settings. The local owner token remains in memory and is used only for the local Homey API. The permission is broad and requires review; its purpose is limited to this cross-app measurement integration.
+- `homey:manager:geolocation` selects a nearby Buienradar station locally. With the weather background enabled the radar request uses coordinates rounded to two decimal places.
+- Sensor actions receive numeric values from user-configured Flows. No owner token or cross-device API access.
 
 ## Release verification
 

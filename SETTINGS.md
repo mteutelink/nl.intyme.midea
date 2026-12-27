@@ -14,7 +14,7 @@ Via de geavanceerde apparaatinstellingen. Standaardwaarden zijn die van het mani
 
 | Instelling / ID | Standaard / bereik | Uitleg |
 | --- | --- | --- |
-| Bron energiemeting (`midea_energy_source`) | auto | auto: geldige groep 04 of voorzichtige groep 07; external: rechtstreeks gekoppelde externe meter; native: groep 04 met bekende ondersteuning en decodering; outdoor: groep 07 met geschatte cumulatieve kWh; disabled: geen nieuwe energieverzameling via deze bronselectie. De schatting is niet gekalibreerd voor de gehele airco. |
+| Bron energiemeting (`midea_energy_source`) | auto | auto: geldige groep 04 of voorzichtige groep 07; external: externe meter via Flow; native: groep 04 met bekende ondersteuning en decodering; outdoor: groep 07 met geschatte cumulatieve kWh; disabled: geen nieuwe energieverzameling via deze bronselectie. De schatting is niet gekalibreerd voor de gehele airco. |
 
 ### Onderhoud
 
@@ -52,7 +52,7 @@ Via de geavanceerde apparaatinstellingen. Standaardwaarden zijn die van het mani
 
 ### Widgetinstellingen
 
-- **Dynamische weerachtergrond** (`weather_background`), standaard aan. Alleen Air Conditioner. De globale Homey-locatie wordt gebruikt voor Open-Meteo. Uit schakelt de weersachtergrond en de aanvraag vanuit de widget uit.
+- **Dynamische weerachtergrond** (`weather_background`), standaard aan. Alleen Air Conditioner. De globale Homey-locatie wordt gebruikt voor Buienradar. Uit schakelt de weersachtergrond en de aanvraag vanuit de widget uit.
 - Alle drie widgets bieden apparaatselectie in de widget zelf; dit is geen afzonderlijke manifestinstelling. Maintenance ondersteunt meerdere apparaten. Technical en Maintenance hebben geen aanvullende widgetinstellingen.
 - De snapshots verversen elke vijf seconden; dit is niet instelbaar en is niet hetzelfde als fysieke polling.
 
@@ -70,7 +70,7 @@ Available in advanced device settings. Defaults are manifest defaults for new de
 
 | Setting / ID | Default / range | Explanation |
 | --- | --- | --- |
-| Energy measurement source (`midea_energy_source`) | auto | auto: valid group 04 or conservative group 07; external: directly linked external meter; native: group 04 with known support and decoding; outdoor: group 07 with estimated cumulative kWh; disabled: no new energy collection through this selector. Estimate is not calibrated for whole-appliance consumption. |
+| Energy measurement source (`midea_energy_source`) | auto | auto: valid group 04 or conservative group 07; external: external meter via Flow; native: group 04 with known support and decoding; outdoor: group 07 with estimated cumulative kWh; disabled: no new energy collection through this selector. Estimate is not calibrated for whole-appliance consumption. |
 
 ### Maintenance
 
@@ -108,20 +108,18 @@ Available in advanced device settings. Defaults are manifest defaults for new de
 
 ### Widget settings
 
-- **Dynamic weather background** (`weather_background`), on by default, Air Conditioner only. Approximate Homey location is used for Open-Meteo. Disable to turn off the background and widget weather request.
+- **Dynamic weather background** (`weather_background`), on by default, Air Conditioner only. Approximate Homey location is used for Buienradar. Disable to turn off the background and widget weather request.
 - All three widgets offer in-widget device selection; not a separate manifest setting. Maintenance supports multiple devices. Technical and Maintenance have no additional widget settings.
 - Snapshots refresh every five seconds, not configurable and distinct from physical polling.
 
 
 
-## Externe sensoren / External sensors (experimental, Homey Pro)
+## Externe sensoren via Flow / External sensors via Flow
 
-**NL:** Open bij de airco **Repareren → Externe sensoren**. Selecteer één eigen energiemeter en desgewenst afzonderlijke temperatuur- en/of luchtvochtigheidssensoren. De keuze wordt direct toegepast; kies Geen om te ontkoppelen. Geen Flows, API-sleutels of kalibratie nodig. Een externe temperatuurmeting vervangt alleen de weergegeven temperatuur, niet de automatische regeling. Klimaatsensoren blijven zichtbaar en deelbaar.
+**NL** Maak per airco een Flow die elke minuut de actuele numerieke tags doorgeeft aan de acties voor ruimtetemperatuur, luchtvochtigheid, vermogen of meterstand. Oude directe koppelingen moeten opnieuw worden ingericht. Stuur alleen geldige, recente waarden. De app ziet het moment van ontvangst, niet de leeftijd van de brontag. Na vijf minuten zonder invoer vervalt elke waarde afzonderlijk. De volgende interne klimaatmeting neemt het over. Voor temperatuurregeling is Follow Me een aparte actie.
 
-Kies een fysieke meter die alleen deze airco of een volledige gedeelde multi-splitinstallatie meet, niet een P1- of totaalmeter. Schakel energie bij de andere binnenunits van een multi-split uit; de app detecteert geen gedeelde buitenunit. De externe meter blijft verantwoordelijk voor Homey Energie. De app leest de fysieke watt- en kWh-metingen rechtstreeks uit via de lokale Homey Web API en toont ze als **Extern vermogen** en **Externe energie** (ook beschikbaar als Flow-tags en in Insights). De standaard live vermogensmeting van Midea wordt leeggemaakt en de standaard kWh-teller niet meer bijgewerkt zolang de meter gekoppeld is. Er worden geen aparte kWh berekend. Indien de meter geen kWh levert, wordt alleen het vermogen getoond. De app wijzigt geen Energie- of zichtbaarheidsinstellingen. Is de meter uitgesloten van Homey Energie, dan worden de waarden wel getoond maar niet meegeteld. De technische widget toont de meetbron en Energiestatus.
+Kies voor W en kWh eerst **Externe meter (Flow)** bij de energiebron. Bestaande externe bronnen behouden deze instelling. De fysieke meter verzorgt de energietelling. Controleer zelf of deze in Homey Energie meetelt. Laat bij multi-split slechts één binnenunit de metingen tonen en schakel de energiemeting van de andere uit. Bij uitval blijft de interne teller gepauzeerd om dubbeltelling te voorkomen. Schakel alleen terug naar Automatisch als de fysieke meter niet meer meetelt.
 
-De oorspronkelijke instellingen van de airco worden opgeslagen voor ontkoppeling en herstel. Bij ontkoppelen blijft de interne meting uit als de fysieke meter meetelt, zodat niet onmiddellijk dubbel wordt geteld. Kies bewust een andere energiebron wanneer de fysieke meter niet meer wordt gebruikt. Oude testkoppelingen die een externe instelling hebben gewijzigd, houden hun herstelregister. Herstel de oorspronkelijke Energie- of zichtbaarheidsinstelling handmatig voordat je ontkoppelt; de app verifieert het herstel zonder te schrijven.
+**EN** Recreate direct links as Flows. Send current numeric tags every minute for room temperature, humidity, power or cumulative energy. Only send fresh data. The app knows the receipt time only. Each reading expires separately after five minutes. Internal climate readings resume on the next sample. Follow Me is a separate control action.
 
-Alleen geselecteerde apparaten worden elke 15 seconden gelezen. Ongeldige, onbeschikbare of oude waarden worden niet gepubliceerd (vermogen maximaal vijf minuten oud, klimaat twee uur). De kWh-waarde volgt de meter rechtstreeks, inclusief een eventuele tellerreset. Een ontbrekende externe bron leidt niet tot stilzwijgende terugval op interne waarden; bij ontkoppeling van een klimaatsensor gaat de interne meting weer werken. De brede API-toestemming moet Athom bij publicatie goedkeuren.
-
-**EN:** Repair → External sensors. Select a dedicated physical energy meter and independently choose shared room sensors. Changes are applied immediately; select None to disconnect. Disable energy on the other indoor units of a multi-split system; topology is not detected. The external meter remains responsible for Homey Energy. Midea reads the socket's actual W and kWh (if available) into separate External power and External energy capabilities, including Flow tags and Insights. Midea clears its own standard live power and freezes its standard kWh counter while linked, so there is no second accounting counter. No device Energy or visibility settings are changed. If the socket is excluded from Energy, its readings remain visible but are not counted. The Technical widget indicates the source and accounting status. On unlink, if the physical meter still counts in Energy, internal measurement remains disabled to avoid duplicates; select Auto in advanced settings once the physical meter no longer measures this air conditioner. Legacy test links retain their restoration records; manually restore their original meter settings before unlinking. The app verifies without writing. Only selected devices are read every 15 seconds. Stale/unavailable values are cleared; cumulative energy follows the physical counter directly, including resets, and no energy is invented for power-only meters. Climate measurements do not affect regulation. The API permission requires Athom review.
+For W and kWh select **External meter (Flow)**. Existing external source settings are retained. Check that the physical meter is counted in Homey Energy. Use only one indoor unit per shared meter and disable energy on the others. Internal accounting stays paused on timeout. Switch back to Automatic only when the physical meter no longer counts.

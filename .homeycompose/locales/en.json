@@ -21,10 +21,19 @@
     }
   },
   "repair": {
-    "error_repairing_device": "Error while repairing device; please remove and add again",
+    "startTitle": "Repair connection",
+    "intro": "Check that the air conditioner has power and is on the same network as Homey. This screen closes automatically after a successful connection.",
+    "connect": "Reconnect",
+    "searching": "Searching the local network for the air conditioner…",
+    "notFound": "Air conditioner not found. Check its Wi-Fi connection and try again.",
+    "retry": "Try again",
+    "connected": "Connected",
+    "continue": "Continue",
+    "login": "Sign in",
+    "error_repairing_device": "Unable to restore the connection. Please try again.",
     "token_and_key": {
-      "title": "Enter token and key of the device",
-      "message": "The ip address of the device has been corrected. If the ip address has changed the token and key is empty, otherwise the current token and key are shown. If empty they can be entered manually or automatically retrieved from the cloud in the next screen (leave fields empty and press continue).",
+      "title": "Connection details",
+      "message": "Enter the token and key or leave both blank and continue to sign in.",
       "tokenLabel": "Token",
       "keyLabel": "Key",
       "ipAdressLabel": "IP Address"

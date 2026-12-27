@@ -44,5 +44,9 @@
 			"type": "device",
 			"filter": "driver_id=airco&capabilities=thermostat_swing_mode"
 		}
-	]
+	],
+	"titleFormatted": {
+		"en": "Swing mode has changed to [[swing_mode]]",
+		"nl": "De swingmodus is gewijzigd naar [[swing_mode]]"
+	}
 }

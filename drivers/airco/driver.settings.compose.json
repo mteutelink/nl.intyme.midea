@@ -67,8 +67,8 @@
           {
             "id": "external",
             "label": {
-              "en": "External meter (set via Repair)",
-              "nl": "Externe meter (via Repareren)"
+              "en": "External meter (Flow)",
+              "nl": "Externe meter (Flow)"
             }
           },
           {
@@ -80,8 +80,8 @@
           }
         ],
         "hint": {
-          "en": "Automatic uses supported Midea readings. For multi-split systems, count the shared outdoor unit only once; disable energy on the other indoor units. Link meters via Repair → External sensors.",
-          "nl": "Automatisch gebruikt ondersteunde Midea-metingen. Registreer een gedeelde buitenunit bij multi-split slechts eenmaal; schakel energie bij de andere binnenunits uit. Koppel meters via Repareren → Externe sensoren."
+          "en": "Automatic uses supported Midea readings. For multi-split systems, count the shared outdoor unit only once; disable energy on the other indoor units. For an external meter, select Flow and send readings every minute.",
+          "nl": "Automatisch gebruikt ondersteunde Midea-metingen. Registreer een gedeelde buitenunit bij multi-split slechts eenmaal; schakel energie bij de andere binnenunits uit. Kies voor een externe meter de Flow-optie en stuur elke minuut de metingen."
         }
       }
     ]

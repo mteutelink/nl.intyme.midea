@@ -1,41 +1,62 @@
 <html>
   <body>
+    <section id="repair-start">
+      <h1 class="homey-title" data-i18n="repair.startTitle">
+        Repair connection
+      </h1>
+      <p id="repair-status" role="status" data-i18n="repair.intro"></p>
+      <button
+        type="button"
+        class="homey-button-primary-shadow-full"
+        id="repair-connect"
+        data-i18n="repair.connect"
+      >
+        Reconnect
+      </button>
+    </section>
     <script type="application/javascript">
-      $(document).ready(function () {
-        const navBarFromTokenAndKey = document.getElementById('hy-nav');
-        if (navBarFromTokenAndKey) {
-          navBarFromTokenAndKey.remove();
-        }
-      });
-
-      Homey.showLoadingOverlay();
-      Homey.emit('reinitializeDevice', {}, function (error, deviceStoreValues) {
-        Homey.hideLoadingOverlay();
-        if (error) {
-          Homey.error(error);
-        } else if (!deviceStoreValues) {
-          Homey.error(Homey.__('repair.error_repairing_device'));
-        } else if (deviceStoreValues.repaired) {
-          return;
-        } else if (deviceStoreValues.credentialsRejected) {
-          Homey.showView('login_credentials');
-        } else {
-          document.getElementById('ipaddress').value = deviceStoreValues.host;
-          document.getElementById('token').value =
-            deviceStoreValues.token || '';
-          document.getElementById('key').value = deviceStoreValues.key || '';
-        }
-      });
+      (function () {
+        const button = document.getElementById('repair-connect');
+        const status = document.getElementById('repair-status');
+        button.onclick = function () {
+          if (button.disabled) return;
+          button.disabled = true;
+          status.textContent = Homey.__('repair.searching');
+          Homey.emit('reinitializeDevice', {}, function (error, result) {
+            if (error || !result) {
+              status.textContent = Homey.__(
+                error ? 'repair.error_repairing_device' : 'repair.notFound',
+              );
+              button.textContent = Homey.__('repair.retry');
+              button.disabled = false;
+              if (error) Homey.error(error);
+              return;
+            }
+            if (result.repaired) {
+              status.textContent = Homey.__('repair.connected');
+              return;
+            }
+            if (result.credentialsRejected) {
+              button.disabled = false;
+              status.textContent = Homey.__('repair.intro');
+              Homey.showView('login_credentials');
+              return;
+            }
+            document.getElementById('ipaddress').value = result.host;
+            document.getElementById('repair-start').hidden = true;
+            document.getElementById('token-and-key').hidden = false;
+          });
+        };
+      })();
 
       function enterTokenAndKey(event) {
         event.preventDefault();
-
-        Homey.showLoadingOverlay();
 
         if (
           document.getElementById('token').value &&
           document.getElementById('key').value
         ) {
+          Homey.showLoadingOverlay();
           Homey.emit(
             'enterTokenAndKey',
             {
@@ -63,7 +84,7 @@
       }
     </script>
 
-    <div id="token-and-key">
+    <div id="token-and-key" hidden>
       <form id="toke-and-key-form" class="homey-form">
         <h1
           id="token-and-key-title"
@@ -121,6 +142,7 @@
         </div>
         <button
           class="homey-button-primary-shadow-full"
+          data-i18n="repair.continue"
           onclick="enterTokenAndKey(event)"
         >
           Continue
