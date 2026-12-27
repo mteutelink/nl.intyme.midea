@@ -93,7 +93,6 @@ button.power-shortcut:disabled {
 /* Compact dashboard density: retain touch targets, reduce passive spacing. */
 body {
   padding: 8px;
-  line-height: 1.25;
 }
 #root {
   gap: 7px;
@@ -109,7 +108,7 @@ body {
 }
 .sub,
 small {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.25;
 }
 .large {
@@ -167,7 +166,7 @@ select {
   padding-bottom: 6px;
 }
 .section {
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   margin-top: 3px;
 }
@@ -181,11 +180,11 @@ summary {
 .status {
   padding: 6px 8px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 13px;
 }
 #notice {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 13px;
 }
 .refresh {
   gap: 5px;
