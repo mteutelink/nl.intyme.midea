@@ -29,8 +29,7 @@
         margin: 0;
         padding: 12px;
         color: var(--ink);
-        font: inherit;
-        line-height: 1.35;
+        font: 14px/1.35 system-ui, sans-serif;
       }
       #root {
         display: flex;
@@ -144,12 +143,14 @@
         gap: 8px;
       }
       .controls label {
+        overflow-wrap: anywhere;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
       }
       .controls select {
+        min-width: 0;
         max-width: 58%;
       }
       .toggles {
@@ -462,7 +463,6 @@
       /* Compact dashboard density: retain touch targets, reduce passive spacing. */
       body {
         padding: 8px;
-        line-height: 1.25;
       }
       #root {
         gap: 7px;
@@ -478,7 +478,7 @@
       }
       .sub,
       small {
-        font-size: 11px;
+        font-size: 13px;
         line-height: 1.25;
       }
       .large {
@@ -536,7 +536,7 @@
         padding-bottom: 6px;
       }
       .section {
-        font-size: 11px;
+        font-size: 13px;
         letter-spacing: 0.04em;
         margin-top: 3px;
       }
@@ -550,11 +550,11 @@
       .status {
         padding: 6px 8px;
         border-radius: 8px;
-        font-size: 12px;
+        font-size: 13px;
       }
       #notice {
         margin-top: 4px;
-        font-size: 11px;
+        font-size: 13px;
       }
       .refresh {
         gap: 5px;
@@ -617,7 +617,7 @@
         gap: 2px;
       }
       .filter-readings .value {
-        font-size: 12px;
+        font-size: 13px;
       }
       .filter-hours {
         font-size: 22px;

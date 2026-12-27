@@ -44,5 +44,9 @@
 			"type": "device",
 			"filter": "driver_id=airco&capabilities=thermostat_swing_mode"
 		}
-	]
+	],
+	"titleFormatted": {
+		"en": "Set the swing mode to [[swing_mode]]",
+		"nl": "Stel de swingmodus in op [[swing_mode]]"
+	}
 }

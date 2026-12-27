@@ -58,5 +58,9 @@
 			"type": "device",
 			"filter": "driver_id=airco&capabilities=thermostat_mode"
 		}
-	]
+	],
+	"titleFormatted": {
+		"en": "Thermostat mode has changed to [[thermostat_mode]]",
+		"nl": "De thermostaatmodus is gewijzigd naar [[thermostat_mode]]"
+	}
 }

@@ -22,8 +22,7 @@
     "climate"
   ],
   "permissions": [
-    "homey:manager:geolocation",
-    "homey:manager:api"
+    "homey:manager:geolocation"
   ],
   "images": {
     "small": "/assets/images/app-small.png",
@@ -4585,7 +4584,11 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_fan_speed"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Fan speed has changed to [[fan_speed]]",
+          "nl": "De ventilatorsnelheid is gewijzigd naar [[fan_speed]]"
+        }
       },
       {
         "id": "thermostat_fan_speed_percentage_changed",
@@ -4943,7 +4946,11 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_mode"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Thermostat mode has changed to [[thermostat_mode]]",
+          "nl": "De thermostaatmodus is gewijzigd naar [[thermostat_mode]]"
+        }
       },
       {
         "id": "thermostat_natural_wind_false",
@@ -5211,7 +5218,11 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_swing_mode"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Swing mode has changed to [[swing_mode]]",
+          "nl": "De swingmodus is gewijzigd naar [[swing_mode]]"
+        }
       },
       {
         "id": "thermostat_vertical_angle_changed",
@@ -8023,7 +8034,11 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_fan_speed"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Fan speed !{{is|is not}} [[fan_speed]]",
+          "nl": "De ventilatorsnelheid !{{is|is niet}} [[fan_speed]]"
+        }
       },
       {
         "id": "thermostat_follow_me_is_true",
@@ -8197,7 +8212,11 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_mode"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Thermostat mode !{{is|is not}} [[thermostat_mode]]",
+          "nl": "De thermostaatmodus !{{is|is niet}} [[thermostat_mode]]"
+        }
       },
       {
         "id": "thermostat_natural_wind_is_true",
@@ -8343,10 +8362,124 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_swing_mode"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Swing mode !{{is|is not}} [[swing_mode]]",
+          "nl": "De swingmodus !{{is|is niet}} [[swing_mode]]"
+        }
       }
     ],
     "actions": [
+      {
+        "id": "midea_external_energy",
+        "title": {
+          "en": "Display external meter reading",
+          "nl": "Toon externe meterstand"
+        },
+        "titleFormatted": {
+          "en": "Display external meter reading [[value]] kWh",
+          "nl": "Toon externe meterstand [[value]] kWh"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "min": 0
+          }
+        ],
+        "hint": {
+          "en": "Select External meter (Flow) first. Send a fresh value every minute.",
+          "nl": "Kies eerst Externe meter (Flow). Stuur elke minuut een actuele waarde."
+        }
+      },
+      {
+        "id": "midea_external_humidity",
+        "title": {
+          "en": "Display external humidity",
+          "nl": "Toon externe luchtvochtigheid"
+        },
+        "titleFormatted": {
+          "en": "Display external humidity [[value]] %",
+          "nl": "Toon externe luchtvochtigheid [[value]] %"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "min": 0,
+            "max": 100
+          }
+        ],
+        "hint": {
+          "en": "Display only. Send a fresh value every minute.",
+          "nl": "Alleen voor weergave. Stuur elke minuut een actuele waarde."
+        }
+      },
+      {
+        "id": "midea_external_power",
+        "title": {
+          "en": "Display external power",
+          "nl": "Toon extern vermogen"
+        },
+        "titleFormatted": {
+          "en": "Display external power [[value]] W",
+          "nl": "Toon extern vermogen [[value]] W"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "min": 0
+          }
+        ],
+        "hint": {
+          "en": "Select External meter (Flow) first. Send a fresh value every minute.",
+          "nl": "Kies eerst Externe meter (Flow). Stuur elke minuut een actuele waarde."
+        }
+      },
+      {
+        "id": "midea_external_temperature",
+        "title": {
+          "en": "Display external room temperature",
+          "nl": "Toon externe ruimtetemperatuur"
+        },
+        "titleFormatted": {
+          "en": "Display external room temperature [[value]] °C",
+          "nl": "Toon externe ruimtetemperatuur [[value]] °C"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=airco"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "min": -40,
+            "max": 85
+          }
+        ],
+        "hint": {
+          "en": "Display only. Send a fresh value every minute.",
+          "nl": "Alleen voor weergave. Stuur elke minuut een actuele waarde."
+        }
+      },
       {
         "id": "midea_filter_confirm_cleaning",
         "title": {
@@ -8799,7 +8932,11 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_fan_speed"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Set the fan speed to [[fan_speed]]",
+          "nl": "Stel de ventilatorsnelheid in op [[fan_speed]]"
+        }
       },
       {
         "id": "thermostat_follow_me_set_false",
@@ -9175,7 +9312,11 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_mode"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Set the thermostat mode to [[thermostat_mode]]",
+          "nl": "Stel de thermostaatmodus in op [[thermostat_mode]]"
+        }
       },
       {
         "id": "thermostat_natural_wind_set_false",
@@ -9499,7 +9640,11 @@
             "type": "device",
             "filter": "driver_id=airco&capabilities=thermostat_swing_mode"
           }
-        ]
+        ],
+        "titleFormatted": {
+          "en": "Set the swing mode to [[swing_mode]]",
+          "nl": "Stel de swingmodus in op [[swing_mode]]"
+        }
       },
       {
         "id": "thermostat_vertical_angle_set",
@@ -9643,13 +9788,7 @@
       ],
       "repair": [
         {
-          "id": "external_sensors"
-        },
-        {
-          "id": "token_and_key",
-          "navigation": {
-            "next": "login_credentials"
-          }
+          "id": "token_and_key"
         },
         {
           "id": "login_credentials"
@@ -9736,8 +9875,8 @@
                 {
                   "id": "external",
                   "label": {
-                    "en": "External meter (set via Repair)",
-                    "nl": "Externe meter (via Repareren)"
+                    "en": "External meter (Flow)",
+                    "nl": "Externe meter (Flow)"
                   }
                 },
                 {
@@ -9749,8 +9888,8 @@
                 }
               ],
               "hint": {
-                "en": "Automatic uses supported Midea readings. For multi-split systems, count the shared outdoor unit only once; disable energy on the other indoor units. Link meters via Repair → External sensors.",
-                "nl": "Automatisch gebruikt ondersteunde Midea-metingen. Registreer een gedeelde buitenunit bij multi-split slechts eenmaal; schakel energie bij de andere binnenunits uit. Koppel meters via Repareren → Externe sensoren."
+                "en": "Automatic uses supported Midea readings. For multi-split systems, count the shared outdoor unit only once; disable energy on the other indoor units. For an external meter, select Flow and send readings every minute.",
+                "nl": "Automatisch gebruikt ondersteunde Midea-metingen. Registreer een gedeelde buitenunit bij multi-split slechts eenmaal; schakel energie bij de andere binnenunits uit. Kies voor een externe meter de Flow-optie en stuur elke minuut de metingen."
               }
             }
           ]
@@ -10275,8 +10414,8 @@
           "id": "weather_background",
           "type": "checkbox",
           "title": {
-            "en": "Dynamic weather background (approximate Homey location shared with Open-Meteo)",
-            "nl": "Dynamische weerachtergrond (globale Homey-locatie gedeeld met Open-Meteo)"
+            "en": "Dynamic weather background (approximate Homey location shared with Buienradar)",
+            "nl": "Dynamische weerachtergrond (globale Homey-locatie gedeeld met Buienradar)"
           },
           "value": true,
           "hint": {

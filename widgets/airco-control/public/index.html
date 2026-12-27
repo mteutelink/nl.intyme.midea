@@ -29,8 +29,7 @@
         margin: 0;
         padding: 12px;
         color: var(--ink);
-        font: inherit;
-        line-height: 1.35;
+        font: 14px/1.35 system-ui, sans-serif;
       }
       #root {
         display: flex;
@@ -144,12 +143,14 @@
         gap: 8px;
       }
       .controls label {
+        overflow-wrap: anywhere;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
       }
       .controls select {
+        min-width: 0;
         max-width: 58%;
       }
       .toggles {
@@ -490,7 +491,6 @@
       /* Compact dashboard density: retain touch targets, reduce passive spacing. */
       body {
         padding: 8px;
-        line-height: 1.25;
       }
       #root {
         gap: 7px;
@@ -506,7 +506,7 @@
       }
       .sub,
       small {
-        font-size: 11px;
+        font-size: 13px;
         line-height: 1.25;
       }
       .large {
@@ -564,7 +564,7 @@
         padding-bottom: 6px;
       }
       .section {
-        font-size: 11px;
+        font-size: 13px;
         letter-spacing: 0.04em;
         margin-top: 3px;
       }
@@ -578,11 +578,11 @@
       .status {
         padding: 6px 8px;
         border-radius: 8px;
-        font-size: 12px;
+        font-size: 13px;
       }
       #notice {
         margin-top: 4px;
-        font-size: 11px;
+        font-size: 13px;
       }
       .refresh {
         gap: 5px;
@@ -718,7 +718,14 @@
       .airflow-details {
         padding: 3px 6px;
       }
+      .airflow-details > summary,
+      .airflow-details > .controls label > .sub {
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 500;
+      }
       .airflow-details > summary {
+        font-weight: 600;
         min-height: 24px;
         line-height: 24px;
       }
@@ -781,10 +788,20 @@
       }
       .weather-credit {
         position: absolute;
-        bottom: 2px;
-        right: 5px;
-        font-size: 8px;
+        bottom: 0;
+        right: 0;
+        z-index: 2;
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-end;
+        height: 16%;
+        padding: 0 7px 3px;
         color: #dbe7ff;
+        font-size: 10px;
+        line-height: 1.2;
+        touch-action: manipulation;
+        pointer-events: auto;
+        cursor: pointer;
       }
       .controls-mode {
         float: right;
@@ -1376,6 +1393,18 @@
 
       let weatherSceneId = 0;
 
+      function bindWeatherLink(link, homey) {
+        link.addEventListener('click', async event => {
+          if (typeof homey.popup !== 'function') return;
+          event.preventDefault();
+          try {
+            await homey.popup(link.href);
+          } catch {
+            window.open(link.href, '_blank', 'noopener,noreferrer');
+          }
+        });
+      }
+
       const controlAirflowExpanded = new Set();
 
       function renderDevice(d, compact = false) {
@@ -1425,7 +1454,10 @@
             el('small', 'sub control-state', tr(d.available ? 'unknown' : 'offline')),
           );
         const readings = el('div', 'row compact-readings');
-        const outside = cap(d, 'measure_temperature.outside');
+        const weather = settings.weather_background !== false ? data.weather : null;
+        const outside = Number.isFinite(data.weather?.temperature)
+          ? {value: data.weather.temperature, unit: '°C'}
+          : cap(d, 'measure_temperature.outside');
         const middle = el('div', 'stack grow');
         if (
           !compact &&
@@ -1449,7 +1481,6 @@
             172,
           );
           gauge.classList.add('weather-dial');
-          const weather = settings.weather_background !== false ? data.weather : null;
           const weatherActive = weather && Number.isFinite(weather.code);
           const colors = {
             heat: '#f3a14c',
@@ -1597,10 +1628,11 @@
           minus.classList.add('weather-minus');
           plus.classList.add('weather-plus');
           if (weatherActive) {
-            const credit = el('a', 'weather-credit', 'Open-Meteo');
-            credit.href = 'https://open-meteo.com/';
+            const credit = el('a', 'weather-credit', 'Buienradar.nl');
+            credit.href = 'https://www.buienradar.nl/';
             credit.target = '_blank';
             credit.rel = 'noopener noreferrer';
+            bindWeatherLink(credit, H);
             scene.append(credit);
           }
           middle.append(scene);

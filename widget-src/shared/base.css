@@ -22,8 +22,7 @@ body {
   margin: 0;
   padding: 12px;
   color: var(--ink);
-  font: inherit;
-  line-height: 1.35;
+  font: 14px/1.35 system-ui, sans-serif;
 }
 #root {
   display: flex;
@@ -137,12 +136,14 @@ small {
   gap: 8px;
 }
 .controls label {
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 .controls select {
+  min-width: 0;
   max-width: 58%;
 }
 .toggles {
