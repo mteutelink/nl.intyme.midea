@@ -10411,13 +10411,13 @@
           "id": "weather_background",
           "type": "checkbox",
           "title": {
-            "en": "Dynamic weather background (approximate Homey location shared with Buienradar)",
-            "nl": "Dynamische weerachtergrond (globale Homey-locatie gedeeld met Buienradar)"
+            "en": "Dynamic weather background",
+            "nl": "Dynamische weerachtergrond"
           },
           "value": true,
           "hint": {
-            "en": "Uses approximate Homey location for local weather and day/night appearance. Disable to avoid widget weather requests.",
-            "nl": "Gebruikt de globale Homey-locatie voor lokaal weer en dag-/nachtweergave. Zet uit om weeraanvragen vanuit de widget te voorkomen."
+            "en": "Shares approximate Homey coordinates with Buienradar in the Netherlands or Open-Meteo elsewhere and as fallback. Turn off to stop weather requests and use the outdoor sensor if available.",
+            "nl": "Deelt de afgeronde Homey-locatie met Buienradar in Nederland of Open-Meteo elders en als reserve. Uit voorkomt weeraanvragen en gebruikt indien beschikbaar de buitensensor."
           }
         }
       ],

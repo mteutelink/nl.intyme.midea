@@ -32,7 +32,7 @@ function paintWeather(svg, w) {
   if (clear || c === 1 || c === 2) {
     if (night) {
       draw(svg, 'path', {
-        d: 'M266 9 A16 16 0 1 0 282 33 A15 15 0 0 1 266 9',
+        d: 'M225 9 A16 16 0 1 0 241 33 A15 15 0 0 1 225 9',
         fill: '#c6d9fc',
       });
       for (let i = 0; i < 16; i++)
@@ -43,7 +43,7 @@ function paintWeather(svg, w) {
           fill: '#dbe7ff',
           opacity: 0.65,
         });
-    } else draw(svg, 'circle', {cx: 264, cy: 25, r: 14, fill: '#ffe2a1'});
+    } else draw(svg, 'circle', {cx: 223, cy: 25, r: 14, fill: '#ffe2a1'});
   }
   if (cloud || fog || snow || rain) {
     const g = draw(svg, 'g', {
@@ -55,6 +55,11 @@ function paintWeather(svg, w) {
       d: 'M-25 43Q-5 24 18 32Q31 4 58 22Q83 13 96 37Q123 35 135 57H-25Z M177 25Q193 7 211 18Q233 -6 261 18Q287 11 301 29Q330 21 355 44V53H177Z',
     });
   }
+  if (c >= 95)
+    draw(svg, 'path', {
+      d: 'M92 25 L78 48 H89 L83 65 L105 40 H94 L101 25 Z',
+      fill: '#ffe59a',
+    });
   if (fog)
     for (let y = 35; y < 145; y += 28)
       draw(svg, 'path', {
