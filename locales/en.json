@@ -17,7 +17,11 @@
       "passwordPlaceholder": "",
       "providerLabel": "Account provider",
       "credentialsRequired": "Enter your email address and password.",
-      "invalidProvider": "Choose NetHome Plus or MSmartHome / SmartHome."
+      "invalidProvider": "Choose NetHome Plus or MSmartHome / SmartHome.",
+      "region": "Account region",
+      "auto": "Automatic (recommended)",
+      "default": "Default server",
+      "us": "US server"
     }
   },
   "repair": {
@@ -47,7 +51,18 @@
       "passwordPlaceholder": "",
       "providerLabel": "Account provider",
       "credentialsRequired": "Enter your email address and password.",
-      "invalidProvider": "Choose NetHome Plus or MSmartHome / SmartHome."
+      "invalidProvider": "Choose NetHome Plus or MSmartHome / SmartHome.",
+      "region": "Account region",
+      "auto": "Automatic (recommended)",
+      "default": "Default server",
+      "us": "US server"
     }
+  },
+  "cloudErrors": {
+    "credentials": "Check your email and password. For a US SmartHome account, try the US server (3102).",
+    "netHome": "NetHome Plus could not retrieve the device key (9999). Use SmartHome if the AC is registered there, or enter the token and key manually.",
+    "missing": "The server did not return a login ID. Check your account and selected region.",
+    "unavailable": "The cloud server is unavailable. Check your internet connection and try again later.",
+    "other": "Could not retrieve connection details. Check the selected app and whether the AC is linked to your account."
   }
 }

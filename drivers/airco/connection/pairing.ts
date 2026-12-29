@@ -17,6 +17,28 @@ export class PairingController {
     private readonly host: Pick<Homey.Driver, 'homey' | 'log' | 'error'>,
   ) {}
 
+  private async cloudKeys(device: MDevice, data: any) {
+    const context = this.cloudContext(data);
+    try {
+      return await MDriver.retrieveTokenAndKeyFromCloud(device, context);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : '';
+      let key = 'other';
+      if (/Cloud API error 3102\b/.test(reason)) key = 'credentials';
+      else if (
+        data.provider !== 'msmarthome' &&
+        /Cloud API error 9999\b/.test(reason)
+      )
+        key = 'netHome';
+      else if (/loginId/i.test(reason)) key = 'missing';
+      else if (
+        /unavailable|HTTP error|timeout|request to|aborted/i.test(reason)
+      )
+        key = 'unavailable';
+      throw new Error(this.host.homey.__('cloudErrors.' + key));
+    }
+  }
+
   private cloudContext(data: any): CloudSecurityContext | null {
     const provider = data.provider ?? 'nethomeplus';
     if (provider !== 'nethomeplus' && provider !== 'msmarthome') {
@@ -38,6 +60,10 @@ export class PairingController {
       provider === 'msmarthome'
         ? CONNECTION_TYPE.MSMARTHOME
         : CONNECTION_TYPE.NETHOMEPLUS,
+      provider === 'msmarthome' &&
+      (data.region === 'us' || data.region === 'default')
+        ? data.region
+        : 'auto',
     );
   }
 
@@ -148,11 +174,7 @@ export class PairingController {
 
         let mdevice: MDevice = new MDevice(deviceContext);
 
-        const cloudSecurityContext = this.cloudContext(data);
-        const lanSecurityContext = await MDriver.retrieveTokenAndKeyFromCloud(
-          mdevice,
-          cloudSecurityContext,
-        );
+        const lanSecurityContext = await this.cloudKeys(mdevice, data);
         await mdevice.authenticate(lanSecurityContext);
         device.store.token = lanSecurityContext.token;
         device.store.key = lanSecurityContext.key;
@@ -234,10 +256,7 @@ export class PairingController {
       if (!discovered)
         throw new Error('Air conditioner not found on the local network');
       const connection = new MDevice(discovered.deviceContext);
-      const security = await MDriver.retrieveTokenAndKeyFromCloud(
-        connection,
-        this.cloudContext(data),
-      );
+      const security = await this.cloudKeys(connection, data);
       return completeRepair(security, data.provider ?? 'nethomeplus');
     });
   }
