@@ -15,8 +15,8 @@
     "en": "Midea"
   },
   "description": {
-    "en": "Midea HVAC Solutions - Smart climate controls",
-    "nl": "Midea HVAC Oplossingen - Slimme klimaat controle"
+    "en": "Let your air conditioner follow your daily routine.",
+    "nl": "Laat je airco meebewegen met je dagritme."
   },
   "category": [
     "climate"
@@ -4360,7 +4360,7 @@
         "id": "thermostat_boost_false",
         "title": {
           "en": "Boost mode is disabled",
-          "nl": "Turbo modus is ingeschakeld"
+          "nl": "De turbomodus is uitgeschakeld"
         },
         "args": [
           {
@@ -4374,7 +4374,7 @@
         "id": "thermostat_boost_true",
         "title": {
           "en": "Boost mode is enabled",
-          "nl": "Turbo modus is uitgeschakeld"
+          "nl": "De turbomodus is ingeschakeld"
         },
         "args": [
           {
@@ -4472,7 +4472,7 @@
         "id": "thermostat_eco_false",
         "title": {
           "en": "ECO mode is disabled",
-          "nl": "ECO modus is uitgeschakeld"
+          "nl": "De ecostand is uitgeschakeld"
         },
         "args": [
           {
@@ -4486,7 +4486,7 @@
         "id": "thermostat_eco_true",
         "title": {
           "en": "ECO mode is enabled",
-          "nl": "ECO modus is ingeschakeld"
+          "nl": "De ecostand is ingeschakeld"
         },
         "args": [
           {
@@ -7894,7 +7894,7 @@
         "id": "thermostat_boost_is_true",
         "title": {
           "en": "Boost mode is !{{enabled|disabled}}",
-          "nl": "Turbo modus is !{{ingeschakeld|uitgeschakeld}}"
+          "nl": "De turbomodus is !{{ingeschakeld|uitgeschakeld}}"
         },
         "args": [
           {
@@ -7950,7 +7950,7 @@
         "id": "thermostat_eco_is_true",
         "title": {
           "en": "ECO mode is !{{enabled|disabled}}",
-          "nl": "ECO modus is !{{ingeschakeld|uitgeschakeld}}"
+          "nl": "De ecostand is !{{ingeschakeld|uitgeschakeld}}"
         },
         "args": [
           {
@@ -8684,7 +8684,7 @@
         "id": "thermostat_boost_set_false",
         "title": {
           "en": "Disable boost mode",
-          "nl": "Turbo modus uitschakelen"
+          "nl": "Schakel de turbomodus uit"
         },
         "args": [
           {
@@ -8698,7 +8698,7 @@
         "id": "thermostat_boost_set_true",
         "title": {
           "en": "Enable boost mode",
-          "nl": "Turbo modus inschakelen"
+          "nl": "Schakel de turbomodus in"
         },
         "args": [
           {
@@ -8796,7 +8796,7 @@
         "id": "thermostat_eco_set_false",
         "title": {
           "en": "Disable ECO mode",
-          "nl": "ECO modus uitschakelen"
+          "nl": "Schakel de ecostand uit"
         },
         "args": [
           {
@@ -8810,7 +8810,7 @@
         "id": "thermostat_eco_set_true",
         "title": {
           "en": "Enable ECO mode",
-          "nl": "Turbo modus inschakelen"
+          "nl": "Schakel de ecostand in"
         },
         "args": [
           {

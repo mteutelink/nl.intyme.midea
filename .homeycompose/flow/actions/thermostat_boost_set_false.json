@@ -2,7 +2,7 @@
 	"id": "thermostat_boost_set_false",
 	"title": {
 		"en": "Disable boost mode",
-		"nl": "Turbo modus uitschakelen"
+		"nl": "Schakel de turbomodus uit"
 	},
 	"args": [{
         "name": "device",

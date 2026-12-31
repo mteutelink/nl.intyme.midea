@@ -2,7 +2,7 @@
 	"id": "thermostat_eco_set_true",
 	"title": {
 		"en": "Enable ECO mode",
-		"nl": "Turbo modus inschakelen"
+		"nl": "Schakel de ecostand in"
 	},
 	"args": [{
         "name": "device",

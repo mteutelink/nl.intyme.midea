@@ -2,7 +2,7 @@
 	"id": "thermostat_eco_set_false",
 	"title": {
 		"en": "Disable ECO mode",
-		"nl": "ECO modus uitschakelen"
+		"nl": "Schakel de ecostand uit"
 	},
 	"args": [{
         "name": "device",
