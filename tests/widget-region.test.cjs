@@ -5,12 +5,14 @@ const vm = require('node:vm');
 const service = require('../lib/widget-service');
 const {conditions} = require('../lib/widget-conditions');
 const {getWeather} = require('../lib/widget-weather');
+
 function locationAt(lat, lon, tz) {
   return {
     clock: {getTimezone: () => tz},
     geolocation: {getLatitude: () => lat, getLongitude: () => lon},
   };
 }
+
 function report(overrides = {}) {
   return {
     ok: true,
@@ -25,6 +27,7 @@ function report(overrides = {}) {
     }),
   };
 }
+
 test('weather opt-out avoids geolocation and requests, international results are cached and rounded', async t => {
   const urls = [];
   t.mock.method(global, 'fetch', async url => {

@@ -22,7 +22,9 @@ body {
   margin: 0;
   padding: 12px;
   color: var(--ink);
-  font: 14px/1.35 system-ui, sans-serif;
+  font:
+    14px/1.35 system-ui,
+    sans-serif;
 }
 #root {
   display: flex;

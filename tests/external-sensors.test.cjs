@@ -12,13 +12,16 @@ test('only geolocation and four numeric sensor actions', () => {
   assert.equal(cards.length, 4);
   for (const c of cards) assert.equal(c.args[1].type, 'number');
 });
+
 function setup(source = 'auto') {
   const data = new Map();
   const device = {
     getSettings: () => ({midea_energy_source: source}),
     homey: {i18n: {getLanguage: () => 'en'}},
   };
+
   const publish = async (id, v) => data.set(id, v);
+
   const controller = new ExternalSensorController(device, {
     serial: fn => fn(),
     publishClimate: publish,
@@ -29,6 +32,7 @@ function setup(source = 'auto') {
   });
   return {controller, data};
 }
+
 test('room readings expire independently and allow AC updates again', async () => {
   const {controller: c, data} = setup();
   await c.receive('temperature', 0);
