@@ -79,7 +79,7 @@
     "en": "full access removed"
   },
   "2.2.2": {
-    "en": "SmartHome now looks up your account region during pairing and repair. Includes a US server option and clearer cloud errors. International weather backgrounds and number formatting. Widgets follow Homey temperature units (°C/°F).",
-    "nl": "SmartHome zoekt bij koppelen en herstellen de accountregio op. Je kunt ook zelf de Amerikaanse server kiezen. Duidelijkere foutmeldingen bij aanmelden. Internationale weerachtergrond en getalnotatie. Widgets volgen de temperatuurvoorkeur van Homey (°C/°F)."
+    "en": "SmartHome now looks up your account region during pairing and repair. Includes a US server option and clearer cloud errors. International weather backgrounds and number formatting. Widgets follow Homey temperature units (°C/°F). Corrected Dutch Turbo and Eco Flow titles.",
+    "nl": "SmartHome zoekt bij koppelen en herstellen de accountregio op. Je kunt ook zelf de Amerikaanse server kiezen. Duidelijkere foutmeldingen bij aanmelden. Internationale weerachtergrond en getalnotatie. Widgets volgen de temperatuurvoorkeur van Homey (°C/°F). De Nederlandse titels van de Flow-kaarten voor Turbo en Eco zijn gecorrigeerd."
   }
 }
