@@ -1639,16 +1639,9 @@
           );
           minus.classList.add('weather-minus');
           plus.classList.add('weather-plus');
-          if (weatherActive) {
-            const international = weather.provider === 'open-meteo';
-            const credit = el(
-              'a',
-              'weather-credit',
-              international ? 'Open-Meteo' : 'Buienradar.nl',
-            );
-            credit.href = international
-              ? 'https://open-meteo.com/'
-              : 'https://www.buienradar.nl/';
+          if (weatherActive && weather.provider === 'open-meteo') {
+            const credit = el('a', 'weather-credit', 'Open-Meteo');
+            credit.href = 'https://open-meteo.com/';
             credit.target = '_blank';
             credit.rel = 'noopener noreferrer';
             bindWeatherLink(credit, H);
