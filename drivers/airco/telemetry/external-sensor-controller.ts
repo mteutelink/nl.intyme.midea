@@ -14,13 +14,16 @@ type SensorHost = {
 export class ExternalSensorController {
   private interval?: ReturnType<typeof setInterval>;
   private expires = new Map<Reading, number>();
+
   constructor(
     private readonly device: Homey.Device,
     private readonly host: SensorHost,
   ) {}
+
   public effectiveEnergySource() {
     return energySource(this.device.getSettings().midea_energy_source);
   }
+
   public overrides(id: string) {
     if (id === 'measure_temperature') return this.expires.has('temperature');
     if (id === 'measure_humidity') return this.expires.has('humidity');
@@ -29,18 +32,19 @@ export class ExternalSensorController {
       this.effectiveEnergySource() === 'external'
     );
   }
+
   public sourceStatus() {
     const climate = (key: Reading) =>
       this.expires.has(key) ? {name: 'Flow', available: true} : null;
+
     return {
       temperature: climate('temperature'),
       humidity: climate('humidity'),
       energy:
-        this.effectiveEnergySource() === 'external'
-          ? {name: 'Flow'}
-          : null,
+        this.effectiveEnergySource() === 'external' ? {name: 'Flow'} : null,
     };
   }
+
   public async start() {
     this.stop();
     // Discard old room sensor references. Preserve the external source choice
@@ -56,15 +60,18 @@ export class ExternalSensorController {
           .catch(error => this.device.error(error));
     }, 15000);
   }
+
   public stop() {
     if (this.interval) this.device.homey.clearInterval(this.interval);
     this.interval = undefined;
     this.expires.clear();
   }
+
   public resetMeter() {
     this.expires.delete('power');
     this.expires.delete('energy');
   }
+
   public async expire(now = Date.now()) {
     for (const [kind, until] of this.expires) {
       if (now < until) continue;
@@ -73,6 +80,7 @@ export class ExternalSensorController {
       this.expires.delete(kind);
     }
   }
+
   public async receive(kind: Reading, value: number) {
     const [id, min, max] = readings[kind];
     if (!Number.isFinite(value) || value < min || value > max)

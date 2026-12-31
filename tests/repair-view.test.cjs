@@ -2,9 +2,12 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+
 function view() {
   const elements = {};
+
   const el = id => (elements[id] ??= {});
+
   const calls = [];
   const views = [];
   const Homey = {
@@ -26,6 +29,7 @@ function view() {
   }
   return {el, calls, views, context, button: el('repair-connect')};
 }
+
 test('repair waits for user, avoids duplicate discovery and supports retry', () => {
   const {button, calls, el} = view();
   assert.equal(calls.length, 0);
