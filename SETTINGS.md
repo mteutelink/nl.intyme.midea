@@ -52,7 +52,7 @@ Via de geavanceerde apparaatinstellingen. Standaardwaarden zijn die van het mani
 
 ### Widgetinstellingen
 
-- **Dynamische weerachtergrond** (`weather_background`), standaard aan. Alleen Air Conditioner. De globale Homey-locatie wordt gebruikt voor Buienradar. Uit schakelt de weersachtergrond en de aanvraag vanuit de widget uit.
+- **Dynamische weerachtergrond** (`weather_background`), standaard aan. Alleen Air Conditioner. De locatie wordt afgerond op twee decimalen. In Nederland gebruikt de widget Buienradar. Elders en bij uitval gebruikt hij [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Bij uitgeschakeld weer of ontbrekende gegevens verschijnt de buitensensor indien beschikbaar. De taal en eenheden van Homey bepalen getalnotatie en °C/°F. De knoppen volgen de stappen van de airco.
 - Alle drie widgets bieden apparaatselectie in de widget zelf; dit is geen afzonderlijke manifestinstelling. Maintenance ondersteunt meerdere apparaten. Technical en Maintenance hebben geen aanvullende widgetinstellingen.
 - De snapshots verversen elke vijf seconden; dit is niet instelbaar en is niet hetzelfde als fysieke polling.
 
@@ -108,7 +108,7 @@ Available in advanced device settings. Defaults are manifest defaults for new de
 
 ### Widget settings
 
-- **Dynamic weather background** (`weather_background`), on by default, Air Conditioner only. Approximate Homey location is used for Buienradar. Disable to turn off the background and widget weather request.
+- **Dynamic weather background** (`weather_background`), on by default, Air Conditioner only. Coordinates are rounded to two decimals. The widget uses Buienradar in the Netherlands and [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) elsewhere or as fallback. When disabled or unavailable, the outdoor sensor is used if present. Homey language and units determine number formatting and °C/°F. Controls retain native AC steps.
 - All three widgets offer in-widget device selection; not a separate manifest setting. Maintenance supports multiple devices. Technical and Maintenance have no additional widget settings.
 - Snapshots refresh every five seconds, not configurable and distinct from physical polling.
 

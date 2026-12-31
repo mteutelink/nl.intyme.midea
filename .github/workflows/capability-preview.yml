@@ -9,6 +9,7 @@ on:
       - feature/2.0.1
       - feature/2.1.0
       - feature/energy-calculation-fix
+      - feature/smarthome-region
       - develop
       - master
   pull_request:
@@ -26,14 +27,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Resolve exact library revision from lockfile
+      - name: Verify npm dependency and select matching release tag
         id: library-ref
         run: |
-          node -e 'const p=require("./package-lock.json");const sha=(p.packages["node_modules/midea-msmarthome-ac-euosk105"]?.resolved||"").split("#").pop();if(!/^[a-f0-9]{40}$/.test(sha))throw Error("Library must be pinned");console.log("sha="+sha)' >> "$GITHUB_OUTPUT"
+          node <<'NODE'
+          const name = 'midea-msmarthome-ac-euosk105';
+          const version = require('./package.json').dependencies[name];
+          const entry = require('./package-lock.json').packages['node_modules/' + name];
+          if (!/^\d+\.\d+\.\d+$/.test(version) || entry?.version !== version ||
+              entry.resolved !== 'https://registry.npmjs.org/' + name + '/-/' + name + '-' + version + '.tgz' ||
+              !entry.integrity?.startsWith('sha512-')) throw Error('Expected pinned npm release');
+          console.log('tag=refs/tags/' + version);
+          NODE
       - uses: actions/checkout@v4
         with:
           repository: mteutelink/midea-msmarthome-ac-euosk105
-          ref: ${{ steps.library-ref.outputs.sha }}
+          ref: ${{ steps.library-ref.outputs.tag }}
           path: library
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -61,8 +70,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Use HTTPS for public GitHub dependencies
-        run: git config --global url.https://github.com/.insteadOf ssh://git@github.com/
       - run: npm ci
       - run: npm run test:capabilities
       - name: Audit production dependencies (review before release)
@@ -78,8 +85,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Use HTTPS for public GitHub dependencies
-        run: git config --global url.https://github.com/.insteadOf ssh://git@github.com/
       - run: npm ci
       - name: Validate Homey Compose and dashboard packages
         run: npm exec --yes --package=homey -- homey app validate --level debug

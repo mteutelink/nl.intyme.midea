@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script
+      type="text/javascript"
+      src="/homey.js"
+      data-origin="settings"
+    ></script>
+    <style>
+      body {
+        line-height: 1.5;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      h2 {
+        margin-top: 1.5em;
+        font-size: 1.05em;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 class="homey-title" id="heading">Widget weather</h1>
+    <p id="intro">
+      Turn the weather background on or off in the air conditioner widget
+      settings. When enabled, the widget shares Homey’s approximate location
+      with the weather provider.
+    </p>
+    <h2>
+      <a
+        href="https://www.buienradar.nl/"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Buienradar.nl</a
+      >
+    </h2>
+    <p id="local">
+      The widget uses local weather station data and precipitation radar in the
+      Netherlands.
+    </p>
+    <h2>
+      <a
+        href="https://open-meteo.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Open-Meteo</a
+      >
+    </h2>
+    <p id="global">
+      Outside the Netherlands or when Buienradar is unavailable, the widget uses
+      Open-Meteo weather data.
+    </p>
+    <a
+      href="https://creativecommons.org/licenses/by/4.0/"
+      target="_blank"
+      rel="noopener noreferrer"
+      >CC BY 4.0</a
+    >
+    <script>
+      function onHomeyReady(Homey) {
+        if (Homey.getLanguage() === 'nl') {
+          document.documentElement.lang = 'nl';
+          document.getElementById('heading').textContent = 'Weer in de widget';
+          document.getElementById('intro').textContent =
+            'Je kunt de weerachtergrond aan- of uitzetten in de instellingen van de aircowidget. Als de achtergrond aanstaat, deelt de widget de afgeronde locatie van Homey met de weerdienst.';
+          document.getElementById('local').textContent =
+            'In Nederland gebruikt de widget metingen van een weerstation in de buurt en de neerslagradar van Buienradar.';
+          document.getElementById('global').textContent =
+            'Buiten Nederland of als Buienradar niet beschikbaar is, gebruikt de widget weergegevens van Open-Meteo.';
+        }
+        if (typeof Homey.popup === 'function') {
+          for (const link of document.querySelectorAll('a')) {
+            link.addEventListener('click', event => {
+              event.preventDefault();
+              Homey.popup(link.href);
+            });
+          }
+        }
+        Homey.ready();
+      }
+    </script>
+  </body>
+</html>

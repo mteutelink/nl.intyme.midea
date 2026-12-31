@@ -28,19 +28,26 @@ function fmt(c) {
   if (c.type === 'boolean') return tr(c.value ? 'on' : 'off');
   if (c.type === 'enum')
     return c.choices?.find(x => x.id === c.value)?.label || String(c.value);
-  return (
-    new Intl.NumberFormat(data?.language === 'nl' ? 'nl-NL' : 'en-GB', {
-      maximumFractionDigits: 2,
-    }).format(c.value) + (c.unit ? ' ' + c.unit : '')
-  );
+  return number(c.value, c.unit);
 }
 
-function number(v, unit = '', digits = 2) {
-  return Number.isFinite(v)
-    ? new Intl.NumberFormat(data?.language === 'nl' ? 'nl-NL' : 'en-GB', {
-        maximumFractionDigits: digits,
-      }).format(v) + (unit ? ' ' + unit : '')
-    : '—';
+// Homey capability values, limits and commands always stay in Celsius.
+function number(v, unit = '', digits = 2, difference = false) {
+  if (!Number.isFinite(v)) return '—';
+  if (unit === '°C' && data?.imperial) {
+    v = v * 1.8 + (difference ? 0 : 32);
+    unit = '°F';
+    digits = Math.min(1, digits);
+  }
+  const locale = data?.locale || data?.language || 'en';
+  const options = {maximumFractionDigits: digits};
+  let formatted;
+  try {
+    formatted = new Intl.NumberFormat(locale, options).format(v);
+  } catch {
+    formatted = new Intl.NumberFormat('en', options).format(v);
+  }
+  return formatted + (unit ? ' ' + unit : '');
 }
 
 function btn(label, fn, disabled = false, pressed) {

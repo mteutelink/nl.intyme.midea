@@ -3,7 +3,7 @@
 	"$filter": "capabilities=thermostat_eco",
 	"title": {
 		"en": "ECO mode is !{{enabled|disabled}}",
-		"nl": "ECO modus is !{{ingeschakeld|uitgeschakeld}}"
+		"nl": "De ecostand is !{{ingeschakeld|uitgeschakeld}}"
 	},
 	"args": [{
         "name": "device",

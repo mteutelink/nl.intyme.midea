@@ -29,7 +29,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: git config --global url.https://github.com/.insteadOf ssh://git@github.com/
       - run: npm ci
       - run: npm run format:check
       - name: Ensure generated widget assets are synchronized
@@ -49,7 +48,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: git config --global url.https://github.com/.insteadOf ssh://git@github.com/
       - run: npm ci
       - run: npm run format
       - run: npm run format:check

@@ -1021,19 +1021,26 @@
         if (c.type === 'boolean') return tr(c.value ? 'on' : 'off');
         if (c.type === 'enum')
           return c.choices?.find(x => x.id === c.value)?.label || String(c.value);
-        return (
-          new Intl.NumberFormat(data?.language === 'nl' ? 'nl-NL' : 'en-GB', {
-            maximumFractionDigits: 2,
-          }).format(c.value) + (c.unit ? ' ' + c.unit : '')
-        );
+        return number(c.value, c.unit);
       }
 
-      function number(v, unit = '', digits = 2) {
-        return Number.isFinite(v)
-          ? new Intl.NumberFormat(data?.language === 'nl' ? 'nl-NL' : 'en-GB', {
-              maximumFractionDigits: digits,
-            }).format(v) + (unit ? ' ' + unit : '')
-          : '—';
+      // Homey capability values, limits and commands always stay in Celsius.
+      function number(v, unit = '', digits = 2, difference = false) {
+        if (!Number.isFinite(v)) return '—';
+        if (unit === '°C' && data?.imperial) {
+          v = v * 1.8 + (difference ? 0 : 32);
+          unit = '°F';
+          digits = Math.min(1, digits);
+        }
+        const locale = data?.locale || data?.language || 'en';
+        const options = {maximumFractionDigits: digits};
+        let formatted;
+        try {
+          formatted = new Intl.NumberFormat(locale, options).format(v);
+        } catch {
+          formatted = new Intl.NumberFormat('en', options).format(v);
+        }
+        return formatted + (unit ? ' ' + unit : '');
       }
 
       function btn(label, fn, disabled = false, pressed) {
@@ -1325,7 +1332,7 @@
         if (clear || c === 1 || c === 2) {
           if (night) {
             draw(svg, 'path', {
-              d: 'M266 9 A16 16 0 1 0 282 33 A15 15 0 0 1 266 9',
+              d: 'M225 9 A16 16 0 1 0 241 33 A15 15 0 0 1 225 9',
               fill: '#c6d9fc',
             });
             for (let i = 0; i < 16; i++)
@@ -1336,7 +1343,7 @@
                 fill: '#dbe7ff',
                 opacity: 0.65,
               });
-          } else draw(svg, 'circle', {cx: 264, cy: 25, r: 14, fill: '#ffe2a1'});
+          } else draw(svg, 'circle', {cx: 223, cy: 25, r: 14, fill: '#ffe2a1'});
         }
         if (cloud || fog || snow || rain) {
           const g = draw(svg, 'g', {
@@ -1348,6 +1355,11 @@
             d: 'M-25 43Q-5 24 18 32Q31 4 58 22Q83 13 96 37Q123 35 135 57H-25Z M177 25Q193 7 211 18Q233 -6 261 18Q287 11 301 29Q330 21 355 44V53H177Z',
           });
         }
+        if (c >= 95)
+          draw(svg, 'path', {
+            d: 'M92 25 L78 48 H89 L83 65 L105 40 H94 L101 25 Z',
+            fill: '#ffe59a',
+          });
         if (fog)
           for (let y = 35; y < 145; y += 28)
             draw(svg, 'path', {
@@ -1455,8 +1467,8 @@
           );
         const readings = el('div', 'row compact-readings');
         const weather = settings.weather_background !== false ? data.weather : null;
-        const outside = Number.isFinite(data.weather?.temperature)
-          ? {value: data.weather.temperature, unit: '°C'}
+        const outside = Number.isFinite(weather?.temperature)
+          ? {value: weather.temperature, unit: '°C'}
           : cap(d, 'measure_temperature.outside');
         const middle = el('div', 'stack grow');
         if (
@@ -1595,7 +1607,7 @@
                 x: 326,
                 y: 33,
                 fill: ink,
-                'font-size': 21,
+                'font-size': fmt(outside).length > 7 ? 17 : 20,
                 'font-weight': 600,
                 'text-anchor': 'end',
               },
@@ -1627,9 +1639,9 @@
           );
           minus.classList.add('weather-minus');
           plus.classList.add('weather-plus');
-          if (weatherActive) {
-            const credit = el('a', 'weather-credit', 'Buienradar.nl');
-            credit.href = 'https://www.buienradar.nl/';
+          if (weatherActive && weather.provider === 'open-meteo') {
+            const credit = el('a', 'weather-credit', 'Open-Meteo');
+            credit.href = 'https://open-meteo.com/';
             credit.target = '_blank';
             credit.rel = 'noopener noreferrer';
             bindWeatherLink(credit, H);
@@ -1641,8 +1653,14 @@
             append(
               el('div', 'row spread'),
               el('strong', 'large', fmt(inside)),
-              ...(known(outside)
-                ? [el('strong', 'outside-reading', fmt(outside))]
+              ...(known(cap(d, 'measure_temperature.outside'))
+                ? [
+                    el(
+                      'strong',
+                      'outside-reading',
+                      fmt(cap(d, 'measure_temperature.outside')),
+                    ),
+                  ]
                 : []),
             ),
           );
