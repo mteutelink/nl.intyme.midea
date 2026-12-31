@@ -1,3 +1,43 @@
+# Midea for Homey — 2.2.2
+
+## Nederlands
+
+### SmartHome koppelen vanuit een andere regio
+
+Bij het toevoegen of repareren van een airco zoekt de app automatisch de server van je SmartHome-account. Dit helpt als je account in een andere regio is geregistreerd dan waar je Homey staat. Heb je bijvoorbeeld een Amerikaans account en lukt aanmelden vanuit Europa niet? Kies dan bij **Accountregio** voor **Amerikaanse server**.
+
+SmartHome staat nu bovenaan de lijst. NetHome Plus en handmatige invoer van token en sleutel blijven beschikbaar. Bij aanmeldproblemen geeft de app duidelijkere uitleg, ook als de server geen aanmeldcode terugstuurt.
+
+### Weer en temperatuur op je dashboard
+
+- De weerachtergrond werkt nu ook buiten Nederland. In Nederland gebruikt de widget Buienradar. Elders en bij uitval van Buienradar gebruikt de widget Open-Meteo.
+- Zet je de weerachtergrond uit, dan stopt de widget met het opvragen van weergegevens. De buitentemperatuur blijft zichtbaar als je airco die zelf doorgeeft. De link naar Buienradar vind je nu in de app-instellingen.
+- De widgets tonen °C of °F volgens je Homey-instellingen en gebruiken de getalnotatie van je Homey-taal. De plus- en minknoppen blijven de temperatuurstappen van je airco volgen.
+
+### Nederlandse Flow-kaarten
+
+De Turbo-kaarten geven nu correct aan of de turbomodus is in- of uitgeschakeld. De actie voor het inschakelen van de ecostand heet nu **Schakel de ecostand in**. Alleen de titels zijn gewijzigd. Je hoeft bestaande Flows niet aan te passen.
+
+## English
+
+### Pair SmartHome devices across regions
+
+When you add or repair an air conditioner, the app now looks up the server for your SmartHome account. This helps when your account is registered in a different region from your Homey. For example, if you have a US account and cannot sign in from Europe, select **US server** under **Account region**.
+
+SmartHome is now the first option. You can still use NetHome Plus or enter a token and key manually. Sign-in errors are clearer, including when the server returns no login ID.
+
+### Weather and temperature on your dashboard
+
+- Weather backgrounds now work outside the Netherlands. The widget uses Buienradar in the Netherlands and Open-Meteo elsewhere or when Buienradar is unavailable.
+- Turning off the weather background stops weather requests. You can still see the outdoor temperature if your air conditioner reports it. The Buienradar link has moved to the app settings.
+- Widgets follow your Homey preference for °C or °F and format numbers according to your Homey language. The plus and minus buttons still use the temperature increments supported by your air conditioner.
+
+### Dutch Flow cards
+
+The Dutch Turbo titles now correctly indicate whether boost mode is on or off. The action to enable Eco mode now names the correct mode. Only the titles changed. Existing Flows need no edits.
+
+---
+
 # Midea for Homey — 2.2.0
 
 **Cumulative release since 1.0.19 / Cumulatieve release sinds 1.0.19**

@@ -59,10 +59,7 @@
       }
     },
     {
-      "id": "login_credentials",
-      "navigation": {
-        "next": "add_devices"
-      }
+      "id": "login_credentials"
     },
     {
       "id": "add_devices",

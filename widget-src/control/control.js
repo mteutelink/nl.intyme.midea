@@ -60,8 +60,8 @@ function renderDevice(d, compact = false) {
     );
   const readings = el('div', 'row compact-readings');
   const weather = settings.weather_background !== false ? data.weather : null;
-  const outside = Number.isFinite(data.weather?.temperature)
-    ? {value: data.weather.temperature, unit: '°C'}
+  const outside = Number.isFinite(weather?.temperature)
+    ? {value: weather.temperature, unit: '°C'}
     : cap(d, 'measure_temperature.outside');
   const middle = el('div', 'stack grow');
   if (
@@ -200,7 +200,7 @@ function renderDevice(d, compact = false) {
           x: 326,
           y: 33,
           fill: ink,
-          'font-size': 21,
+          'font-size': fmt(outside).length > 7 ? 17 : 20,
           'font-weight': 600,
           'text-anchor': 'end',
         },
@@ -232,9 +232,9 @@ function renderDevice(d, compact = false) {
     );
     minus.classList.add('weather-minus');
     plus.classList.add('weather-plus');
-    if (weatherActive) {
-      const credit = el('a', 'weather-credit', 'Buienradar.nl');
-      credit.href = 'https://www.buienradar.nl/';
+    if (weatherActive && weather.provider === 'open-meteo') {
+      const credit = el('a', 'weather-credit', 'Open-Meteo');
+      credit.href = 'https://open-meteo.com/';
       credit.target = '_blank';
       credit.rel = 'noopener noreferrer';
       bindWeatherLink(credit, H);
@@ -246,8 +246,14 @@ function renderDevice(d, compact = false) {
       append(
         el('div', 'row spread'),
         el('strong', 'large', fmt(inside)),
-        ...(known(outside)
-          ? [el('strong', 'outside-reading', fmt(outside))]
+        ...(known(cap(d, 'measure_temperature.outside'))
+          ? [
+              el(
+                'strong',
+                'outside-reading',
+                fmt(cap(d, 'measure_temperature.outside')),
+              ),
+            ]
           : []),
       ),
     );

@@ -17,7 +17,11 @@
       "passwordPlaceholder": "",
       "providerLabel": "Accountprovider",
       "credentialsRequired": "Vul uw e-mailadres en wachtwoord in.",
-      "invalidProvider": "Kies NetHome Plus of MSmartHome / SmartHome."
+      "invalidProvider": "Kies NetHome Plus of MSmartHome / SmartHome.",
+      "region": "Accountregio",
+      "auto": "Automatisch (aanbevolen)",
+      "default": "Standaardserver",
+      "us": "Amerikaanse server"
     }
   },
   "repair": {
@@ -47,7 +51,18 @@
       "passwordPlaceholder": "",
       "providerLabel": "Accountprovider",
       "credentialsRequired": "Vul uw e-mailadres en wachtwoord in.",
-      "invalidProvider": "Kies NetHome Plus of MSmartHome / SmartHome."
+      "invalidProvider": "Kies NetHome Plus of MSmartHome / SmartHome.",
+      "region": "Accountregio",
+      "auto": "Automatisch (aanbevolen)",
+      "default": "Standaardserver",
+      "us": "Amerikaanse server"
     }
+  },
+  "cloudErrors": {
+    "credentials": "Controleer je e-mailadres en wachtwoord. Kies bij een Amerikaans SmartHome-account zo nodig de Amerikaanse server (3102).",
+    "netHome": "NetHome Plus kon geen apparaatsleutel ophalen (9999). Gebruik SmartHome als de airco daar is geregistreerd, of vul token en sleutel handmatig in.",
+    "missing": "De server gaf geen aanmeldcode terug. Controleer je account en de gekozen regio.",
+    "unavailable": "De cloudserver is niet bereikbaar. Controleer je internetverbinding en probeer het later opnieuw.",
+    "other": "De cloud kon geen verbindingsgegevens ophalen. Controleer de gekozen app en of de airco aan je account is gekoppeld."
   }
 }

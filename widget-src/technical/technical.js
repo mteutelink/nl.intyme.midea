@@ -327,7 +327,7 @@ function renderDevice(d) {
         append(
           el('div', 'stack grow'),
           el('small', 'sub', label),
-          el('span', 'value', (a - b).toFixed(1) + ' °C'),
+          el('span', 'value', number(a - b, '°C', 1, true)),
         ),
       );
   }

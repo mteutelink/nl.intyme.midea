@@ -77,5 +77,9 @@
   },
   "2.2.1": {
     "en": "full access removed"
+  },
+  "2.2.2": {
+    "en": "• Pairing and repair now detect your SmartHome account region. You can also select the US server manually. Sign-in errors are clearer.\n• Weather backgrounds now work outside the Netherlands. Turning them off stops weather requests. The Buienradar link has moved to the app settings.\n• Widgets follow your Homey settings for °C or °F and number formatting.\n• Corrected the Dutch Turbo and Eco card titles. Existing Flows need no edits.",
+    "nl": "• Bij koppelen en repareren herkent de app de regio van je SmartHome-account. Je kunt ook zelf de Amerikaanse server kiezen. Foutmeldingen bij aanmelden zijn duidelijker.\n• De weerachtergrond werkt nu ook buiten Nederland. Zet je die uit, dan stopt de widget met het opvragen van weergegevens. De Buienradar-link staat nu in de app-instellingen.\n• Widgets volgen je Homey-instellingen voor °C of °F en getalnotatie.\n• De Nederlandse titels van de Turbo- en Eco-kaarten kloppen weer. Je hoeft je Flows niet aan te passen."
   }
 }

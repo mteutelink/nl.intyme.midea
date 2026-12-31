@@ -1,6 +1,6 @@
 {
   "id": "nl.intyme.midea",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "bugs": {
     "url": "https://github.com/mteutelink/nl.intyme.midea/issues"
   },
@@ -14,8 +14,8 @@
     "en": "Midea"
   },
   "description": {
-    "en": "Midea HVAC Solutions - Smart climate controls",
-    "nl": "Midea HVAC Oplossingen - Slimme klimaat controle"
+    "en": "Perfect weather starts indoors.",
+    "nl": "Het perfecte weer begint binnen."
   },
   "category": [
     "climate"

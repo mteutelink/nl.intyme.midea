@@ -12,13 +12,16 @@ test('only geolocation and four numeric sensor actions', () => {
   assert.equal(cards.length, 4);
   for (const c of cards) assert.equal(c.args[1].type, 'number');
 });
+
 function setup(source = 'auto') {
   const data = new Map();
   const device = {
     getSettings: () => ({midea_energy_source: source}),
     homey: {i18n: {getLanguage: () => 'en'}},
   };
+
   const publish = async (id, v) => data.set(id, v);
+
   const controller = new ExternalSensorController(device, {
     serial: fn => fn(),
     publishClimate: publish,
@@ -29,6 +32,7 @@ function setup(source = 'auto') {
   });
   return {controller, data};
 }
+
 test('room readings expire independently and allow AC updates again', async () => {
   const {controller: c, data} = setup();
   await c.receive('temperature', 0);
@@ -56,7 +60,7 @@ test('meter readings in either order are display-only, even on timeout', async (
   assert.equal(data.size, 0);
   assert.equal(c.overrides('measure_power'), true);
 });
-test('station temperature with and without fog scene, without Homey API', async t => {
+test('weather opt-out and Dutch fog scene without Homey API', async t => {
   const {conditions} = require('../lib/widget-conditions');
   const local = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Europe/Amsterdam',
@@ -87,6 +91,7 @@ test('station temperature with and without fog scene, without Homey API', async 
     geolocation: {getLatitude: () => 52, getLongitude: () => 6},
     clock: {getTimezone: () => 'Europe/Amsterdam'},
   };
-  assert.deepEqual(await conditions(homey, false), {temperature: 4.5});
+  assert.equal(await conditions(homey, false), null);
+  assert.equal(global.fetch.mock.callCount(), 0);
   assert.equal((await conditions(homey)).code, 45);
 });

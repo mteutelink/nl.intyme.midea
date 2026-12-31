@@ -2,7 +2,7 @@
 	"id": "thermostat_eco_true",
 	"title": {
 		"en": "ECO mode is enabled",
-		"nl": "ECO modus is ingeschakeld"
+		"nl": "De ecostand is ingeschakeld"
 	},
 	"args": [{
         "name": "device",

@@ -2,7 +2,7 @@
 	"id": "thermostat_boost_is_true",
 	"title": {
 		"en": "Boost mode is !{{enabled|disabled}}",
-		"nl": "Turbo modus is !{{ingeschakeld|uitgeschakeld}}"
+		"nl": "De turbomodus is !{{ingeschakeld|uitgeschakeld}}"
 	},
 	"args": [{
         "name": "device",
